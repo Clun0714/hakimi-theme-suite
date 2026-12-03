@@ -2,8 +2,9 @@
   if (window !== window.top) return;
 
   const STORAGE_KEY = 'hakimi_gemini_star_theme_v1';
+  const PERF_STORAGE_KEY = 'hakimi_gemini_perf_mode_v1';
   const SVG = window.__HAKIMI_GEMINI_SVG__ || {};
-  const OWN_IDS = new Set(['hakimi-theme-stage', 'hakimi-theme-toggle']);
+  const OWN_IDS = new Set(['hakimi-theme-stage', 'hakimi-theme-toggle', 'hakimi-perf-toggle']);
   const SKIP_ROLES = new Set(['dialog', 'alertdialog', 'menu', 'menubar', 'listbox', 'tooltip', 'combobox']);
 
   let stageEl = null;
@@ -37,9 +38,18 @@
     }
   }
 
-  // Pre-paint anti-flash: activate dark velvet immediately at document_start
-  if (readSavedEnabled() && document.documentElement) {
-    document.documentElement.classList.add('hakimi-theme-on');
+  function readSavedPerfMode() {
+    try {
+      return localStorage.getItem(PERF_STORAGE_KEY) === '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // Pre-paint anti-flash: activate dark velvet & perf mode immediately at document_start
+  if (document.documentElement) {
+    if (readSavedEnabled()) document.documentElement.classList.add('hakimi-theme-on');
+    if (readSavedPerfMode()) document.documentElement.classList.add('hakimi-perf-mode');
   }
 
   function mulberry32(seed) {
@@ -602,13 +612,22 @@
       }
     }
     const toggleBtn = document.getElementById('hakimi-theme-toggle');
+    const perfBtn = document.getElementById('hakimi-perf-toggle');
     if (toggleBtn) {
       const nextH = foundTopRightAction ? (topRightPillH + 'px') : '32px';
-      const nextR = foundTopRightAction ? (Math.max(18, Math.round(vw - topRightMinLeft + 10)) + 'px') : '24px';
+      const nextRNum = foundTopRightAction ? Math.max(18, Math.round(vw - topRightMinLeft + 10)) : 24;
+      const nextR = nextRNum + 'px';
       const nextT = foundTopRightAction ? (Math.max(6, Math.round(topRightCenterY - topRightPillH / 2)) + 'px') : '15px';
       if (toggleBtn.style.height !== nextH) toggleBtn.style.height = nextH;
       if (toggleBtn.style.right !== nextR) toggleBtn.style.right = nextR;
       if (toggleBtn.style.top !== nextT) toggleBtn.style.top = nextT;
+      if (perfBtn) {
+        const toggleW = Math.round(toggleBtn.getBoundingClientRect().width) || 98;
+        const perfR = (nextRNum + toggleW + 8) + 'px';
+        if (perfBtn.style.height !== nextH) perfBtn.style.height = nextH;
+        if (perfBtn.style.right !== perfR) perfBtn.style.right = perfR;
+        if (perfBtn.style.top !== nextT) perfBtn.style.top = nextT;
+      }
     }
 
     // Harmonize expand fade masks & chevron buttons inside long user message bubbles
@@ -758,6 +777,47 @@
     }
   }
 
+  function syncSvgSmilAnimations() {
+    if (!stageEl) return;
+    const pauseAll =
+      document.documentElement.classList.contains('hakimi-perf-mode') ||
+      !document.documentElement.classList.contains('hakimi-theme-on');
+    const svgs = stageEl.querySelectorAll('svg');
+    for (let i = 0; i < svgs.length; i++) {
+      const svg = svgs[i];
+      try {
+        if (pauseAll) {
+          if (typeof svg.pauseAnimations === 'function') svg.pauseAnimations();
+        } else {
+          if (typeof svg.unpauseAnimations === 'function') svg.unpauseAnimations();
+        }
+      } catch (_) {}
+    }
+  }
+
+  function setPerfMode(on, fromStorageSync = false) {
+    const enabled = Boolean(on);
+    document.documentElement.classList.toggle('hakimi-perf-mode', enabled);
+    try {
+      localStorage.setItem(PERF_STORAGE_KEY, enabled ? '1' : '0');
+    } catch (_) {}
+    if (!fromStorageSync) {
+      try {
+        if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+          chrome.storage.local.set({ hakimiPerfMode: enabled });
+        }
+      } catch (_) {}
+    }
+    const pBtn = document.getElementById('hakimi-perf-toggle');
+    if (pBtn) {
+      pBtn.textContent = enabled ? '⚡ 性能' : '✨ 动效';
+      pBtn.title = enabled
+        ? '当前：⚡ 性能模式（已关闭全部动画、SMIL 与实时毛玻璃，大幅降低 GPU；点击恢复动效）'
+        : '当前：✨ 动效模式（点击开启 ⚡ 性能模式以大幅降低 GPU 占用）';
+    }
+    syncSvgSmilAnimations();
+  }
+
   function setEnabled(on, fromStorageSync = false) {
     document.documentElement.classList.toggle('hakimi-theme-on', on);
     syncBodyDarkMode(on);
@@ -781,6 +841,7 @@
       lastStarKey = '';
       scheduleScan();
     }
+    syncSvgSmilAnimations();
   }
 
   function mount() {
@@ -827,21 +888,36 @@
     btn.addEventListener('click', () => {
       setEnabled(!document.documentElement.classList.contains('hakimi-theme-on'));
     });
-    document.body.append(btn);
+
+    const pBtn = document.createElement('button');
+    pBtn.id = 'hakimi-perf-toggle';
+    pBtn.type = 'button';
+    pBtn.addEventListener('click', () => {
+      setPerfMode(!document.documentElement.classList.contains('hakimi-perf-mode'));
+    });
+
+    document.body.append(pBtn, btn);
 
     setEnabled(readSavedEnabled(), true);
+    setPerfMode(readSavedPerfMode(), true);
 
     // Sync with extension popup & across tabs
     try {
       if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-        chrome.storage.local.get(['hakimiEnabled'], (res) => {
+        chrome.storage.local.get(['hakimiEnabled', 'hakimiPerfMode'], (res) => {
           if (typeof res.hakimiEnabled === 'boolean') {
             setEnabled(res.hakimiEnabled, true);
+          }
+          if (typeof res.hakimiPerfMode === 'boolean') {
+            setPerfMode(res.hakimiPerfMode, true);
           }
         });
         chrome.storage.onChanged.addListener((changes, area) => {
           if (area === 'local' && changes.hakimiEnabled) {
             setEnabled(Boolean(changes.hakimiEnabled.newValue), true);
+          }
+          if (area === 'local' && changes.hakimiPerfMode) {
+            setPerfMode(Boolean(changes.hakimiPerfMode.newValue), true);
           }
         });
       }

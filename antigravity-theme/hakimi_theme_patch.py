@@ -754,7 +754,8 @@ html.hakimi-skin-star [data-hk-surface="bubble"] {
   -webkit-app-region: no-drag;
 }
 #hakimi-theme-toggle,
-#hakimi-golden-mode-toggle {
+#hakimi-golden-mode-toggle,
+#hakimi-perf-toggle {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -774,49 +775,131 @@ html.hakimi-skin-star [data-hk-surface="bubble"] {
   user-select: none;
   -webkit-app-region: no-drag;
 }
-#hakimi-golden-mode-toggle {
+#hakimi-golden-mode-toggle,
+#hakimi-perf-toggle {
   display: none;
   padding: 0 8px;
 }
-html.hakimi-skin-golden #hakimi-golden-mode-toggle {
+html.hakimi-skin-golden #hakimi-golden-mode-toggle,
+html.hakimi-theme-on #hakimi-perf-toggle {
   display: inline-flex;
 }
 #hakimi-theme-controls:hover #hakimi-theme-toggle,
-#hakimi-theme-controls:hover #hakimi-golden-mode-toggle {
+#hakimi-theme-controls:hover #hakimi-golden-mode-toggle,
+#hakimi-theme-controls:hover #hakimi-perf-toggle {
   opacity: 0.96;
 }
 #hakimi-theme-toggle:hover,
-#hakimi-golden-mode-toggle:hover {
+#hakimi-golden-mode-toggle:hover,
+#hakimi-perf-toggle:hover {
   opacity: 1;
   background: rgba(28, 25, 64, 0.94);
   border-color: rgba(244, 220, 168, 0.72);
 }
+html.hakimi-perf-mode #hakimi-perf-toggle {
+  border-color: rgba(244, 220, 168, 0.74);
+  color: #fff4d6;
+  opacity: 0.82;
+}
 /* Golden Night pill styling */
 html.hakimi-skin-golden.hakimi-golden-dark #hakimi-theme-toggle,
-html.hakimi-skin-golden.hakimi-golden-dark #hakimi-golden-mode-toggle {
+html.hakimi-skin-golden.hakimi-golden-dark #hakimi-golden-mode-toggle,
+html.hakimi-skin-golden.hakimi-golden-dark #hakimi-perf-toggle {
   border-color: rgba(217, 168, 74, 0.42);
   background: rgba(35, 27, 22, 0.76);
   color: rgba(244, 235, 225, 0.92);
 }
 html.hakimi-skin-golden.hakimi-golden-dark #hakimi-theme-toggle:hover,
-html.hakimi-skin-golden.hakimi-golden-dark #hakimi-golden-mode-toggle:hover {
+html.hakimi-skin-golden.hakimi-golden-dark #hakimi-golden-mode-toggle:hover,
+html.hakimi-skin-golden.hakimi-golden-dark #hakimi-perf-toggle:hover {
   background: rgba(52, 36, 26, 0.95);
   border-color: rgba(229, 115, 58, 0.80);
 }
+html.hakimi-skin-golden.hakimi-golden-dark.hakimi-perf-mode #hakimi-perf-toggle {
+  border-color: rgba(229, 115, 58, 0.78);
+  color: #ffe8cf;
+}
 /* Golden Day pill styling (100% driven by --gh-day-* variables) */
 html.hakimi-skin-golden.hakimi-golden-light #hakimi-theme-toggle,
-html.hakimi-skin-golden.hakimi-golden-light #hakimi-golden-mode-toggle {
+html.hakimi-skin-golden.hakimi-golden-light #hakimi-golden-mode-toggle,
+html.hakimi-skin-golden.hakimi-golden-light #hakimi-perf-toggle {
   border-color: var(--gh-day-border-strong);
   background: var(--gh-day-card-glass);
   color: var(--gh-day-ink-2);
   opacity: 0.78;
 }
 html.hakimi-skin-golden.hakimi-golden-light #hakimi-theme-toggle:hover,
-html.hakimi-skin-golden.hakimi-golden-light #hakimi-golden-mode-toggle:hover {
+html.hakimi-skin-golden.hakimi-golden-light #hakimi-golden-mode-toggle:hover,
+html.hakimi-skin-golden.hakimi-golden-light #hakimi-perf-toggle:hover {
   opacity: 1;
   background: var(--gh-day-card);
   border-color: var(--gh-day-accent);
   color: var(--gh-day-ink);
+}
+html.hakimi-skin-golden.hakimi-golden-light.hakimi-perf-mode #hakimi-perf-toggle {
+  border-color: var(--gh-day-accent);
+  color: var(--gh-day-accent);
+  background: var(--gh-day-card);
+}
+
+/* Performance Mode (⚡ 性能): zero animations, zero SMIL, zero real-time backdrop blur & drop-shadow filters */
+html.hakimi-perf-mode #hakimi-theme-stage,
+html.hakimi-perf-mode #hakimi-theme-stage * {
+  animation: none !important;
+  will-change: auto !important;
+}
+html.hakimi-perf-mode #hakimi-stage-star .hk-meteor,
+html.hakimi-perf-mode #hakimi-stage-star .hk-bokeh-layer,
+html.hakimi-perf-mode #hakimi-stage-golden .gh-meteors,
+html.hakimi-perf-mode #hakimi-stage-golden .gh-fall,
+html.hakimi-perf-mode #hakimi-stage-golden .gh-mote,
+html.hakimi-perf-mode #hakimi-stage-golden .gh-tea-steam-group,
+html.hakimi-perf-mode #hakimi-stage-golden .gh-tea-daisies {
+  display: none !important;
+}
+html.hakimi-perf-mode #hakimi-stage-star .hk-prop,
+html.hakimi-perf-mode #hakimi-stage-star .hk-pendant,
+html.hakimi-perf-mode #hakimi-stage-star .hk-hourglass,
+html.hakimi-perf-mode #hakimi-stage-star .hk-cat,
+html.hakimi-perf-mode #hakimi-stage-star .hk-lantern,
+html.hakimi-perf-mode #hakimi-stage-star .hk-hero {
+  filter: none !important;
+}
+html.hakimi-perf-mode [data-hk-surface],
+html.hakimi-perf-mode .surface-composer,
+html.hakimi-perf-mode [role="menu"],
+html.hakimi-perf-mode [role="listbox"],
+html.hakimi-perf-mode [data-radix-popper-content-wrapper] > div,
+html.hakimi-perf-mode #hakimi-theme-toggle,
+html.hakimi-perf-mode #hakimi-golden-mode-toggle,
+html.hakimi-perf-mode #hakimi-perf-toggle,
+html.hakimi-perf-mode #hakimi-file-ctxmenu {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.hakimi-perf-mode.hakimi-skin-star [data-hk-surface="composer"] {
+  background: linear-gradient(155deg, rgba(28, 26, 66, 0.96), rgba(18, 16, 46, 0.97)) !important;
+  background-color: #19173c !important;
+}
+html.hakimi-perf-mode.hakimi-skin-star [data-hk-surface="card"] {
+  background: rgba(22, 20, 52, 0.96) !important;
+  background-color: rgba(22, 20, 52, 0.96) !important;
+}
+html.hakimi-perf-mode.hakimi-skin-star [data-hk-surface="bubble"] {
+  background: rgba(44, 40, 94, 0.92) !important;
+  background-color: rgba(44, 40, 94, 0.92) !important;
+}
+html.hakimi-perf-mode.hakimi-skin-golden.hakimi-golden-dark [data-hk-surface="composer"] {
+  background: linear-gradient(155deg, rgba(38, 30, 25, 0.96), rgba(26, 20, 16, 0.97)) !important;
+  background-color: #221a15 !important;
+}
+html.hakimi-perf-mode.hakimi-skin-golden.hakimi-golden-dark [data-hk-surface="card"] {
+  background: rgba(33, 25, 20, 0.96) !important;
+  background-color: rgba(33, 25, 20, 0.96) !important;
+}
+html.hakimi-perf-mode.hakimi-skin-golden.hakimi-golden-dark [data-hk-surface="bubble"] {
+  background: rgba(60, 36, 26, 0.92) !important;
+  background-color: rgba(60, 36, 26, 0.92) !important;
 }
 
 /* Star-Orbit File Context Menu & Toast (always available regardless of theme toggle) */
@@ -1246,6 +1329,7 @@ def build_inject_js(assets: dict) -> bytes:
   const THEME_STORAGE_KEY = 'hakimi_theme_mode_v6';
   const LEGACY_STORAGE_KEY = 'hakimi_star_orbit_theme_v5';
   const GOLDEN_VARIANT_KEY = 'hakimi_golden_variant_v1';
+  const PERF_MODE_KEY = 'hakimi_perf_mode_v1';
   const CSS_TEXT = {json.dumps(css, ensure_ascii=False)};
   const ASSETS = {json.dumps(assets, ensure_ascii=False)};
   const BG_SVG = {json.dumps(bg_svg_markup, ensure_ascii=False)};
@@ -1265,6 +1349,7 @@ def build_inject_js(assets: dict) -> bytes:
     'hakimi-theme-controls',
     'hakimi-theme-toggle',
     'hakimi-golden-mode-toggle',
+    'hakimi-perf-toggle',
     'hakimi-file-ctxmenu',
     'hakimi-file-toast',
   ]);
@@ -1274,6 +1359,7 @@ def build_inject_js(assets: dict) -> bytes:
   let lastStarKey = '';
   let currentTheme = 'star';
   let currentGoldenVariant = 'dark';
+  let currentPerfMode = false;
   let isNativeLightApp = false;
   let isSyncingNativeTheme = false;
   let lastSyncedWindowHex = '';
@@ -2273,6 +2359,46 @@ def build_inject_js(assets: dict) -> bytes:
     }}
   }}
 
+  function readSavedPerfMode() {{
+    try {{
+      return localStorage.getItem(PERF_MODE_KEY) === '1';
+    }} catch (_) {{
+      return false;
+    }}
+  }}
+
+  function syncSvgSmilAnimations() {{
+    if (!stageEl) return;
+    const pauseAll = currentPerfMode || currentTheme === 'off';
+    const svgs = stageEl.querySelectorAll('svg');
+    for (let i = 0; i < svgs.length; i++) {{
+      const svg = svgs[i];
+      try {{
+        if (pauseAll) {{
+          if (typeof svg.pauseAnimations === 'function') svg.pauseAnimations();
+        }} else {{
+          if (typeof svg.unpauseAnimations === 'function') svg.unpauseAnimations();
+        }}
+      }} catch (_) {{}}
+    }}
+  }}
+
+  function applyPerfMode(on) {{
+    currentPerfMode = Boolean(on);
+    document.documentElement.classList.toggle('hakimi-perf-mode', currentPerfMode);
+    try {{
+      localStorage.setItem(PERF_MODE_KEY, currentPerfMode ? '1' : '0');
+    }} catch (_) {{}}
+    const pBtn = document.getElementById('hakimi-perf-toggle');
+    if (pBtn) {{
+      pBtn.textContent = currentPerfMode ? '⚡ 性能' : '✨ 动效';
+      pBtn.title = currentPerfMode
+        ? '当前：⚡ 性能模式（已关闭全部动画、SMIL 与实时毛玻璃，大幅降低 GPU；点击恢复动效）'
+        : '当前：✨ 动效模式（点击开启 ⚡ 性能模式以大幅降低 GPU 占用）';
+    }}
+    syncSvgSmilAnimations();
+  }}
+
   function applyThemeState(mode, goldenVariant) {{
     const nextMode = THEME_ORDER.includes(mode) ? mode : 'star';
     const nextVariant = goldenVariant === 'light' ? 'light' : 'dark';
@@ -2304,6 +2430,7 @@ def build_inject_js(assets: dict) -> bytes:
       syncStageGeometry(nextMode === 'star');
       scheduleScan();
     }}
+    syncSvgSmilAnimations();
   }}
 
   function mount() {{
@@ -2361,6 +2488,13 @@ def build_inject_js(assets: dict) -> bytes:
     controlsEl = document.createElement('div');
     controlsEl.id = 'hakimi-theme-controls';
 
+    const pBtn = document.createElement('button');
+    pBtn.id = 'hakimi-perf-toggle';
+    pBtn.type = 'button';
+    pBtn.addEventListener('click', () => {{
+      applyPerfMode(!currentPerfMode);
+    }});
+
     const gBtn = document.createElement('button');
     gBtn.id = 'hakimi-golden-mode-toggle';
     gBtn.type = 'button';
@@ -2378,11 +2512,12 @@ def build_inject_js(assets: dict) -> bytes:
       applyThemeState(next, currentGoldenVariant);
     }});
 
-    controlsEl.append(gBtn, btn);
+    controlsEl.append(pBtn, gBtn, btn);
     document.body.append(controlsEl);
 
     const savedState = readSavedThemeState();
     applyThemeState(savedState.mode, savedState.goldenVariant);
+    applyPerfMode(readSavedPerfMode());
     const bootEl = document.getElementById('hakimi-boot-light');
     if (bootEl) bootEl.remove();
     installNativeThemeGuard();

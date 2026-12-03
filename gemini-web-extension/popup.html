@@ -47,6 +47,16 @@
       border-color: rgba(255, 255, 255, 0.22);
       color: #cfc9ee;
     }
+    .perf-btn {
+      margin-top: 8px;
+      font-size: 12px;
+      padding: 8px 12px;
+    }
+    .perf-btn.active {
+      background: linear-gradient(90deg, rgba(237, 213, 162, 0.24), rgba(146, 108, 216, 0.26));
+      border-color: rgba(244, 220, 168, 0.78);
+      color: #fff6df;
+    }
     .tip {
       margin-top: 12px;
       padding-top: 10px;
@@ -61,6 +71,7 @@
   <div class="title">✦ 哈基米星轨皮肤</div>
   <div class="sub">适配 Google Gemini 网页版与 Chrome / Edge PWA 桌面窗口。</div>
   <button id="toggleBtn" class="toggle-btn" type="button">✦ 星轨皮肤：已开启</button>
+  <button id="perfBtn" class="toggle-btn perf-btn off" type="button">✨ 动效模式（点击切 ⚡ 性能）</button>
   <div class="tip">提示：在 Chrome / Edge 打开 gemini.google.com 后点地址栏右侧「安装应用」，即可像客户端一样独立窗口运行。</div>
   <script src="popup.js"></script>
 </body>
