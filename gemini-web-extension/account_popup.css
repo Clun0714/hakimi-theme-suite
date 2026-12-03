@@ -26,8 +26,8 @@ html.hakimi-ogs-on [data-hk-ogs="panel"] {
   transition: background 0.16s ease, border-color 0.16s ease;
 }
 html.hakimi-ogs-on [data-hk-ogs="panel"]:hover {
-  background: rgba(44, 40, 96, 0.92) !important;
-  background-color: rgba(44, 40, 96, 0.92) !important;
+  background: rgba(42, 38, 94, 0.92) !important;
+  background-color: rgba(42, 38, 94, 0.92) !important;
   border-color: rgba(236, 212, 162, 0.44) !important;
 }
 
@@ -42,6 +42,25 @@ html.hakimi-ogs-on [data-hk-ogs="row"]:hover {
   background: rgba(46, 42, 98, 0.92) !important;
   background-color: rgba(46, 42, 98, 0.92) !important;
   border-color: rgba(236, 212, 162, 0.44) !important;
+}
+
+/* Override native Google gray :hover / :focus-visible backgrounds on transparent inner buttons/links (e.g. account header right half) */
+html.hakimi-ogs-on :is(a, button, [role="button"], [tabindex="0"]):not([data-hk-ogs="panel"]):not([data-hk-ogs="row"]):hover,
+html.hakimi-ogs-on :is(a, button, [role="button"], [tabindex="0"]):not([data-hk-ogs="panel"]):not([data-hk-ogs="row"]):focus-visible {
+  background: rgba(56, 50, 120, 0.56) !important;
+  background-color: rgba(56, 50, 120, 0.56) !important;
+}
+
+/* Small circular dark neutral badges/icons inside popup (^ arrow, + icon, edit pencil) */
+html.hakimi-ogs-on [data-hk-ogs="icon"] {
+  background: rgba(48, 44, 104, 0.88) !important;
+  background-color: rgba(48, 44, 104, 0.88) !important;
+  border: 1px solid rgba(196, 184, 248, 0.24) !important;
+}
+html.hakimi-ogs-on [data-hk-ogs="icon"]:hover {
+  background: rgba(68, 62, 138, 0.94) !important;
+  background-color: rgba(68, 62, 138, 0.94) !important;
+  border-color: rgba(236, 212, 162, 0.52) !important;
 }
 
 /* Subtle gold/lavender borders & links */

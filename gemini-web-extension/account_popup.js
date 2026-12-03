@@ -16,12 +16,12 @@
   function scanPopup() {
     if (!document.documentElement.classList.contains('hakimi-ogs-on') || !document.body) return;
     const vw = window.innerWidth || 400;
-    const nodes = document.body.querySelectorAll('div, section, a, button, li, ul');
+    const nodes = document.body.querySelectorAll('div, section, a, button, li, ul, span');
     for (let i = 0; i < nodes.length; i++) {
       const el = nodes[i];
       if (el.hasAttribute('data-hk-ogs')) continue;
       const r = el.getBoundingClientRect();
-      if (r.width < 120 || r.height < 36) continue;
+      if (r.width < 18 || r.height < 18) continue;
       const st = getComputedStyle(el);
       if (!parseDarkNeutral(st.backgroundColor)) continue;
 
@@ -32,6 +32,13 @@
         continue;
       }
 
+      // Small circular neutral icon badges (^ arrow, + icon, edit pencil)
+      if (r.width >= 20 && r.width <= 46 && r.height >= 20 && r.height <= 46 && Math.abs(r.width - r.height) <= 6) {
+        el.setAttribute('data-hk-ogs', 'icon');
+        continue;
+      }
+
+      if (r.width < 120 || r.height < 36) continue;
       const rad = parseFloat(st.borderRadius) || 0;
       const isRow = el.tagName === 'A' || el.tagName === 'BUTTON' || el.tagName === 'LI' || r.height <= 68;
       if (rad >= 8 || isRow) {
