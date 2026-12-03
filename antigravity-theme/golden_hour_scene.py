@@ -1088,8 +1088,31 @@ html.hakimi-skin-golden.hakimi-golden-light {
   --gh-day-scroll-thumb-hover: rgba(212, 98, 43, 0.62);
   --gh-day-code-inline-bg: rgba(201, 146, 56, 0.18);
   --gh-day-code-inline-fg: #8c3d18;
-  --gh-day-code-bg: #261d17;
-  --gh-day-code-fg: #f4ebe1;
+  --gh-day-code-bg: #f3eadc;
+  --gh-day-code-fg: #2b2118;
+  --gh-day-diff-ins-line: rgba(61, 122, 58, 0.12);
+  --gh-day-diff-ins-text: rgba(61, 122, 58, 0.24);
+  --gh-day-diff-del-line: rgba(184, 51, 51, 0.11);
+  --gh-day-diff-del-text: rgba(184, 51, 51, 0.22);
+  --gh-day-syntax-fg: #2b2118;
+  --gh-day-syntax-comment: #8a7868;
+  --gh-day-syntax-punctuation: #6e5a49;
+  --gh-day-syntax-property: #a63a50;
+  --gh-day-syntax-deleted: #b83333;
+  --gh-day-syntax-inserted: #3d7a3a;
+  --gh-day-syntax-tag: #a63a50;
+  --gh-day-syntax-constant: #9c4a1a;
+  --gh-day-syntax-number: #8b4789;
+  --gh-day-syntax-string: #3b7236;
+  --gh-day-syntax-attr-name: #3b7236;
+  --gh-day-syntax-builtin: #3b7236;
+  --gh-day-syntax-operator: #8f5c28;
+  --gh-day-syntax-variable: #b85d19;
+  --gh-day-syntax-attr-value: #1f6c8a;
+  --gh-day-syntax-keyword: #1f6c8a;
+  --gh-day-syntax-function: #b8425e;
+  --gh-day-syntax-class-name: #a85520;
+  --gh-day-syntax-regex: #b85d19;
 
   /* 2. 映射到 Antigravity 全部原生语义 CSS 变量（覆盖内联深色令牌，切回夜晚自动还原） */
   --background: var(--gh-day-bg) !important;
@@ -1128,8 +1151,12 @@ html.hakimi-skin-golden.hakimi-golden-light {
   --scrim: var(--gh-day-shadow-strong) !important;
   --home-glow: var(--gh-day-accent-soft) !important;
   --editor-line-number-foreground: var(--gh-day-ink-muted) !important;
-  --editor-code-block-background: var(--gh-day-hover) !important;
+  --editor-code-block-background: var(--gh-day-code-bg) !important;
   --editor-selection-background: var(--gh-day-accent-soft-2) !important;
+  --editor-diff-inserted-line-background: var(--gh-day-diff-ins-line) !important;
+  --editor-diff-inserted-text-background: var(--gh-day-diff-ins-text) !important;
+  --editor-diff-removed-line-background: var(--gh-day-diff-del-line) !important;
+  --editor-diff-removed-text-background: var(--gh-day-diff-del-text) !important;
   --scrollbar-shadow: var(--gh-day-shadow) !important;
   --color-background: var(--gh-day-bg) !important;
   --color-foreground: var(--gh-day-ink) !important;
@@ -1139,6 +1166,30 @@ html.hakimi-skin-golden.hakimi-golden-light {
   --color-secondary: var(--gh-day-hover) !important;
   --color-border: var(--gh-day-border) !important;
   --color-primary: var(--gh-day-accent) !important;
+}
+
+/* 同步覆盖 Antigravity 内联写在 document.body.style 上的 Prism 深色语法令牌 */
+html.hakimi-skin-golden.hakimi-golden-light,
+html.hakimi-skin-golden.hakimi-golden-light body {
+  --syntax-default-fg: var(--gh-day-syntax-fg) !important;
+  --syntax-comment: var(--gh-day-syntax-comment) !important;
+  --syntax-punctuation: var(--gh-day-syntax-punctuation) !important;
+  --syntax-property: var(--gh-day-syntax-property) !important;
+  --syntax-deleted: var(--gh-day-syntax-deleted) !important;
+  --syntax-inserted: var(--gh-day-syntax-inserted) !important;
+  --syntax-tag: var(--gh-day-syntax-tag) !important;
+  --syntax-constant: var(--gh-day-syntax-constant) !important;
+  --syntax-number: var(--gh-day-syntax-number) !important;
+  --syntax-string: var(--gh-day-syntax-string) !important;
+  --syntax-attr-name: var(--gh-day-syntax-attr-name) !important;
+  --syntax-builtin: var(--gh-day-syntax-builtin) !important;
+  --syntax-operator: var(--gh-day-syntax-operator) !important;
+  --syntax-variable: var(--gh-day-syntax-variable) !important;
+  --syntax-attr-value: var(--gh-day-syntax-attr-value) !important;
+  --syntax-keyword: var(--gh-day-syntax-keyword) !important;
+  --syntax-function: var(--gh-day-syntax-function) !important;
+  --syntax-class-name: var(--gh-day-syntax-class-name) !important;
+  --syntax-regex: var(--gh-day-syntax-regex) !important;
 }
 
 html.hakimi-skin-golden.hakimi-golden-light body {
@@ -1290,16 +1341,36 @@ html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="composer"] button[
   color: var(--gh-day-accent-fg) !important;
 }
 
-/* 行内代码与代码块（行内暖羊皮纸标签，代码块保持暖深咖以护航语法高亮） */
+/* 行内代码与代码块（统一暖羊皮纸浅色体系，避免外层 <pre> 包装器漏出深底） */
 html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :not(pre) > code {
   background: var(--gh-day-code-inline-bg) !important;
   color: var(--gh-day-code-inline-fg) !important;
   border: 1px solid var(--gh-day-border);
 }
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] pre {
-  background: var(--gh-day-code-bg) !important;
-  border: 1px solid var(--gh-day-border-strong) !important;
+/* Markdown / Tool arguments 的外层 <pre> 包裹内层代码卡片时保持透明无边框 */
+html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] pre:has(> div) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
   color: var(--gh-day-code-fg) !important;
+}
+/* 直接承载代码的纯 <pre> 与顶层 Prism pre[class*="language-"] 使用暖奶油纸面 */
+html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] pre:not(:has(> div)):not(pre pre),
+html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] pre[class*="language-"]:not(:has(> div)):not(pre pre) {
+  background: var(--gh-day-code-bg) !important;
+  background-color: var(--gh-day-code-bg) !important;
+  border: 1px solid var(--gh-day-border) !important;
+  color: var(--gh-day-code-fg) !important;
+}
+html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] pre > code,
+html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] pre code[class*="language-"] {
+  background: transparent !important;
+  border: none !important;
+  text-shadow: none !important;
+}
+html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :is(code, pre)[class*="language-"] {
+  text-shadow: none !important;
 }
 
 /* 5. 浅色暖棕滚动条 */
