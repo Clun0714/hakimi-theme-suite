@@ -3,7 +3,9 @@
    100% scoped under html.hakimi-theme-on — toggling off restores native Gemini
    ========================================================================== */
 
-html.hakimi-theme-on {
+html.hakimi-theme-on,
+html.hakimi-theme-on body,
+html.hakimi-theme-on body.dark-theme {
   color-scheme: dark !important;
   --hk-velvet-0: #100f25;
   --hk-velvet-1: #13122b;
@@ -26,18 +28,33 @@ html.hakimi-theme-on {
   --gem-sys-color--surface-container-lowest: var(--hk-velvet-1) !important;
   --gem-sys-color--surface-container-low: var(--hk-velvet-1) !important;
   --gem-sys-color--surface-container: var(--hk-velvet-2) !important;
-  --gem-sys-color--surface-container-high: rgba(30, 28, 72, 0.90) !important;
-  --gem-sys-color--surface-container-highest: rgba(38, 35, 86, 0.92) !important;
+  --gem-sys-color--surface-container-high: rgba(30, 28, 72, 0.92) !important;
+  --gem-sys-color--surface-container-highest: rgba(38, 35, 86, 0.94) !important;
   --gem-sys-color--on-surface: var(--hk-ink-primary) !important;
   --gem-sys-color--on-surface-variant: var(--hk-ink-secondary) !important;
   --gem-sys-color--outline: rgba(186, 174, 240, 0.34) !important;
   --gem-sys-color--outline-variant: var(--hk-lavender-border) !important;
   --gem-sys-color--primary: var(--hk-gold) !important;
+  --gm3-sys-color-surface: transparent !important;
+  --gm3-sys-color-surface-container-low: var(--hk-velvet-1) !important;
+  --gm3-sys-color-surface-container: var(--hk-velvet-2) !important;
+  --gm3-sys-color-surface-container-high: rgba(30, 28, 72, 0.92) !important;
+  --gm3-sys-color-surface-container-highest: rgba(38, 35, 86, 0.94) !important;
   --bard-color-surface: transparent !important;
   --bard-color-surface-container: var(--hk-velvet-2) !important;
+  --bard-color-surface-container-high: rgba(30, 28, 72, 0.92) !important;
   --bard-color-on-surface: var(--hk-ink-primary) !important;
   --mat-sidenav-container-background-color: transparent !important;
   --mat-sidenav-content-background-color: transparent !important;
+  --mat-menu-container-color: rgba(24, 22, 56, 0.92) !important;
+  --mat-menu-item-label-text-color: var(--hk-ink-primary) !important;
+  --mat-menu-item-icon-color: var(--hk-ink-secondary) !important;
+  --mat-menu-item-hover-state-layer-color: rgba(132, 124, 228, 0.24) !important;
+  --mat-menu-item-focus-state-layer-color: rgba(132, 124, 228, 0.28) !important;
+  --mat-select-panel-background-color: rgba(24, 22, 56, 0.92) !important;
+  --mat-autocomplete-background-color: rgba(24, 22, 56, 0.92) !important;
+  --mdc-dialog-container-color: rgba(22, 20, 52, 0.94) !important;
+  --mat-bottom-sheet-container-background-color: rgba(22, 20, 52, 0.94) !important;
 }
 
 html.hakimi-theme-on,
@@ -549,18 +566,49 @@ html.hakimi-theme-on :is(code-block, .code-block) .code-block-decoration {
 
 /* Settings/usage cards, menus & dialogs -> airy starry violet frosted glass */
 html.hakimi-theme-on .mat-mdc-menu-panel,
+html.hakimi-theme-on .mdc-menu-surface,
+html.hakimi-theme-on .mat-mdc-select-panel,
+html.hakimi-theme-on .mat-mdc-autocomplete-panel,
 html.hakimi-theme-on .mat-mdc-dialog-surface,
+html.hakimi-theme-on .mat-bottom-sheet-container,
+html.hakimi-theme-on .cdk-overlay-pane [role="menu"],
+html.hakimi-theme-on .cdk-overlay-pane [role="listbox"],
+html.hakimi-theme-on [data-hk-surface="menu-panel"],
 html.hakimi-theme-on [data-hk-surface="card"] {
   border-radius: 16px;
+  background: linear-gradient(150deg, rgba(28, 25, 64, 0.88), rgba(18, 16, 46, 0.92)) !important;
+  background-color: rgba(24, 22, 56, 0.90) !important;
+  border: 1px solid rgba(196, 184, 248, 0.28) !important;
+  backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow:
+    0 12px 32px rgba(7, 6, 22, 0.56),
+    inset 0 1px 0 rgba(244, 224, 186, 0.14) !important;
+  transform: translateZ(0);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+html.hakimi-theme-on [data-hk-surface="card"] {
   background: linear-gradient(150deg, rgba(28, 25, 64, 0.72), rgba(18, 16, 46, 0.78)) !important;
   background-color: rgba(24, 22, 56, 0.76) !important;
   border: 1px solid rgba(196, 184, 248, 0.24) !important;
-  backdrop-filter: blur(14px) saturate(1.18);
   box-shadow:
     0 8px 26px rgba(7, 6, 22, 0.42),
     inset 0 1px 0 rgba(244, 224, 186, 0.12) !important;
-  transform: translateZ(0);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+/* Prevent inner menu list wrappers from re-painting flat gray over the starry menu glass */
+html.hakimi-theme-on .mat-mdc-menu-panel .mat-mdc-menu-content,
+html.hakimi-theme-on .cdk-overlay-pane [data-hk-surface="menu-clear"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+/* Starry violet hover state for menu items & dropdown options */
+html.hakimi-theme-on .mat-mdc-menu-item:hover,
+html.hakimi-theme-on .mat-mdc-menu-item:focus-visible,
+html.hakimi-theme-on :is(.mat-mdc-menu-panel, .mdc-menu-surface, .mat-mdc-select-panel, [role="menu"], [role="listbox"], [data-hk-surface="menu-panel"]) :is([role="menuitem"], [role="option"], button, a):hover,
+html.hakimi-theme-on :is(.mat-mdc-menu-panel, .mdc-menu-surface, .mat-mdc-select-panel, [role="menu"], [role="listbox"], [data-hk-surface="menu-panel"]) :is([role="menuitem"], [role="option"], button, a):focus-visible {
+  background: rgba(74, 66, 154, 0.42) !important;
+  background-color: rgba(74, 66, 154, 0.42) !important;
 }
 html.hakimi-theme-on [data-hk-surface="card"][data-hk-card-pad="1"] {
   padding: 16px 20px !important;

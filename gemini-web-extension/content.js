@@ -641,13 +641,24 @@
       }
     }
 
-    // Compact floating account/menu popups inside .cdk-overlay-pane (skip fullscreen dialogs/lightboxes)
+    tagOverlayPopups();
+    syncStageGeometry(true);
+  }
+
+  // Lightweight overlay-only pass for Angular CDK menus, popovers & compact account popups (never scans main page / zero flicker)
+  function tagOverlayPopups() {
+    if (!document.documentElement.classList.contains('hakimi-theme-on') || !document.body) return;
+    const vw = window.innerWidth || 1440;
+    const vh = window.innerHeight || 900;
     const overlays = document.body.querySelectorAll('.cdk-overlay-pane');
     for (let i = 0; i < overlays.length; i++) {
       const pane = overlays[i];
       const pr = pane.getBoundingClientRect();
-      if (pr.width < 220 || pr.width > 520 || pr.height < 120 || pr.height > vh * 0.85) continue;
-      if (pane.querySelector('img[src*="googleusercontent.com"], [aria-label*="Google"], [aria-label*="账号"], [aria-label*="Account"]')) {
+      if (pr.width < 96 || pr.width > 560 || pr.height < 36 || pr.height > vh * 0.88) continue;
+      if (pr.width >= vw * 0.5 && pr.height >= vh * 0.5) continue;
+
+      const isAccount = Boolean(pane.querySelector('img[src*="googleusercontent.com"], [aria-label*="Google"], [aria-label*="账号"], [aria-label*="Account"]'));
+      if (isAccount) {
         const inner = pane.querySelector('div, section, mat-card');
         if (inner && !inner.hasAttribute('data-hk-surface')) {
           const ist = getComputedStyle(inner);
@@ -663,10 +674,37 @@
             });
           }
         }
+        continue;
+      }
+
+      // Generic dropdown menus (top-right ⋮ menu, sidebar ⋮ menu, model picker, + upload menu, etc.)
+      if (pane.querySelector('[data-hk-surface="menu-panel"]')) continue;
+      const cands = pane.querySelectorAll('div, section, ul, mat-card, [role="menu"], [role="listbox"]');
+      let panel = null;
+      for (let j = 0; j < cands.length; j++) {
+        const el = cands[j];
+        if (el.hasAttribute('data-hk-surface')) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 96 || r.height < 36) continue;
+        if (parseOpaqueNeutralBg(getComputedStyle(el).backgroundColor)) {
+          panel = el;
+          break;
+        }
+      }
+      if (panel) {
+        panel.setAttribute('data-hk-surface', 'menu-panel');
+        // Clear any nested opaque neutral wrappers inside the menu panel so flat gray doesn't cover the glass
+        const innerWraps = panel.querySelectorAll('div, ul');
+        for (let k = 0; k < innerWraps.length; k++) {
+          const w = innerWraps[k];
+          if (w.hasAttribute('data-hk-surface')) continue;
+          const wr = w.getBoundingClientRect();
+          if (wr.width >= panel.getBoundingClientRect().width - 16 && parseOpaqueNeutralBg(getComputedStyle(w).backgroundColor)) {
+            w.setAttribute('data-hk-surface', 'menu-clear');
+          }
+        }
       }
     }
-
-    syncStageGeometry(true);
   }
 
   function scheduleScan() {
@@ -810,6 +848,15 @@
     } catch (_) {}
 
     const isOwnNode = (n) => Boolean(n && n.nodeType === 1 && (OWN_IDS.has(n.id) || (stageEl && stageEl.contains(n))));
+    let overlayRaf = 0;
+    const scheduleOverlayTag = () => {
+      if (overlayRaf) return;
+      overlayRaf = requestAnimationFrame(() => {
+        overlayRaf = 0;
+        tagOverlayPopups();
+      });
+    };
+    const isOverlayMutation = (n) => Boolean(n && n.nodeType === 1 && n.closest && n.closest('.cdk-overlay-container'));
     const isTransientUiMutation = (n) => {
       if (!n || n.nodeType !== 1) return false;
       // Ignore hover menus/ripples/tooltips inside the sidebar or CDK overlays so hovering sidebar rows NEVER triggers rescans or card flicker
@@ -819,25 +866,37 @@
       return false;
     };
     const mo = new MutationObserver((records) => {
+      let needMainScan = false;
+      let needOverlayTag = false;
       for (let i = 0; i < records.length; i++) {
         const rec = records[i];
-        if (isOwnNode(rec.target) || isTransientUiMutation(rec.target)) continue;
-        // Only rescan when actual element nodes are added/removed in main content (e.g. route/view switch)
-        if (rec.type === 'childList') {
-          let hasElementChange = false;
+        if (rec.type !== 'childList' || isOwnNode(rec.target)) continue;
+        if (isOverlayMutation(rec.target)) {
           for (let j = 0; j < rec.addedNodes.length; j++) {
             const a = rec.addedNodes[j];
-            if (a.nodeType === 1 && !isOwnNode(a) && !isTransientUiMutation(a)) {
-              hasElementChange = true;
+            if (a.nodeType === 1 && !(a.classList && (a.classList.contains('mat-ripple-element') || a.classList.contains('mat-mdc-button-ripple')))) {
+              needOverlayTag = true;
               break;
             }
           }
-          if (hasElementChange) {
-            scheduleScan();
-            break;
+          continue;
+        }
+        if (isTransientUiMutation(rec.target)) continue;
+        // Only rescan when actual element nodes are added/removed in main content (e.g. route/view switch)
+        for (let j = 0; j < rec.addedNodes.length; j++) {
+          const a = rec.addedNodes[j];
+          if (a.nodeType === 1 && !isOwnNode(a)) {
+            if (a.classList && (a.classList.contains('cdk-overlay-container') || a.classList.contains('cdk-overlay-pane'))) {
+              needOverlayTag = true;
+            } else if (!isTransientUiMutation(a)) {
+              needMainScan = true;
+              break;
+            }
           }
         }
       }
+      if (needOverlayTag) scheduleOverlayTag();
+      if (needMainScan) scheduleScan();
     });
     mo.observe(document.body, {
       childList: true,
