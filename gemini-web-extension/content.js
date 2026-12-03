@@ -679,16 +679,25 @@
           el.setAttribute('data-hk-surface', 'bubble-fade');
           continue;
         }
-        if (el.tagName === 'BUTTON' && parseOpaqueNeutralBg(st.backgroundColor)) {
+        if (el.tagName === 'BUTTON') {
           const r = el.getBoundingClientRect();
-          if (r.width >= 20 && r.width <= 48 && r.height >= 20 && r.height <= 48) {
-            el.setAttribute('data-hk-surface', 'bubble-btn');
-            // Also check immediate parent wrapper if it holds a dark solid backdrop behind the chevron
-            const p = el.parentElement;
-            if (p && p !== b && !p.hasAttribute('data-hk-surface')) {
-              const pst = getComputedStyle(p);
-              if (pst.backgroundImage.includes('gradient') || parseOpaqueNeutralBg(pst.backgroundColor)) {
-                p.setAttribute('data-hk-surface', 'bubble-fade');
+          if (r.width >= 20 && r.width <= 54 && r.height >= 20 && r.height <= 54) {
+            let hasDarkPill = parseOpaqueNeutralBg(st.backgroundColor);
+            if (!hasDarkPill) {
+              const innerPill = el.querySelector('span, div, mat-icon');
+              if (innerPill && parseOpaqueNeutralBg(getComputedStyle(innerPill).backgroundColor)) {
+                hasDarkPill = true;
+              }
+            }
+            if (hasDarkPill || el.hasAttribute('aria-expanded')) {
+              el.setAttribute('data-hk-surface', 'bubble-btn');
+              // Also check immediate parent wrapper if it holds a dark solid backdrop behind the chevron
+              const p = el.parentElement;
+              if (p && p !== b && !p.hasAttribute('data-hk-surface')) {
+                const pst = getComputedStyle(p);
+                if (pst.backgroundImage.includes('gradient') || parseOpaqueNeutralBg(pst.backgroundColor)) {
+                  p.setAttribute('data-hk-surface', 'bubble-fade');
+                }
               }
             }
           }

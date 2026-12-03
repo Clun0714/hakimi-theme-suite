@@ -516,27 +516,62 @@ html.hakimi-theme-on [data-hk-surface="bubble"] {
   border: 1px solid rgba(208, 196, 252, 0.36) !important;
   backdrop-filter: blur(10px);
 }
-/* Seamless expand-chevron fade mask & button inside long user query bubbles */
+/* Seamless expand-chevron fade mask & minimalist borderless chevron inside long user query bubbles */
 html.hakimi-theme-on [data-hk-surface="bubble-fade"],
 html.hakimi-theme-on .user-query-bubble-with-background .query-text-fade,
 html.hakimi-theme-on .user-query-bubble-with-background .expand-button-container {
-  background: linear-gradient(90deg, rgba(46, 42, 98, 0) 0%, rgba(46, 42, 98, 0.90) 38%, rgba(46, 42, 98, 0.98) 100%) !important;
+  background: linear-gradient(90deg, rgba(46, 42, 98, 0) 0%, rgba(46, 42, 98, 0.88) 42%, rgba(46, 42, 98, 0.96) 100%) !important;
   background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 html.hakimi-theme-on [data-hk-surface="bubble-btn"],
 html.hakimi-theme-on .user-query-bubble-with-background button[aria-expanded],
+html.hakimi-theme-on user-query button[aria-expanded],
 html.hakimi-theme-on user-query button[aria-label*="展开"],
+html.hakimi-theme-on user-query button[aria-label*="收起"],
 html.hakimi-theme-on user-query button[aria-label*="Expand" i],
-html.hakimi-theme-on user-query button[aria-label*="Show more" i] {
-  background: rgba(66, 60, 134, 0.86) !important;
-  background-color: rgba(66, 60, 134, 0.86) !important;
-  border: 1px solid rgba(208, 196, 252, 0.36) !important;
-  color: #f2eeff !important;
+html.hakimi-theme-on user-query button[aria-label*="Collapse" i],
+html.hakimi-theme-on user-query button[aria-label*="Show more" i],
+html.hakimi-theme-on user-query button[aria-label*="Show less" i] {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: rgba(237, 213, 162, 0.88) !important;
+  transition: background 0.16s ease, color 0.16s ease;
 }
-html.hakimi-theme-on [data-hk-surface="bubble-btn"]:hover,
-html.hakimi-theme-on .user-query-bubble-with-background button[aria-expanded]:hover {
-  background: rgba(86, 78, 162, 0.94) !important;
-  border-color: rgba(236, 212, 162, 0.68) !important;
+html.hakimi-theme-on :is(
+  [data-hk-surface="bubble-btn"],
+  .user-query-bubble-with-background button[aria-expanded],
+  user-query button[aria-expanded],
+  user-query button[aria-label*="展开"],
+  user-query button[aria-label*="收起"],
+  user-query button[aria-label*="Expand" i],
+  user-query button[aria-label*="Collapse" i],
+  user-query button[aria-label*="Show more" i],
+  user-query button[aria-label*="Show less" i]
+) :is(span, div, mat-icon) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: inherit !important;
+}
+html.hakimi-theme-on :is(
+  [data-hk-surface="bubble-btn"],
+  .user-query-bubble-with-background button[aria-expanded],
+  user-query button[aria-expanded],
+  user-query button[aria-label*="展开"],
+  user-query button[aria-label*="收起"],
+  user-query button[aria-label*="Expand" i],
+  user-query button[aria-label*="Collapse" i],
+  user-query button[aria-label*="Show more" i],
+  user-query button[aria-label*="Show less" i]
+):hover {
+  background: rgba(156, 148, 244, 0.22) !important;
+  background-color: rgba(156, 148, 244, 0.22) !important;
+  color: #fff4d6 !important;
 }
 
 /* Code blocks: unified single-layer starry indigo glass (no dark charcoal inner <pre> box!) */
