@@ -614,6 +614,20 @@ html.hakimi-theme-on [data-hk-surface="card"][data-hk-card-pad="1"] {
   padding: 16px 20px !important;
   box-sizing: border-box !important;
 }
+/* Clear full-size opaque dark gray inner wrappers inside a styled card (e.g. "额外用量" row) */
+html.hakimi-theme-on [data-hk-surface="card-clear"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+html.hakimi-theme-on [data-hk-surface="card-clear"]:hover {
+  background: rgba(74, 66, 154, 0.24) !important;
+  background-color: rgba(74, 66, 154, 0.24) !important;
+}
+html.hakimi-theme-on [data-hk-surface="progress-track"] {
+  background: rgba(143, 139, 232, 0.24) !important;
+  background-color: rgba(143, 139, 232, 0.24) !important;
+}
 html.hakimi-theme-on :is(a, button, [role="button"], [tabindex="0"])[data-hk-surface="card"]:hover {
   border-color: rgba(236, 212, 162, 0.50) !important;
   background: linear-gradient(150deg, rgba(36, 32, 80, 0.80), rgba(24, 21, 58, 0.84)) !important;

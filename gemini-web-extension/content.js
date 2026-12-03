@@ -412,7 +412,7 @@
 
     // Geometric fallback tagging for opaque neutral containers (sidebar, stage, settings/usage cards, chips)
     const sel = isSettingsLikePage
-      ? 'div, main, section, aside, nav, article, a, button, li, mat-card, mat-list-item, [role="button"], [role="listitem"], [tabindex="0"], [class*="card" i], [class*="item" i], [class*="row" i], chat-window, mat-sidenav-content, input-container'
+      ? 'div, main, section, aside, nav, article, a, button, li, span, mat-card, mat-list-item, [role="button"], [role="listitem"], [tabindex="0"], [class*="card" i], [class*="item" i], [class*="row" i], chat-window, mat-sidenav-content, input-container'
       : 'div, main, section, aside, nav, article, a, button, li, mat-card, [role="button"], chat-window, mat-sidenav-content, input-container';
     const nodes = document.body.querySelectorAll(sel);
     for (let i = 0; i < nodes.length; i++) {
@@ -423,24 +423,25 @@
       if (curSurf) continue;
       if (isFullscreenModal(el, vw, vh) || isInsideOverlay(el)) continue;
       const rect = el.getBoundingClientRect();
-      if (rect.width < 28 || rect.height < 16) continue;
+      if (rect.width < 24 || rect.height < 16) continue;
       const st = getComputedStyle(el);
-      if (st.display === 'inline') continue;
+      const isSpan = el.tagName === 'SPAN';
+      if (st.display === 'inline' && !isSpan) continue;
 
-      if (rect.width >= vw * 0.2 && rect.height <= 160 && st.backgroundImage && st.backgroundImage.includes('gradient')) {
+      if (!isSpan && rect.width >= vw * 0.2 && rect.height <= 160 && st.backgroundImage && st.backgroundImage.includes('gradient')) {
         el.setAttribute('data-hk-surface', 'fade');
         continue;
       }
 
       const isOpaqueBg = parseOpaqueNeutralBg(st.backgroundColor);
 
-      if (isOpaqueBg && rect.left <= 16 && rect.width >= 56 && rect.width <= vw * 0.42 && rect.height >= vh * 0.55 && rect.right < vw - 180) {
+      if (!isSpan && isOpaqueBg && rect.left <= 16 && rect.width >= 56 && rect.width <= vw * 0.42 && rect.height >= vh * 0.55 && rect.right < vw - 180) {
         if (!el.querySelector('textarea, [contenteditable="true"]')) {
           el.setAttribute('data-hk-surface', 'sidebar');
           continue;
         }
       }
-      if (isOpaqueBg && rect.height >= vh * 0.48 && rect.width >= 320 && rect.left >= 40) {
+      if (!isSpan && isOpaqueBg && rect.height >= vh * 0.48 && rect.width >= 320 && rect.left >= 40) {
         el.setAttribute('data-hk-surface', 'stage');
         continue;
       }
@@ -448,58 +449,68 @@
       // Skip elements inside left sidebar, composer, or chat message prose
       if (el.closest('[data-hk-surface="sidebar"], bard-sidenav, mat-sidenav, [data-hk-surface="composer"], model-response, user-query, message-content')) continue;
 
-      const rad = parseFloat(st.borderRadius) || 0;
-      const isInteractive = el.tagName === 'A' || el.tagName === 'BUTTON' || el.getAttribute('role') === 'button' || el.getAttribute('tabindex') === '0' || st.cursor === 'pointer';
-      const hasBorder = parseFloat(st.borderTopWidth) > 0 && st.borderTopColor !== 'rgba(0, 0, 0, 0)';
-      const padX = Math.max(parseFloat(st.paddingLeft) || 0, parseFloat(st.paddingRight) || 0);
-
-      // Settings / usage / promo / interactive preference row cards
-      const isOpaqueCard = isOpaqueBg && rad >= 8 && rect.width >= 200 && rect.width <= vw * 0.88 && rect.height >= 44 && rect.height <= 420;
-      const isInteractiveCard = (
-        isSettingsLikePage &&
-        isInteractive &&
-        rect.width >= 260 &&
-        rect.width <= vw * 0.88 &&
-        rect.height >= 52 &&
-        rect.height <= 280 &&
-        Boolean(el.textContent && el.textContent.trim().length >= 4)
-      );
-      const isSettingsItemRow = (
-        isSettingsLikePage &&
-        rect.width >= 260 &&
-        rect.width <= vw * 0.88 &&
-        rect.height >= 56 &&
-        rect.height <= 320 &&
-        (hasBorder || rad >= 10 || padX >= 12) &&
-        Boolean(el.querySelector('a, button, mat-slide-toggle, [role="switch"], [role="button"], [role="radio"], [role="checkbox"], input[type="checkbox"], mat-icon, svg')) &&
-        Boolean(el.textContent && el.textContent.trim().length >= 6)
+      // Measure all 4 corners so grouped cards like "4px 4px 16px 16px" (e.g. "每周限额") are never missed!
+      const rad = Math.max(
+        parseFloat(st.borderTopLeftRadius) || 0,
+        parseFloat(st.borderTopRightRadius) || 0,
+        parseFloat(st.borderBottomLeftRadius) || 0,
+        parseFloat(st.borderBottomRightRadius) || 0,
+        parseFloat(st.borderRadius) || 0
       );
 
-      if (
-        (isOpaqueCard || isInteractiveCard || isSettingsItemRow) &&
-        rect.top >= 44 &&
-        !el.querySelector('[data-hk-surface="composer"], textarea, [contenteditable="true"], [role="textbox"]') &&
-        !el.querySelector('[data-hk-surface="card"]') &&
-        !el.parentElement?.closest('[data-hk-surface="card"]')
-      ) {
-        el.setAttribute('data-hk-surface', 'card');
-        if (padX < 8) {
-          const fc = el.firstElementChild;
-          const childPad = fc ? (parseFloat(getComputedStyle(fc).paddingLeft) || 0) : 0;
-          if (childPad < 8) el.setAttribute('data-hk-card-pad', '1');
+      if (!isSpan) {
+        const isInteractive = el.tagName === 'A' || el.tagName === 'BUTTON' || el.getAttribute('role') === 'button' || el.getAttribute('tabindex') === '0' || st.cursor === 'pointer';
+        const hasBorder = parseFloat(st.borderTopWidth) > 0 && st.borderTopColor !== 'rgba(0, 0, 0, 0)';
+        const padX = Math.max(parseFloat(st.paddingLeft) || 0, parseFloat(st.paddingRight) || 0);
+
+        // Settings / usage / promo / interactive preference row cards
+        const isOpaqueCard = isOpaqueBg && (rad >= 8 || (isSettingsLikePage && rad >= 4)) && rect.width >= 200 && rect.width <= vw * 0.88 && rect.height >= 44 && rect.height <= 420;
+        const isInteractiveCard = (
+          isSettingsLikePage &&
+          isInteractive &&
+          rect.width >= 260 &&
+          rect.width <= vw * 0.88 &&
+          rect.height >= 52 &&
+          rect.height <= 280 &&
+          Boolean(el.textContent && el.textContent.trim().length >= 4)
+        );
+        const isSettingsItemRow = (
+          isSettingsLikePage &&
+          rect.width >= 260 &&
+          rect.width <= vw * 0.88 &&
+          rect.height >= 56 &&
+          rect.height <= 320 &&
+          (hasBorder || rad >= 10 || padX >= 12) &&
+          Boolean(el.querySelector('a, button, mat-slide-toggle, [role="switch"], [role="button"], [role="radio"], [role="checkbox"], input[type="checkbox"], mat-icon, svg')) &&
+          Boolean(el.textContent && el.textContent.trim().length >= 6)
+        );
+
+        if (
+          (isOpaqueCard || isInteractiveCard || isSettingsItemRow) &&
+          rect.top >= 44 &&
+          !el.querySelector('[data-hk-surface="composer"], textarea, [contenteditable="true"], [role="textbox"]') &&
+          !el.querySelector('[data-hk-surface="card"]') &&
+          !el.parentElement?.closest('[data-hk-surface="card"]')
+        ) {
+          el.setAttribute('data-hk-surface', 'card');
+          if (padX < 8) {
+            const fc = el.firstElementChild;
+            const childPad = fc ? (parseFloat(getComputedStyle(fc).paddingLeft) || 0) : 0;
+            if (childPad < 8) el.setAttribute('data-hk-card-pad', '1');
+          }
+          continue;
         }
-        continue;
       }
 
       // Small neutral pill badges (e.g. "PRO" badge, mode chips)
       if (
         isOpaqueBg &&
-        rad >= 6 &&
-        rect.width >= 28 &&
+        rad >= 4 &&
+        rect.width >= 24 &&
         rect.width <= 140 &&
-        rect.height >= 18 &&
+        rect.height >= 16 &&
         rect.height <= 38 &&
-        rect.top >= 44 &&
+        rect.top >= 20 &&
         Math.abs(rect.width - rect.height) > 4 &&
         !el.parentElement?.closest('[data-hk-surface="card"], [data-hk-surface="chip"]')
       ) {
@@ -507,44 +518,69 @@
       }
     }
 
-    // On settings pages, also propagate card styling to same-width peer rows beside any detected card (e.g. siblings of "记忆")
+    // On settings pages, propagate card styling to same-width peer rows beside any detected card (e.g. "每周限额" beside "当前用量", or siblings of "记忆")
     if (isSettingsLikePage) {
       const detectedCards = document.body.querySelectorAll('[data-hk-surface="card"]');
       for (let i = 0; i < detectedCards.length; i++) {
         const card = detectedCards[i];
         const cr = card.getBoundingClientRect();
         if (cr.width < 260 || cr.height < 48) continue;
-        // Walk up 1-2 levels to find the list container holding sibling card wrappers
         let listNode = card.parentElement;
         for (let up = 0; up < 2 && listNode && listNode !== document.body; up++, listNode = listNode.parentElement) {
           if (listNode.children.length < 2) continue;
           for (let k = 0; k < listNode.children.length; k++) {
             const sib = listNode.children[k];
             if (sib === card || sib.contains(card) || OWN_IDS.has(sib.id)) continue;
-            // Unwrap single-child Angular host elements to find the real block card
             let target = sib;
             for (let d = 0; d < 2 && target && getComputedStyle(target).display === 'inline' && target.firstElementChild; d++) {
               target = target.firstElementChild;
             }
             if (!target || target.getAttribute('data-hk-surface') === 'card' || target.querySelector('[data-hk-surface="card"]')) continue;
             const sr = target.getBoundingClientRect();
+            const tst = getComputedStyle(target);
+            const isPeerSurface = parseOpaqueNeutralBg(tst.backgroundColor) || Boolean(target.querySelector('a, button, [role="switch"], [role="button"], mat-icon, svg'));
             if (
+              isPeerSurface &&
               Math.abs(sr.width - cr.width) <= 32 &&
-              sr.height >= 56 &&
+              sr.height >= 52 &&
               sr.height <= 280 &&
               sr.top >= 44 &&
               target.textContent &&
-              target.textContent.trim().length >= 6 &&
-              target.querySelector('a, button, [role="switch"], [role="button"], mat-icon, svg')
+              target.textContent.trim().length >= 4
             ) {
               target.setAttribute('data-hk-surface', 'card');
-              const tst = getComputedStyle(target);
               if ((parseFloat(tst.paddingLeft) || 0) < 8) {
-                target.setAttribute('data-hk-card-pad', '1');
+                const fc = target.firstElementChild;
+                const childPad = fc ? (parseFloat(getComputedStyle(fc).paddingLeft) || 0) : 0;
+                if (childPad < 8) target.setAttribute('data-hk-card-pad', '1');
               }
             }
           }
           break;
+        }
+      }
+    }
+
+    // Clear full-size opaque dark gray inner wrappers inside styled cards (e.g. "额外用量") & harmonize custom progress tracks
+    const allCards = document.body.querySelectorAll('[data-hk-surface="card"]');
+    for (let i = 0; i < allCards.length; i++) {
+      const card = allCards[i];
+      const cr = card.getBoundingClientRect();
+      if (cr.width < 120 || cr.height < 36) continue;
+      const kids = card.querySelectorAll('div, a, button, section, mat-list-item, [role="button"]');
+      for (let j = 0; j < kids.length; j++) {
+        const k = kids[j];
+        if (k.hasAttribute('data-hk-surface')) continue;
+        const kr = k.getBoundingClientRect();
+        const kst = getComputedStyle(k);
+        if (!parseOpaqueNeutralBg(kst.backgroundColor)) continue;
+        if (kr.width >= cr.width * 0.72 && kr.height >= cr.height * 0.65) {
+          k.setAttribute('data-hk-surface', 'card-clear');
+        } else if (kr.width >= cr.width * 0.45 && kr.height >= 4 && kr.height <= 14) {
+          const dm = kst.backgroundColor && kst.backgroundColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+          if (dm && +dm[1] < 72 && +dm[2] < 72 && +dm[3] < 84) {
+            k.setAttribute('data-hk-surface', 'progress-track');
+          }
         }
       }
     }
