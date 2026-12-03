@@ -441,15 +441,7 @@
           continue;
         }
       }
-      if (!isSpan && isOpaqueBg && rect.height >= vh * 0.48 && rect.width >= 320 && (rect.left >= 40 || rect.width >= vw * 0.55)) {
-        el.setAttribute('data-hk-surface', 'stage');
-        continue;
-      }
-
-      // Skip elements inside left sidebar, composer, or chat message prose
-      if (el.closest('[data-hk-surface="sidebar"], bard-sidenav, mat-sidenav, [data-hk-surface="composer"], model-response, user-query, message-content')) continue;
-
-      // Measure all 4 corners so grouped cards like "4px 4px 16px 16px" (e.g. "每周限额") are never missed!
+      // Measure all 4 corners early so we can distinguish full-width sharp stage wrappers from rounded cards
       const rad = Math.max(
         parseFloat(st.borderTopLeftRadius) || 0,
         parseFloat(st.borderTopRightRadius) || 0,
@@ -457,6 +449,23 @@
         parseFloat(st.borderBottomRightRadius) || 0,
         parseFloat(st.borderRadius) || 0
       );
+
+      const isFullMainWidthStage = (rect.right >= vw - 24 && rect.width >= vw * 0.52 && rad <= 4 && rect.height >= 120);
+      if (
+        !isSpan &&
+        isOpaqueBg &&
+        !el.closest('immersive-panel, code-immersive-panel, extended-response-panel, [data-hk-surface="pane"]') &&
+        (
+          (rect.height >= vh * 0.48 && rect.width >= 320 && (rect.left >= 40 || rect.width >= vw * 0.55)) ||
+          isFullMainWidthStage
+        )
+      ) {
+        el.setAttribute('data-hk-surface', 'stage');
+        continue;
+      }
+
+      // Skip elements inside left sidebar, composer, or chat message prose
+      if (el.closest('[data-hk-surface="sidebar"], bard-sidenav, mat-sidenav, [data-hk-surface="composer"], model-response, user-query, message-content')) continue;
 
       if (!isSpan) {
         const isInteractive = el.tagName === 'A' || el.tagName === 'BUTTON' || el.getAttribute('role') === 'button' || el.getAttribute('tabindex') === '0' || st.cursor === 'pointer';
