@@ -65,7 +65,7 @@ html.hakimi-theme-on body.dark-theme {
 
 html.hakimi-theme-on,
 html.hakimi-theme-on body {
-  background: var(--hk-velvet-0) !important;
+  background: radial-gradient(ellipse at 50% 42%, #1d1a46 0%, #13122b 58%, #0e0d22 100%) !important;
   background-color: var(--hk-velvet-0) !important;
   color: var(--hk-ink-primary) !important;
 }
@@ -415,7 +415,10 @@ html.hakimi-theme-on chat-app,
 html.hakimi-theme-on bard-sidenav-container,
 html.hakimi-theme-on mat-sidenav-container,
 html.hakimi-theme-on mat-sidenav-content,
+html.hakimi-theme-on mat-drawer-container,
+html.hakimi-theme-on mat-drawer-content,
 html.hakimi-theme-on mat-sidenav-content > :not(top-bar-actions):not([data-hk-surface="card"]):not([data-hk-surface="composer"]):not([data-hk-surface="pane"]),
+html.hakimi-theme-on mat-drawer-content > :not(top-bar-actions):not([data-hk-surface="card"]):not([data-hk-surface="composer"]):not([data-hk-surface="pane"]),
 html.hakimi-theme-on router-outlet ~ *,
 html.hakimi-theme-on chat-window,
 html.hakimi-theme-on chat-window-content,
@@ -426,7 +429,10 @@ html.hakimi-theme-on .conversation-container,
 html.hakimi-theme-on .bottom-container,
 html.hakimi-theme-on .input-area-wrapper,
 html.hakimi-theme-on [class*="page-container" i],
+html.hakimi-theme-on [class*="page-wrapper" i],
 html.hakimi-theme-on [class*="settings-container" i],
+html.hakimi-theme-on [class*="usage" i][class*="container" i],
+html.hakimi-theme-on [class*="usage" i][class*="page" i],
 html.hakimi-theme-on [data-hk-surface="stage"] {
   background: transparent !important;
   background-color: transparent !important;

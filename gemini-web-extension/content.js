@@ -441,7 +441,7 @@
           continue;
         }
       }
-      if (!isSpan && isOpaqueBg && rect.height >= vh * 0.48 && rect.width >= 320 && rect.left >= 40) {
+      if (!isSpan && isOpaqueBg && rect.height >= vh * 0.48 && rect.width >= 320 && (rect.left >= 40 || rect.width >= vw * 0.55)) {
         el.setAttribute('data-hk-surface', 'stage');
         continue;
       }
@@ -776,7 +776,7 @@
     scanTimer = setTimeout(() => {
       scanTimer = null;
       requestAnimationFrame(scanAndTagSurfaces);
-    }, 200);
+    }, 90);
   }
 
   function syncBodyDarkMode(on) {
@@ -973,17 +973,25 @@
 
     const isOwnNode = (n) => Boolean(n && n.nodeType === 1 && (OWN_IDS.has(n.id) || (stageEl && stageEl.contains(n))));
     let lastImmediateScanTs = 0;
+    let lastRouteChangeTs = 0;
     let lastOverlayTagTs = 0;
+    let prePaintRaf = 0;
     let lastPathname = location.pathname;
     const runPrePaintScan = (force) => {
       const now = performance.now();
-      if (!force && now - lastImmediateScanTs < 32) {
-        scheduleScan();
+      const inRouteWindow = (now - lastRouteChangeTs) < 1200;
+      if (!force && !inRouteWindow && now - lastImmediateScanTs < 32) {
+        if (!prePaintRaf) {
+          prePaintRaf = requestAnimationFrame(() => {
+            prePaintRaf = 0;
+            lastImmediateScanTs = performance.now();
+            scanAndTagSurfaces();
+          });
+        }
         return;
       }
       lastImmediateScanTs = now;
       scanAndTagSurfaces();
-      // Also run one calm follow-up pass for any async-settled layout dimensions
       scheduleScan();
     };
     const runPrePaintOverlayTag = () => {
@@ -1009,6 +1017,7 @@
       const routeChanged = location.pathname !== lastPathname;
       if (routeChanged) {
         lastPathname = location.pathname;
+        lastRouteChangeTs = performance.now();
         needImmediatePrePaint = true;
       }
       for (let i = 0; i < records.length; i++) {
