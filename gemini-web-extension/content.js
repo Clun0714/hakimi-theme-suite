@@ -945,6 +945,9 @@
 
     setEnabled(readSavedEnabled(), true);
     setPerfMode(readSavedPerfMode(), true);
+    if (document.documentElement.classList.contains('hakimi-theme-on')) {
+      scanAndTagSurfaces();
+    }
 
     // Sync with extension popup & across tabs
     try {
@@ -969,15 +972,28 @@
     } catch (_) {}
 
     const isOwnNode = (n) => Boolean(n && n.nodeType === 1 && (OWN_IDS.has(n.id) || (stageEl && stageEl.contains(n))));
-    let overlayRaf = 0;
-    const scheduleOverlayTag = () => {
-      if (overlayRaf) return;
-      overlayRaf = requestAnimationFrame(() => {
-        overlayRaf = 0;
-        tagOverlayPopups();
-      });
+    let lastImmediateScanTs = 0;
+    let lastOverlayTagTs = 0;
+    let lastPathname = location.pathname;
+    const runPrePaintScan = (force) => {
+      const now = performance.now();
+      if (!force && now - lastImmediateScanTs < 32) {
+        scheduleScan();
+        return;
+      }
+      lastImmediateScanTs = now;
+      scanAndTagSurfaces();
+      // Also run one calm follow-up pass for any async-settled layout dimensions
+      scheduleScan();
+    };
+    const runPrePaintOverlayTag = () => {
+      const now = performance.now();
+      if (now - lastOverlayTagTs < 16) return;
+      lastOverlayTagTs = now;
+      tagOverlayPopups();
     };
     const isOverlayMutation = (n) => Boolean(n && n.nodeType === 1 && n.closest && n.closest('.cdk-overlay-container'));
+    const isStreamingProseMutation = (n) => Boolean(n && n.nodeType === 1 && n.closest && n.closest('model-response, message-content, user-query, .response-container, code-block'));
     const isTransientUiMutation = (n) => {
       if (!n || n.nodeType !== 1) return false;
       // Ignore hover menus/ripples/tooltips inside the sidebar or CDK overlays so hovering sidebar rows NEVER triggers rescans or card flicker
@@ -988,7 +1004,13 @@
     };
     const mo = new MutationObserver((records) => {
       let needMainScan = false;
+      let needImmediatePrePaint = false;
       let needOverlayTag = false;
+      const routeChanged = location.pathname !== lastPathname;
+      if (routeChanged) {
+        lastPathname = location.pathname;
+        needImmediatePrePaint = true;
+      }
       for (let i = 0; i < records.length; i++) {
         const rec = records[i];
         if (rec.type !== 'childList' || isOwnNode(rec.target)) continue;
@@ -1003,7 +1025,8 @@
           continue;
         }
         if (isTransientUiMutation(rec.target)) continue;
-        // Only rescan when actual element nodes are added/removed in main content (e.g. route/view switch)
+        const inStreamingProse = isStreamingProseMutation(rec.target);
+        // Only rescan when actual element nodes are added in main content (e.g. route/view switch or async settings cards)
         for (let j = 0; j < rec.addedNodes.length; j++) {
           const a = rec.addedNodes[j];
           if (a.nodeType === 1 && !isOwnNode(a)) {
@@ -1011,20 +1034,23 @@
               needOverlayTag = true;
             } else if (!isTransientUiMutation(a)) {
               needMainScan = true;
+              if (!inStreamingProse) needImmediatePrePaint = true;
               break;
             }
           }
         }
       }
-      if (needOverlayTag) scheduleOverlayTag();
-      if (needMainScan) scheduleScan();
+      // Execute BEFORE browser paint (MutationObserver microtask) so newly routed pages/cards/menus have ZERO black flash!
+      if (needOverlayTag) runPrePaintOverlayTag();
+      if (needImmediatePrePaint) runPrePaintScan(routeChanged);
+      else if (needMainScan) scheduleScan();
     });
     mo.observe(document.body, {
       childList: true,
       subtree: true,
     });
 
-    window.addEventListener('popstate', () => scheduleScan(), { passive: true });
+    window.addEventListener('popstate', () => runPrePaintScan(true), { passive: true });
 
     document.addEventListener('click', (ev) => {
       if (ev.target && isOwnNode(ev.target)) return;
@@ -1042,6 +1068,21 @@
     }, { passive: true });
   }
 
-  if (document.body) mount();
-  else document.addEventListener('DOMContentLoaded', mount, { once: true });
+  if (document.body) {
+    mount();
+  } else {
+    const bodyMo = new MutationObserver(() => {
+      if (document.body) {
+        bodyMo.disconnect();
+        mount();
+      }
+    });
+    if (document.documentElement) {
+      bodyMo.observe(document.documentElement, { childList: true });
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      bodyMo.disconnect();
+      mount();
+    }, { once: true });
+  }
 })();

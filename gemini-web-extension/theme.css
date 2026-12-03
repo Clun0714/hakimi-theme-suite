@@ -24,7 +24,8 @@ html.hakimi-theme-on body.dark-theme {
 
   /* Map Gemini Web GM3 / Angular Material dark tokens to Star-Orbit velvet palette */
   --gem-sys-color--surface: transparent !important;
-  --gem-sys-color--surface-dim: var(--hk-velvet-0) !important;
+  --gem-sys-color--background: transparent !important;
+  --gem-sys-color--surface-dim: transparent !important;
   --gem-sys-color--surface-container-lowest: var(--hk-velvet-1) !important;
   --gem-sys-color--surface-container-low: var(--hk-velvet-1) !important;
   --gem-sys-color--surface-container: var(--hk-velvet-2) !important;
@@ -36,14 +37,19 @@ html.hakimi-theme-on body.dark-theme {
   --gem-sys-color--outline-variant: var(--hk-lavender-border) !important;
   --gem-sys-color--primary: var(--hk-gold) !important;
   --gm3-sys-color-surface: transparent !important;
+  --gm3-sys-color-background: transparent !important;
+  --gm3-sys-color-surface-dim: transparent !important;
   --gm3-sys-color-surface-container-low: var(--hk-velvet-1) !important;
   --gm3-sys-color-surface-container: var(--hk-velvet-2) !important;
   --gm3-sys-color-surface-container-high: rgba(30, 28, 72, 0.92) !important;
   --gm3-sys-color-surface-container-highest: rgba(38, 35, 86, 0.94) !important;
   --bard-color-surface: transparent !important;
+  --bard-color-background: transparent !important;
   --bard-color-surface-container: var(--hk-velvet-2) !important;
   --bard-color-surface-container-high: rgba(30, 28, 72, 0.92) !important;
   --bard-color-on-surface: var(--hk-ink-primary) !important;
+  --mat-app-background-color: transparent !important;
+  --mdc-theme-background: transparent !important;
   --mat-sidenav-container-background-color: transparent !important;
   --mat-sidenav-content-background-color: transparent !important;
   --mat-menu-container-color: rgba(24, 22, 56, 0.92) !important;
@@ -404,11 +410,13 @@ html.hakimi-theme-on [data-hk-app-root="1"] {
   z-index: 1;
 }
 
-/* Transparent main conversation stage & fade masks so the starry sky shines through */
+/* Transparent main conversation stage, ALL routed Angular sub-pages (usage/settings/gems/memory) & fade masks at 0ms */
 html.hakimi-theme-on chat-app,
 html.hakimi-theme-on bard-sidenav-container,
 html.hakimi-theme-on mat-sidenav-container,
 html.hakimi-theme-on mat-sidenav-content,
+html.hakimi-theme-on mat-sidenav-content > :not(top-bar-actions):not([data-hk-surface="card"]):not([data-hk-surface="composer"]):not([data-hk-surface="pane"]),
+html.hakimi-theme-on router-outlet ~ *,
 html.hakimi-theme-on chat-window,
 html.hakimi-theme-on chat-window-content,
 html.hakimi-theme-on main,
@@ -417,6 +425,8 @@ html.hakimi-theme-on .chat-history-scroll-container,
 html.hakimi-theme-on .conversation-container,
 html.hakimi-theme-on .bottom-container,
 html.hakimi-theme-on .input-area-wrapper,
+html.hakimi-theme-on [class*="page-container" i],
+html.hakimi-theme-on [class*="settings-container" i],
 html.hakimi-theme-on [data-hk-surface="stage"] {
   background: transparent !important;
   background-color: transparent !important;
