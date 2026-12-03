@@ -1,0 +1,55 @@
+/* ==========================================================================
+   Gemini Account Switcher Popup (ogs.google.com iframe when hosted in Gemini)
+   Strictly gated by html.hakimi-ogs-on (set only when origin is gemini.google.com & theme is ON)
+   ========================================================================== */
+
+html.hakimi-ogs-on,
+html.hakimi-ogs-on body {
+  background: linear-gradient(160deg, #171536 0%, #11102a 100%) !important;
+  background-color: #151332 !important;
+  color: #f2eeff !important;
+  color-scheme: dark !important;
+}
+
+/* Outer account card container */
+html.hakimi-ogs-on [role="main"],
+html.hakimi-ogs-on c-wiz,
+html.hakimi-ogs-on c-wiz > div {
+  background-color: transparent !important;
+}
+
+/* Inner stacked dark panels (current account box, other accounts, add/sign-out rows, manage/upgrade pills) */
+html.hakimi-ogs-on [data-hk-ogs="panel"] {
+  background: rgba(31, 28, 72, 0.86) !important;
+  background-color: rgba(31, 28, 72, 0.86) !important;
+  border-color: rgba(196, 184, 248, 0.22) !important;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+html.hakimi-ogs-on [data-hk-ogs="panel"]:hover {
+  background: rgba(44, 40, 96, 0.92) !important;
+  background-color: rgba(44, 40, 96, 0.92) !important;
+  border-color: rgba(236, 212, 162, 0.44) !important;
+}
+
+/* Inner action rows & buttons */
+html.hakimi-ogs-on [data-hk-ogs="row"] {
+  background: rgba(26, 24, 62, 0.88) !important;
+  background-color: rgba(26, 24, 62, 0.88) !important;
+  border-color: rgba(186, 174, 240, 0.18) !important;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+html.hakimi-ogs-on [data-hk-ogs="row"]:hover {
+  background: rgba(46, 42, 98, 0.92) !important;
+  background-color: rgba(46, 42, 98, 0.92) !important;
+  border-color: rgba(236, 212, 162, 0.44) !important;
+}
+
+/* Subtle gold/lavender borders & links */
+html.hakimi-ogs-on hr,
+html.hakimi-ogs-on [role="separator"] {
+  border-color: rgba(186, 174, 240, 0.16) !important;
+  background-color: rgba(186, 174, 240, 0.16) !important;
+}
+html.hakimi-ogs-on a {
+  color: #f2eeff;
+}

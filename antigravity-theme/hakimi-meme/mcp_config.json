@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "hakimi-stickers": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/scripts/start.mjs"
+      ]
+    }
+  }
+}

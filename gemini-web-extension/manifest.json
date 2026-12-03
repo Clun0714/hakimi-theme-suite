@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "Gemini 哈基米星轨皮肤 (Purple Cat Star-Orbit)",
+  "version": "1.0.0",
+  "description": "为 Google Gemini 网页版与 Chrome/Edge PWA 桌面窗口打造的紫色猫猫动态星轨美化主题（支持一键切换原版）。",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "哈基米星轨皮肤",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://gemini.google.com/*"],
+      "css": ["theme.css"],
+      "js": ["star_svg_data.js", "content.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://ogs.google.com/u/*/widget/account*",
+        "https://ogs.google.com/widget/account*"
+      ],
+      "css": ["account_popup.css"],
+      "js": ["account_popup.js"],
+      "all_frames": true,
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["assets/*.webp", "assets/manifest.json"],
+      "matches": ["https://gemini.google.com/*"]
+    }
+  ]
+}

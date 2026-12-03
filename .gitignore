@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*.bak
+*.hakimi-bak
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/

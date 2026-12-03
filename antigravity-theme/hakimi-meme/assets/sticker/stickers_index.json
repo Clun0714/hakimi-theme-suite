@@ -1,0 +1,2482 @@
+[
+  {
+    "id": "h_001",
+    "name": "Bug 退散",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "Bug 退散 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/Bug 退散.png"
+  },
+  {
+    "id": "h_002",
+    "name": "CPU 过载",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "CPU 过载 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/CPU 过载.png"
+  },
+  {
+    "id": "h_003",
+    "name": "一起加油",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "一起加油 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/一起加油.png"
+  },
+  {
+    "id": "h_004",
+    "name": "一起学吧",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "一起学吧 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/一起学吧.png"
+  },
+  {
+    "id": "h_005",
+    "name": "一起走吧",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "一起走吧 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/一起走吧.png"
+  },
+  {
+    "id": "h_006",
+    "name": "下不为例",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "下不为例 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/下不为例.png"
+  },
+  {
+    "id": "h_007",
+    "name": "下次还来呀",
+    "persona": "hakimi",
+    "category": "哈基米·撒娇情绪",
+    "keywords": "下次还来呀 哈基米 撒娇 卖萌 傲娇 委屈 害羞 开心 喜欢 情绪",
+    "filename": "hakimi/下次还来呀.png"
+  },
+  {
+    "id": "h_008",
+    "name": "专心听你说",
+    "persona": "hakimi",
+    "category": "哈基米·日常陪伴",
+    "keywords": "专心听你说 哈基米 日常 陪伴 关心 问候 温暖 聊天",
+    "filename": "hakimi/专心听你说.png"
+  },
+  {
+    "id": "h_009",
+    "name": "交给我吧",
+    "persona": "hakimi",
+    "category": "哈基米·日常陪伴",
+    "keywords": "交给我吧 哈基米 日常 陪伴 关心 问候 温暖 聊天",
+    "filename": "hakimi/交给我吧.png"
+  },
+  {
+    "id": "h_010",
+    "name": "今天不赶路",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "今天不赶路 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/今天不赶路.png"
+  },
+  {
+    "id": "h_011",
+    "name": "今天也很好",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "今天也很好 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/今天也很好.png"
+  },
+  {
+    "id": "h_012",
+    "name": "今天也见到你了",
+    "persona": "hakimi",
+    "category": "哈基米·日常陪伴",
+    "keywords": "今天也见到你了 哈基米 日常 陪伴 关心 问候 温暖 聊天",
+    "filename": "hakimi/今天也见到你了.png"
+  },
+  {
+    "id": "h_013",
+    "name": "会变好的",
+    "persona": "hakimi",
+    "category": "哈基米·日常陪伴",
+    "keywords": "会变好的 哈基米 日常 陪伴 关心 问候 温暖 聊天",
+    "filename": "hakimi/会变好的.png"
+  },
+  {
+    "id": "h_014",
+    "name": "位置留好了",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "位置留好了 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/位置留好了.png"
+  },
+  {
+    "id": "h_015",
+    "name": "偷偷开心",
+    "persona": "hakimi",
+    "category": "哈基米·撒娇情绪",
+    "keywords": "偷偷开心 哈基米 撒娇 卖萌 傲娇 委屈 害羞 开心 喜欢 情绪",
+    "filename": "hakimi/偷偷开心.png"
+  },
+  {
+    "id": "h_016",
+    "name": "先别告诉别人",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "先别告诉别人 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/先别告诉别人.png"
+  },
+  {
+    "id": "h_017",
+    "name": "再听你说两句",
+    "persona": "hakimi",
+    "category": "哈基米·撒娇情绪",
+    "keywords": "再听你说两句 哈基米 撒娇 卖萌 傲娇 委屈 害羞 开心 喜欢 情绪",
+    "filename": "hakimi/再听你说两句.png"
+  },
+  {
+    "id": "h_018",
+    "name": "冲鸭！",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "冲鸭！ 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/冲鸭！.png"
+  },
+  {
+    "id": "h_019",
+    "name": "出去透透气",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "出去透透气 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/出去透透气.png"
+  },
+  {
+    "id": "h_020",
+    "name": "出发啦",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "出发啦 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/出发啦.png"
+  },
+  {
+    "id": "h_021",
+    "name": "分你一半",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "分你一半 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/分你一半.png"
+  },
+  {
+    "id": "h_022",
+    "name": "刚好合适",
+    "persona": "hakimi",
+    "category": "哈基米·撒娇情绪",
+    "keywords": "刚好合适 哈基米 撒娇 卖萌 傲娇 委屈 害羞 开心 喜欢 情绪",
+    "filename": "hakimi/刚好合适.png"
+  },
+  {
+    "id": "h_023",
+    "name": "别着急",
+    "persona": "hakimi",
+    "category": "哈基米·日常陪伴",
+    "keywords": "别着急 哈基米 日常 陪伴 关心 问候 温暖 聊天",
+    "filename": "hakimi/别着急.png"
+  },
+  {
+    "id": "h_024",
+    "name": "原来如此",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "原来如此 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/原来如此.png"
+  },
+  {
+    "id": "h_025",
+    "name": "发会儿呆",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "发会儿呆 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/发会儿呆.png"
+  },
+  {
+    "id": "h_026",
+    "name": "只看一页",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "只看一页 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/只看一页.png"
+  },
+  {
+    "id": "h_027",
+    "name": "可以",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "可以 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/可以.png"
+  },
+  {
+    "id": "h_028",
+    "name": "吃点水果",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "吃点水果 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/吃点水果.png"
+  },
+  {
+    "id": "h_029",
+    "name": "吃瓜前排",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "吃瓜前排 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/吃瓜前排.png"
+  },
+  {
+    "id": "h_030",
+    "name": "听首歌吧",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "听首歌吧 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/听首歌吧.png"
+  },
+  {
+    "id": "h_031",
+    "name": "哎呀",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "哎呀 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/哎呀.png"
+  },
+  {
+    "id": "h_032",
+    "name": "哼！不理你",
+    "persona": "hakimi",
+    "category": "哈基米·撒娇情绪",
+    "keywords": "哼！不理你 哈基米 撒娇 卖萌 傲娇 委屈 害羞 开心 喜欢 情绪",
+    "filename": "hakimi/哼！不理你.png"
+  },
+  {
+    "id": "h_033",
+    "name": "喝水提醒",
+    "persona": "hakimi",
+    "category": "哈基米·日常陪伴",
+    "keywords": "喝水提醒 哈基米 日常 陪伴 关心 问候 温暖 聊天",
+    "filename": "hakimi/喝水提醒.png"
+  },
+  {
+    "id": "h_034",
+    "name": "困困",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "困困 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/困困.png"
+  },
+  {
+    "id": "h_035",
+    "name": "在呢",
+    "persona": "hakimi",
+    "category": "哈基米·日常陪伴",
+    "keywords": "在呢 哈基米 日常 陪伴 关心 问候 温暖 聊天",
+    "filename": "hakimi/在呢.png"
+  },
+  {
+    "id": "h_036",
+    "name": "坐这儿吧",
+    "persona": "hakimi",
+    "category": "哈基米·撒娇情绪",
+    "keywords": "坐这儿吧 哈基米 撒娇 卖萌 傲娇 委屈 害羞 开心 喜欢 情绪",
+    "filename": "hakimi/坐这儿吧.png"
+  },
+  {
+    "id": "h_037",
+    "name": "大功告成",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "大功告成 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/大功告成.png"
+  },
+  {
+    "id": "h_038",
+    "name": "夸夸我",
+    "persona": "hakimi",
+    "category": "哈基米·撒娇情绪",
+    "keywords": "夸夸我 哈基米 撒娇 卖萌 傲娇 委屈 害羞 开心 喜欢 情绪",
+    "filename": "hakimi/夸夸我.png"
+  },
+  {
+    "id": "h_039",
+    "name": "奖励一颗星",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "奖励一颗星 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/奖励一颗星.png"
+  },
+  {
+    "id": "h_040",
+    "name": "好吃",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "好吃 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/好吃.png"
+  },
+  {
+    "id": "h_041",
+    "name": "好看吗",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "好看吗 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/好看吗.png"
+  },
+  {
+    "id": "h_042",
+    "name": "好耶！",
+    "persona": "hakimi",
+    "category": "哈基米·撒娇情绪",
+    "keywords": "好耶！ 哈基米 撒娇 卖萌 傲娇 委屈 害羞 开心 喜欢 情绪",
+    "filename": "hakimi/好耶！.png"
+  },
+  {
+    "id": "h_043",
+    "name": "好运连连",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "好运连连 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/好运连连.png"
+  },
+  {
+    "id": "h_044",
+    "name": "委屈巴巴",
+    "persona": "hakimi",
+    "category": "哈基米·撒娇情绪",
+    "keywords": "委屈巴巴 哈基米 撒娇 卖萌 傲娇 委屈 害羞 开心 喜欢 情绪",
+    "filename": "hakimi/委屈巴巴.png"
+  },
+  {
+    "id": "h_045",
+    "name": "完美搞定",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "完美搞定 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/完美搞定.png"
+  },
+  {
+    "id": "h_046",
+    "name": "害羞了",
+    "persona": "hakimi",
+    "category": "哈基米·撒娇情绪",
+    "keywords": "害羞了 哈基米 撒娇 卖萌 傲娇 委屈 害羞 开心 喜欢 情绪",
+    "filename": "hakimi/害羞了.png"
+  },
+  {
+    "id": "h_047",
+    "name": "容我缓缓",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "容我缓缓 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/容我缓缓.png"
+  },
+  {
+    "id": "h_048",
+    "name": "尝一口",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "尝一口 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/尝一口.png"
+  },
+  {
+    "id": "h_049",
+    "name": "展开讲讲",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "展开讲讲 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/展开讲讲.png"
+  },
+  {
+    "id": "h_050",
+    "name": "已老实",
+    "persona": "hakimi",
+    "category": "哈基米·日常陪伴",
+    "keywords": "已老实 哈基米 日常 陪伴 关心 问候 温暖 聊天",
+    "filename": "hakimi/已老实.png"
+  },
+  {
+    "id": "h_051",
+    "name": "带伞了吗",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "带伞了吗 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/带伞了吗.png"
+  },
+  {
+    "id": "h_052",
+    "name": "干杯！",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "干杯！ 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/干杯！.png"
+  },
+  {
+    "id": "h_053",
+    "name": "心里有数",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "心里有数 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/心里有数.png"
+  },
+  {
+    "id": "h_054",
+    "name": "快乐这么多",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "快乐这么多 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/快乐这么多.png"
+  },
+  {
+    "id": "h_055",
+    "name": "快去睡",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "快去睡 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/快去睡.png"
+  },
+  {
+    "id": "h_056",
+    "name": "怎么回事",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "怎么回事 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/怎么回事.png"
+  },
+  {
+    "id": "h_057",
+    "name": "想要这个",
+    "persona": "hakimi",
+    "category": "哈基米·撒娇情绪",
+    "keywords": "想要这个 哈基米 撒娇 卖萌 傲娇 委屈 害羞 开心 喜欢 情绪",
+    "filename": "hakimi/想要这个.png"
+  },
+  {
+    "id": "h_058",
+    "name": "慢慢来",
+    "persona": "hakimi",
+    "category": "哈基米·日常陪伴",
+    "keywords": "慢慢来 哈基米 日常 陪伴 关心 问候 温暖 聊天",
+    "filename": "hakimi/慢慢来.png"
+  },
+  {
+    "id": "h_059",
+    "name": "我不是客服",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "我不是客服 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/我不是客服.png"
+  },
+  {
+    "id": "h_060",
+    "name": "我回来啦",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "我回来啦 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/我回来啦.png"
+  },
+  {
+    "id": "h_061",
+    "name": "我在记",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "我在记 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/我在记.png"
+  },
+  {
+    "id": "h_062",
+    "name": "我懂啦",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "我懂啦 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/我懂啦.png"
+  },
+  {
+    "id": "h_063",
+    "name": "我来修修",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "我来修修 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/我来修修.png"
+  },
+  {
+    "id": "h_064",
+    "name": "找到原因了",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "找到原因了 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/找到原因了.png"
+  },
+  {
+    "id": "h_065",
+    "name": "抱抱你",
+    "persona": "hakimi",
+    "category": "哈基米·日常陪伴",
+    "keywords": "抱抱你 哈基米 日常 陪伴 关心 问候 温暖 聊天",
+    "filename": "hakimi/抱抱你.png"
+  },
+  {
+    "id": "h_066",
+    "name": "拍拍你",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "拍拍你 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/拍拍你.png"
+  },
+  {
+    "id": "h_067",
+    "name": "拒绝内耗",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "拒绝内耗 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/拒绝内耗.png"
+  },
+  {
+    "id": "h_068",
+    "name": "拿反了",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "拿反了 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/拿反了.png"
+  },
+  {
+    "id": "h_069",
+    "name": "换个思路",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "换个思路 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/换个思路.png"
+  },
+  {
+    "id": "h_070",
+    "name": "掉哪儿了",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "掉哪儿了 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/掉哪儿了.png"
+  },
+  {
+    "id": "h_071",
+    "name": "摸摸头",
+    "persona": "hakimi",
+    "category": "哈基米·日常陪伴",
+    "keywords": "摸摸头 哈基米 日常 陪伴 关心 问候 温暖 聊天",
+    "filename": "hakimi/摸摸头.png"
+  },
+  {
+    "id": "h_072",
+    "name": "摸鱼中",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "摸鱼中 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/摸鱼中.png"
+  },
+  {
+    "id": "h_073",
+    "name": "擦擦眼泪",
+    "persona": "hakimi",
+    "category": "哈基米·日常陪伴",
+    "keywords": "擦擦眼泪 哈基米 日常 陪伴 关心 问候 温暖 聊天",
+    "filename": "hakimi/擦擦眼泪.png"
+  },
+  {
+    "id": "h_074",
+    "name": "收到！",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "收到！ 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/收到！.png"
+  },
+  {
+    "id": "h_075",
+    "name": "救命",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "救命 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/救命.png"
+  },
+  {
+    "id": "h_076",
+    "name": "整理好了",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "整理好了 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/整理好了.png"
+  },
+  {
+    "id": "h_077",
+    "name": "新年快乐",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "新年快乐 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/新年快乐.png"
+  },
+  {
+    "id": "h_078",
+    "name": "无语了",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "无语了 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/无语了.png"
+  },
+  {
+    "id": "h_079",
+    "name": "早八人集合",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "早八人集合 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/早八人集合.png"
+  },
+  {
+    "id": "h_080",
+    "name": "早安呀",
+    "persona": "hakimi",
+    "category": "哈基米·日常陪伴",
+    "keywords": "早安呀 哈基米 日常 陪伴 关心 问候 温暖 聊天",
+    "filename": "hakimi/早安呀.png"
+  },
+  {
+    "id": "h_081",
+    "name": "明天见",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "明天见 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/明天见.png"
+  },
+  {
+    "id": "h_082",
+    "name": "晚安地球",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "晚安地球 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/晚安地球.png"
+  },
+  {
+    "id": "h_083",
+    "name": "晚安好梦",
+    "persona": "hakimi",
+    "category": "哈基米·日常陪伴",
+    "keywords": "晚安好梦 哈基米 日常 陪伴 关心 问候 温暖 聊天",
+    "filename": "hakimi/晚安好梦.png"
+  },
+  {
+    "id": "h_084",
+    "name": "暖暖手",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "暖暖手 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/暖暖手.png"
+  },
+  {
+    "id": "h_085",
+    "name": "暗中观察",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "暗中观察 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/暗中观察.png"
+  },
+  {
+    "id": "h_086",
+    "name": "暴富暴美",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "暴富暴美 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/暴富暴美.png"
+  },
+  {
+    "id": "h_087",
+    "name": "最后一块给你",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "最后一块给你 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/最后一块给你.png"
+  },
+  {
+    "id": "h_088",
+    "name": "最喜欢你",
+    "persona": "hakimi",
+    "category": "哈基米·撒娇情绪",
+    "keywords": "最喜欢你 哈基米 撒娇 卖萌 傲娇 委屈 害羞 开心 喜欢 情绪",
+    "filename": "hakimi/最喜欢你.png"
+  },
+  {
+    "id": "h_089",
+    "name": "有点不听话",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "有点不听话 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/有点不听话.png"
+  },
+  {
+    "id": "h_090",
+    "name": "有进步呀",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "有进步呀 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/有进步呀.png"
+  },
+  {
+    "id": "h_091",
+    "name": "本来就能做到",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "本来就能做到 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/本来就能做到.png"
+  },
+  {
+    "id": "h_092",
+    "name": "来点甜的",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "来点甜的 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/来点甜的.png"
+  },
+  {
+    "id": "h_093",
+    "name": "欢迎回来",
+    "persona": "hakimi",
+    "category": "哈基米·日常陪伴",
+    "keywords": "欢迎回来 哈基米 日常 陪伴 关心 问候 温暖 聊天",
+    "filename": "hakimi/欢迎回来.png"
+  },
+  {
+    "id": "h_094",
+    "name": "永远陪你",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "永远陪你 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/永远陪你.png"
+  },
+  {
+    "id": "h_095",
+    "name": "没在偷看",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "没在偷看 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/没在偷看.png"
+  },
+  {
+    "id": "h_096",
+    "name": "洋葱呛的",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "洋葱呛的 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/洋葱呛的.png"
+  },
+  {
+    "id": "h_097",
+    "name": "添一点好心情",
+    "persona": "hakimi",
+    "category": "哈基米·撒娇情绪",
+    "keywords": "添一点好心情 哈基米 撒娇 卖萌 傲娇 委屈 害羞 开心 喜欢 情绪",
+    "filename": "hakimi/添一点好心情.png"
+  },
+  {
+    "id": "h_098",
+    "name": "火速就位",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "火速就位 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/火速就位.png"
+  },
+  {
+    "id": "h_099",
+    "name": "然后呢",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "然后呢 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/然后呢.png"
+  },
+  {
+    "id": "h_100",
+    "name": "熬夜修仙",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "熬夜修仙 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/熬夜修仙.png"
+  },
+  {
+    "id": "h_101",
+    "name": "猜猜是什么",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "猜猜是什么 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/猜猜是什么.png"
+  },
+  {
+    "id": "h_102",
+    "name": "猫猫思考",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "猫猫思考 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/猫猫思考.png"
+  },
+  {
+    "id": "h_103",
+    "name": "生日快乐",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "生日快乐 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/生日快乐.png"
+  },
+  {
+    "id": "h_104",
+    "name": "电量不足",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "电量不足 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/电量不足.png"
+  },
+  {
+    "id": "h_105",
+    "name": "留个纪念",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "留个纪念 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/留个纪念.png"
+  },
+  {
+    "id": "h_106",
+    "name": "略略略",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "略略略 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/略略略.png"
+  },
+  {
+    "id": "h_107",
+    "name": "盖好被子",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "盖好被子 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/盖好被子.png"
+  },
+  {
+    "id": "h_108",
+    "name": "看会儿书",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "看会儿书 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/看会儿书.png"
+  },
+  {
+    "id": "h_109",
+    "name": "真有你的",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "真有你的 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/真有你的.png"
+  },
+  {
+    "id": "h_110",
+    "name": "真的假的",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "真的假的 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/真的假的.png"
+  },
+  {
+    "id": "h_111",
+    "name": "确认一下",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "确认一下 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/确认一下.png"
+  },
+  {
+    "id": "h_112",
+    "name": "等一下下",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "等一下下 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/等一下下.png"
+  },
+  {
+    "id": "h_113",
+    "name": "等你回来",
+    "persona": "hakimi",
+    "category": "哈基米·日常陪伴",
+    "keywords": "等你回来 哈基米 日常 陪伴 关心 问候 温暖 聊天",
+    "filename": "hakimi/等你回来.png"
+  },
+  {
+    "id": "h_114",
+    "name": "累了歇会儿",
+    "persona": "hakimi",
+    "category": "哈基米·日常陪伴",
+    "keywords": "累了歇会儿 哈基米 日常 陪伴 关心 问候 温暖 聊天",
+    "filename": "hakimi/累了歇会儿.png"
+  },
+  {
+    "id": "h_115",
+    "name": "累瘫",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "累瘫 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/累瘫.png"
+  },
+  {
+    "id": "h_116",
+    "name": "细说一下",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "细说一下 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/细说一下.png"
+  },
+  {
+    "id": "h_117",
+    "name": "绕晕了",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "绕晕了 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/绕晕了.png"
+  },
+  {
+    "id": "h_118",
+    "name": "给你留的",
+    "persona": "hakimi",
+    "category": "哈基米·撒娇情绪",
+    "keywords": "给你留的 哈基米 撒娇 卖萌 傲娇 委屈 害羞 开心 喜欢 情绪",
+    "filename": "hakimi/给你留的.png"
+  },
+  {
+    "id": "h_119",
+    "name": "考神附体",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "考神附体 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/考神附体.png"
+  },
+  {
+    "id": "h_120",
+    "name": "脑子在转了",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "脑子在转了 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/脑子在转了.png"
+  },
+  {
+    "id": "h_121",
+    "name": "补充能量",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "补充能量 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/补充能量.png"
+  },
+  {
+    "id": "h_122",
+    "name": "被你发现了",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "被你发现了 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/被你发现了.png"
+  },
+  {
+    "id": "h_123",
+    "name": "装傻充愣",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "装傻充愣 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/装傻充愣.png"
+  },
+  {
+    "id": "h_124",
+    "name": "让我看看",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "让我看看 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/让我看看.png"
+  },
+  {
+    "id": "h_125",
+    "name": "记住了",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "记住了 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/记住了.png"
+  },
+  {
+    "id": "h_126",
+    "name": "记得保暖",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "记得保暖 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/记得保暖.png"
+  },
+  {
+    "id": "h_127",
+    "name": "记得吃饭",
+    "persona": "hakimi",
+    "category": "哈基米·日常陪伴",
+    "keywords": "记得吃饭 哈基米 日常 陪伴 关心 问候 温暖 聊天",
+    "filename": "hakimi/记得吃饭.png"
+  },
+  {
+    "id": "h_128",
+    "name": "记笔记中",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "记笔记中 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/记笔记中.png"
+  },
+  {
+    "id": "h_129",
+    "name": "说好了哦",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "说好了哦 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/说好了哦.png"
+  },
+  {
+    "id": "h_130",
+    "name": "请查收",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "请查收 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/请查收.png"
+  },
+  {
+    "id": "h_131",
+    "name": "谁干的",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "谁干的 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/谁干的.png"
+  },
+  {
+    "id": "h_132",
+    "name": "调一下就好",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "调一下就好 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/调一下就好.png"
+  },
+  {
+    "id": "h_133",
+    "name": "谢谢老板",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "谢谢老板 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/谢谢老板.png"
+  },
+  {
+    "id": "h_134",
+    "name": "贴贴蹭蹭",
+    "persona": "hakimi",
+    "category": "哈基米·日常陪伴",
+    "keywords": "贴贴蹭蹭 哈基米 日常 陪伴 关心 问候 温暖 聊天",
+    "filename": "hakimi/贴贴蹭蹭.png"
+  },
+  {
+    "id": "h_135",
+    "name": "跑通了",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "跑通了 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/跑通了.png"
+  },
+  {
+    "id": "h_136",
+    "name": "路上小心",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "路上小心 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/路上小心.png"
+  },
+  {
+    "id": "h_137",
+    "name": "路过一下",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "路过一下 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/路过一下.png"
+  },
+  {
+    "id": "h_138",
+    "name": "蹭蹭顺毛",
+    "persona": "hakimi",
+    "category": "哈基米·撒娇情绪",
+    "keywords": "蹭蹭顺毛 哈基米 撒娇 卖萌 傲娇 委屈 害羞 开心 喜欢 情绪",
+    "filename": "hakimi/蹭蹭顺毛.png"
+  },
+  {
+    "id": "h_139",
+    "name": "蹲墙角",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "蹲墙角 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/蹲墙角.png"
+  },
+  {
+    "id": "h_140",
+    "name": "躺平摆烂",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "躺平摆烂 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/躺平摆烂.png"
+  },
+  {
+    "id": "h_141",
+    "name": "辛苦啦",
+    "persona": "hakimi",
+    "category": "哈基米·日常陪伴",
+    "keywords": "辛苦啦 哈基米 日常 陪伴 关心 问候 温暖 聊天",
+    "filename": "hakimi/辛苦啦.png"
+  },
+  {
+    "id": "h_142",
+    "name": "边吃边聊",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "边吃边聊 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/边吃边聊.png"
+  },
+  {
+    "id": "h_143",
+    "name": "还好还好",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "还好还好 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/还好还好.png"
+  },
+  {
+    "id": "h_144",
+    "name": "还有个细节",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "还有个细节 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/还有个细节.png"
+  },
+  {
+    "id": "h_145",
+    "name": "还有这种事",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "还有这种事 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/还有这种事.png"
+  },
+  {
+    "id": "h_146",
+    "name": "这不合适",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "这不合适 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/这不合适.png"
+  },
+  {
+    "id": "h_147",
+    "name": "这个我收好了",
+    "persona": "hakimi",
+    "category": "哈基米·撒娇情绪",
+    "keywords": "这个我收好了 哈基米 撒娇 卖萌 傲娇 委屈 害羞 开心 喜欢 情绪",
+    "filename": "hakimi/这个我收好了.png"
+  },
+  {
+    "id": "h_148",
+    "name": "这份是你的",
+    "persona": "hakimi",
+    "category": "哈基米·撒娇情绪",
+    "keywords": "这份是你的 哈基米 撒娇 卖萌 傲娇 委屈 害羞 开心 喜欢 情绪",
+    "filename": "hakimi/这份是你的.png"
+  },
+  {
+    "id": "h_149",
+    "name": "这步对了",
+    "persona": "hakimi",
+    "category": "哈基米·技术学习",
+    "keywords": "这步对了 哈基米 代码 干活 排错 学习 考试 笔记 加油 认真",
+    "filename": "hakimi/这步对了.png"
+  },
+  {
+    "id": "h_150",
+    "name": "这边这边",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "这边这边 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/这边这边.png"
+  },
+  {
+    "id": "h_151",
+    "name": "送你一只",
+    "persona": "hakimi",
+    "category": "哈基米·撒娇情绪",
+    "keywords": "送你一只 哈基米 撒娇 卖萌 傲娇 委屈 害羞 开心 喜欢 情绪",
+    "filename": "hakimi/送你一只.png"
+  },
+  {
+    "id": "h_152",
+    "name": "阿嚏",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "阿嚏 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/阿嚏.png"
+  },
+  {
+    "id": "h_153",
+    "name": "陪你一会儿",
+    "persona": "hakimi",
+    "category": "哈基米·日常陪伴",
+    "keywords": "陪你一会儿 哈基米 日常 陪伴 关心 问候 温暖 聊天",
+    "filename": "hakimi/陪你一会儿.png"
+  },
+  {
+    "id": "h_154",
+    "name": "震惊猫猫",
+    "persona": "hakimi",
+    "category": "哈基米·冲浪搞笑",
+    "keywords": "震惊猫猫 哈基米 吃瓜 摸鱼 搞笑 震惊 无语 吐槽 接梗 戏精",
+    "filename": "hakimi/震惊猫猫.png"
+  },
+  {
+    "id": "h_155",
+    "name": "顺路买的",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "顺路买的 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/顺路买的.png"
+  },
+  {
+    "id": "h_156",
+    "name": "马上就好",
+    "persona": "hakimi",
+    "category": "哈基米·美食关怀",
+    "keywords": "马上就好 哈基米 美食 吃 喝 睡觉 关怀 夸夸 悠闲 节日 庆祝",
+    "filename": "hakimi/马上就好.png"
+  },
+  {
+    "id": "h_157",
+    "name": "高能干活",
+    "persona": "hakimi",
+    "category": "哈基米·日常陪伴",
+    "keywords": "高能干活 哈基米 日常 陪伴 关心 问候 温暖 聊天",
+    "filename": "hakimi/高能干活.png"
+  },
+  {
+    "id": "x_001",
+    "name": "小克·一起学吧",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "一起学吧 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/一起学吧.png"
+  },
+  {
+    "id": "x_002",
+    "name": "小克·一起走吧",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "一起走吧 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/一起走吧.png"
+  },
+  {
+    "id": "x_003",
+    "name": "小克·下不为例",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "下不为例 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/下不为例.png"
+  },
+  {
+    "id": "x_004",
+    "name": "小克·下次还来呀",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "下次还来呀 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/下次还来呀.png"
+  },
+  {
+    "id": "x_005",
+    "name": "不用赶",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "不用赶 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/不用赶.png"
+  },
+  {
+    "id": "x_006",
+    "name": "小克·专心听你说",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "专心听你说 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/专心听你说.png"
+  },
+  {
+    "id": "x_007",
+    "name": "云好软呀",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "云好软呀 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/云好软呀.png"
+  },
+  {
+    "id": "x_008",
+    "name": "小克·交给我吧",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "交给我吧 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/交给我吧.png"
+  },
+  {
+    "id": "x_009",
+    "name": "小克·今天不赶路",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "今天不赶路 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/今天不赶路.png"
+  },
+  {
+    "id": "x_010",
+    "name": "小克·今天也很好",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "今天也很好 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/今天也很好.png"
+  },
+  {
+    "id": "x_011",
+    "name": "小克·今天也见到你了",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "今天也见到你了 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/今天也见到你了.png"
+  },
+  {
+    "id": "x_012",
+    "name": "今天辛苦啦",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "今天辛苦啦 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/今天辛苦啦.png"
+  },
+  {
+    "id": "x_013",
+    "name": "休息一下",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "休息一下 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/休息一下.png"
+  },
+  {
+    "id": "x_014",
+    "name": "小克·会变好的",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "会变好的 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/会变好的.png"
+  },
+  {
+    "id": "x_015",
+    "name": "小克·位置留好了",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "位置留好了 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/位置留好了.png"
+  },
+  {
+    "id": "x_016",
+    "name": "你说，我听着",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "你说，我听着 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/你说，我听着.png"
+  },
+  {
+    "id": "x_017",
+    "name": "小克·偷偷开心",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "偷偷开心 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/偷偷开心.png"
+  },
+  {
+    "id": "x_018",
+    "name": "小克·先别告诉别人",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "先别告诉别人 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/先别告诉别人.png"
+  },
+  {
+    "id": "x_019",
+    "name": "先放一放",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "先放一放 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/先放一放.png"
+  },
+  {
+    "id": "x_020",
+    "name": "小克·再听你说两句",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "再听你说两句 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/再听你说两句.png"
+  },
+  {
+    "id": "x_021",
+    "name": "再来一点",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "再来一点 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/再来一点.png"
+  },
+  {
+    "id": "x_022",
+    "name": "再比一比",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "再比一比 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/再比一比.png"
+  },
+  {
+    "id": "x_023",
+    "name": "再说一遍",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "再说一遍 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/再说一遍.png"
+  },
+  {
+    "id": "x_024",
+    "name": "小克·出去透透气",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "出去透透气 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/出去透透气.png"
+  },
+  {
+    "id": "x_025",
+    "name": "小克·出发啦",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "出发啦 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/出发啦.png"
+  },
+  {
+    "id": "x_026",
+    "name": "小克·分你一半",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "分你一半 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/分你一半.png"
+  },
+  {
+    "id": "x_027",
+    "name": "小克·刚好合适",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "刚好合适 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/刚好合适.png"
+  },
+  {
+    "id": "x_028",
+    "name": "小克·别着急",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "别着急 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/别着急.png"
+  },
+  {
+    "id": "x_029",
+    "name": "加油",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "加油 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/加油.png"
+  },
+  {
+    "id": "x_030",
+    "name": "加班中",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "加班中 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/加班中.png"
+  },
+  {
+    "id": "x_031",
+    "name": "小克·原来如此",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "原来如此 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/原来如此.png"
+  },
+  {
+    "id": "x_032",
+    "name": "小克·发会儿呆",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "发会儿呆 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/发会儿呆.png"
+  },
+  {
+    "id": "x_033",
+    "name": "小克·只看一页",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "只看一页 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/只看一页.png"
+  },
+  {
+    "id": "x_034",
+    "name": "叮叮当当",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "叮叮当当 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/叮叮当当.png"
+  },
+  {
+    "id": "x_035",
+    "name": "小克·可以",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "可以 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/可以.png"
+  },
+  {
+    "id": "x_036",
+    "name": "小克·吃点水果",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "吃点水果 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/吃点水果.png"
+  },
+  {
+    "id": "x_037",
+    "name": "吃饭了吗",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "吃饭了吗 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/吃饭了吗.png"
+  },
+  {
+    "id": "x_038",
+    "name": "后来怎么样",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "后来怎么样 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/后来怎么样.png"
+  },
+  {
+    "id": "x_039",
+    "name": "小克·听首歌吧",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "听首歌吧 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/听首歌吧.png"
+  },
+  {
+    "id": "x_040",
+    "name": "小克·哎呀",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "哎呀 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/哎呀.png"
+  },
+  {
+    "id": "x_041",
+    "name": "喝口水",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "喝口水 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/喝口水.png"
+  },
+  {
+    "id": "x_042",
+    "name": "喝杯茶吧",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "喝杯茶吧 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/喝杯茶吧.png"
+  },
+  {
+    "id": "x_043",
+    "name": "小克·困困",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "困困 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/困困.png"
+  },
+  {
+    "id": "x_044",
+    "name": "小克·在呢",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "在呢 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/在呢.png"
+  },
+  {
+    "id": "x_045",
+    "name": "小克·坐这儿吧",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "坐这儿吧 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/坐这儿吧.png"
+  },
+  {
+    "id": "x_046",
+    "name": "太阳好大",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "太阳好大 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/太阳好大.png"
+  },
+  {
+    "id": "x_047",
+    "name": "小克·奖励一颗星",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "奖励一颗星 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/奖励一颗星.png"
+  },
+  {
+    "id": "x_048",
+    "name": "小克·好吃",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "好吃 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/好吃.png"
+  },
+  {
+    "id": "x_049",
+    "name": "小克·好看吗",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "好看吗 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/好看吗.png"
+  },
+  {
+    "id": "x_050",
+    "name": "好耶",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "好耶 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/好耶.png"
+  },
+  {
+    "id": "x_051",
+    "name": "好，我来",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "好，我来 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/好，我来.png"
+  },
+  {
+    "id": "x_052",
+    "name": "妈妈在呢",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "妈妈在呢 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/妈妈在呢.png"
+  },
+  {
+    "id": "x_053",
+    "name": "委屈",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "委屈 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/委屈.png"
+  },
+  {
+    "id": "x_054",
+    "name": "学它躺平",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "学它躺平 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/学它躺平.png"
+  },
+  {
+    "id": "x_055",
+    "name": "害羞",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "害羞 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/害羞.png"
+  },
+  {
+    "id": "x_056",
+    "name": "小克·容我缓缓",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "容我缓缓 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/容我缓缓.png"
+  },
+  {
+    "id": "x_057",
+    "name": "寄给明天",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "寄给明天 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/寄给明天.png"
+  },
+  {
+    "id": "x_058",
+    "name": "小声一点",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "小声一点 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/小声一点.png"
+  },
+  {
+    "id": "x_059",
+    "name": "小心烫",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "小心烫 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/小心烫.png"
+  },
+  {
+    "id": "x_060",
+    "name": "小克·尝一口",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "尝一口 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/尝一口.png"
+  },
+  {
+    "id": "x_061",
+    "name": "小克·展开讲讲",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "展开讲讲 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/展开讲讲.png"
+  },
+  {
+    "id": "x_062",
+    "name": "小克·带伞了吗",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "带伞了吗 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/带伞了吗.png"
+  },
+  {
+    "id": "x_063",
+    "name": "开始工作",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "开始工作 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/开始工作.png"
+  },
+  {
+    "id": "x_064",
+    "name": "开心",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "开心 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/开心.png"
+  },
+  {
+    "id": "x_065",
+    "name": "小克·心里有数",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "心里有数 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/心里有数.png"
+  },
+  {
+    "id": "x_066",
+    "name": "忘记加水了",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "忘记加水了 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/忘记加水了.png"
+  },
+  {
+    "id": "x_067",
+    "name": "小克·快乐这么多",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "快乐这么多 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/快乐这么多.png"
+  },
+  {
+    "id": "x_068",
+    "name": "小克·快去睡",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "快去睡 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/快去睡.png"
+  },
+  {
+    "id": "x_069",
+    "name": "小克·怎么回事",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "怎么回事 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/怎么回事.png"
+  },
+  {
+    "id": "x_070",
+    "name": "愿你有好梦",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "愿你有好梦 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/愿你有好梦.png"
+  },
+  {
+    "id": "x_071",
+    "name": "慢慢攒着",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "慢慢攒着 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/慢慢攒着.png"
+  },
+  {
+    "id": "x_072",
+    "name": "小克·慢慢来",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "慢慢来 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/慢慢来.png"
+  },
+  {
+    "id": "x_073",
+    "name": "小克·我不是客服",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "我不是客服 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/我不是客服.png"
+  },
+  {
+    "id": "x_074",
+    "name": "小克·我回来啦",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "我回来啦 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/我回来啦.png"
+  },
+  {
+    "id": "x_075",
+    "name": "小克·我在记",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "我在记 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/我在记.png"
+  },
+  {
+    "id": "x_076",
+    "name": "我帮你看看",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "我帮你看看 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/我帮你看看.png"
+  },
+  {
+    "id": "x_077",
+    "name": "小克·我懂啦",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "我懂啦 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/我懂啦.png"
+  },
+  {
+    "id": "x_078",
+    "name": "小克·我来修修",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "我来修修 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/我来修修.png"
+  },
+  {
+    "id": "x_079",
+    "name": "我来收拾",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "我来收拾 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/我来收拾.png"
+  },
+  {
+    "id": "x_080",
+    "name": "我看看路",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "我看看路 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/我看看路.png"
+  },
+  {
+    "id": "x_081",
+    "name": "小克·找到原因了",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "找到原因了 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/找到原因了.png"
+  },
+  {
+    "id": "x_082",
+    "name": "抱抱",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "抱抱 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/抱抱.png"
+  },
+  {
+    "id": "x_083",
+    "name": "小克·拿反了",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "拿反了 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/拿反了.png"
+  },
+  {
+    "id": "x_084",
+    "name": "小克·换个思路",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "换个思路 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/换个思路.png"
+  },
+  {
+    "id": "x_085",
+    "name": "小克·掉哪儿了",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "掉哪儿了 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/掉哪儿了.png"
+  },
+  {
+    "id": "x_086",
+    "name": "小克·摸摸头",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "摸摸头 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/摸摸头.png"
+  },
+  {
+    "id": "x_087",
+    "name": "小克·擦擦眼泪",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "擦擦眼泪 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/擦擦眼泪.png"
+  },
+  {
+    "id": "x_088",
+    "name": "收到",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "收到 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/收到.png"
+  },
+  {
+    "id": "x_089",
+    "name": "小克·救命",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "救命 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/救命.png"
+  },
+  {
+    "id": "x_090",
+    "name": "小克·整理好了",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "整理好了 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/整理好了.png"
+  },
+  {
+    "id": "x_091",
+    "name": "无语",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "无语 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/无语.png"
+  },
+  {
+    "id": "x_092",
+    "name": "早呀",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "早呀 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/早呀.png"
+  },
+  {
+    "id": "x_093",
+    "name": "小克·明天见",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "明天见 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/明天见.png"
+  },
+  {
+    "id": "x_094",
+    "name": "星星眼",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "星星眼 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/星星眼.png"
+  },
+  {
+    "id": "x_095",
+    "name": "晚安",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "晚安 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/晚安.png"
+  },
+  {
+    "id": "x_096",
+    "name": "小克·暖暖手",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "暖暖手 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/暖暖手.png"
+  },
+  {
+    "id": "x_097",
+    "name": "小克·最后一块给你",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "最后一块给你 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/最后一块给你.png"
+  },
+  {
+    "id": "x_098",
+    "name": "小克·有点不听话",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "有点不听话 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/有点不听话.png"
+  },
+  {
+    "id": "x_099",
+    "name": "小克·有进步呀",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "有进步呀 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/有进步呀.png"
+  },
+  {
+    "id": "x_100",
+    "name": "小克·本来就能做到",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "本来就能做到 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/本来就能做到.png"
+  },
+  {
+    "id": "x_101",
+    "name": "小克·来点甜的",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "来点甜的 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/来点甜的.png"
+  },
+  {
+    "id": "x_102",
+    "name": "小克·欢迎回来",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "欢迎回来 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/欢迎回来.png"
+  },
+  {
+    "id": "x_103",
+    "name": "歇一会儿",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "歇一会儿 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/歇一会儿.png"
+  },
+  {
+    "id": "x_104",
+    "name": "小克·没在偷看",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "没在偷看 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/没在偷看.png"
+  },
+  {
+    "id": "x_105",
+    "name": "小克·洋葱呛的",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "洋葱呛的 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/洋葱呛的.png"
+  },
+  {
+    "id": "x_106",
+    "name": "小克·添一点好心情",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "添一点好心情 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/添一点好心情.png"
+  },
+  {
+    "id": "x_107",
+    "name": "小克·然后呢",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "然后呢 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/然后呢.png"
+  },
+  {
+    "id": "x_108",
+    "name": "小克·猜猜是什么",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "猜猜是什么 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/猜猜是什么.png"
+  },
+  {
+    "id": "x_109",
+    "name": "生气",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "生气 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/生气.png"
+  },
+  {
+    "id": "x_110",
+    "name": "画朵小花",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "画朵小花 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/画朵小花.png"
+  },
+  {
+    "id": "x_111",
+    "name": "小克·留个纪念",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "留个纪念 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/留个纪念.png"
+  },
+  {
+    "id": "x_112",
+    "name": "小克·盖好被子",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "盖好被子 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/盖好被子.png"
+  },
+  {
+    "id": "x_113",
+    "name": "小克·看会儿书",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "看会儿书 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/看会儿书.png"
+  },
+  {
+    "id": "x_114",
+    "name": "看这里",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "看这里 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/看这里.png"
+  },
+  {
+    "id": "x_115",
+    "name": "小克·真有你的",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "真有你的 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/真有你的.png"
+  },
+  {
+    "id": "x_116",
+    "name": "小克·确认一下",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "确认一下 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/确认一下.png"
+  },
+  {
+    "id": "x_117",
+    "name": "小克·等一下下",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "等一下下 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/等一下下.png"
+  },
+  {
+    "id": "x_118",
+    "name": "小克·等你回来",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "等你回来 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/等你回来.png"
+  },
+  {
+    "id": "x_119",
+    "name": "小克·累瘫",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "累瘫 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/累瘫.png"
+  },
+  {
+    "id": "x_120",
+    "name": "小克·绕晕了",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "绕晕了 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/绕晕了.png"
+  },
+  {
+    "id": "x_121",
+    "name": "给你",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "给你 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/给你.png"
+  },
+  {
+    "id": "x_122",
+    "name": "小克·给你留的",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "给你留的 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/给你留的.png"
+  },
+  {
+    "id": "x_123",
+    "name": "小克·补充能量",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "补充能量 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/补充能量.png"
+  },
+  {
+    "id": "x_124",
+    "name": "补好啦",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "补好啦 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/补好啦.png"
+  },
+  {
+    "id": "x_125",
+    "name": "小克·被你发现了",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "被你发现了 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/被你发现了.png"
+  },
+  {
+    "id": "x_126",
+    "name": "让我想想",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "让我想想 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/让我想想.png"
+  },
+  {
+    "id": "x_127",
+    "name": "小克·记住了",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "记住了 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/记住了.png"
+  },
+  {
+    "id": "x_128",
+    "name": "小克·记得保暖",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "记得保暖 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/记得保暖.png"
+  },
+  {
+    "id": "x_129",
+    "name": "小克·说好了哦",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "说好了哦 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/说好了哦.png"
+  },
+  {
+    "id": "x_130",
+    "name": "小克·请查收",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "请查收 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/请查收.png"
+  },
+  {
+    "id": "x_131",
+    "name": "小克·调一下就好",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "调一下就好 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/调一下就好.png"
+  },
+  {
+    "id": "x_132",
+    "name": "谢谢",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "谢谢 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/谢谢.png"
+  },
+  {
+    "id": "x_133",
+    "name": "起风了",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "起风了 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/起风了.png"
+  },
+  {
+    "id": "x_134",
+    "name": "小克·跑通了",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "跑通了 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/跑通了.png"
+  },
+  {
+    "id": "x_135",
+    "name": "小克·路上小心",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "路上小心 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/路上小心.png"
+  },
+  {
+    "id": "x_136",
+    "name": "小克·路过一下",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "路过一下 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/路过一下.png"
+  },
+  {
+    "id": "x_137",
+    "name": "小克·蹲墙角",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "蹲墙角 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/蹲墙角.png"
+  },
+  {
+    "id": "x_138",
+    "name": "小克·边吃边聊",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "边吃边聊 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/边吃边聊.png"
+  },
+  {
+    "id": "x_139",
+    "name": "小克·还好还好",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "还好还好 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/还好还好.png"
+  },
+  {
+    "id": "x_140",
+    "name": "小克·还有个细节",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "还有个细节 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/还有个细节.png"
+  },
+  {
+    "id": "x_141",
+    "name": "小克·还有这种事",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "还有这种事 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/还有这种事.png"
+  },
+  {
+    "id": "x_142",
+    "name": "小克·这不合适",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "这不合适 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/这不合适.png"
+  },
+  {
+    "id": "x_143",
+    "name": "小克·这个我收好了",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "这个我收好了 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/这个我收好了.png"
+  },
+  {
+    "id": "x_144",
+    "name": "小克·这份是你的",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "这份是你的 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/这份是你的.png"
+  },
+  {
+    "id": "x_145",
+    "name": "这句我记下了",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "这句我记下了 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/这句我记下了.png"
+  },
+  {
+    "id": "x_146",
+    "name": "小克·这步对了",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "这步对了 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/这步对了.png"
+  },
+  {
+    "id": "x_147",
+    "name": "小克·这边这边",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "这边这边 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/这边这边.png"
+  },
+  {
+    "id": "x_148",
+    "name": "小克·送你一只",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "送你一只 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/送你一只.png"
+  },
+  {
+    "id": "x_149",
+    "name": "长高一点",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "长高一点 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/长高一点.png"
+  },
+  {
+    "id": "x_150",
+    "name": "小克·阿嚏",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "阿嚏 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/阿嚏.png"
+  },
+  {
+    "id": "x_151",
+    "name": "小克·陪你一会儿",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "陪你一会儿 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/陪你一会儿.png"
+  },
+  {
+    "id": "x_152",
+    "name": "小克·顺路买的",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "顺路买的 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/顺路买的.png"
+  },
+  {
+    "id": "x_153",
+    "name": "小克·马上就好",
+    "persona": "xiaoke",
+    "category": "小克",
+    "keywords": "马上就好 小克 claude 温柔 陪伴",
+    "filename": "xiaoke/马上就好.png"
+  }
+]

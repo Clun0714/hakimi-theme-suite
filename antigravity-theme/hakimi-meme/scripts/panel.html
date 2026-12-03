@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🐱 专属表情图库</title>
+<style>
+:root{color-scheme:light dark;font:13px system-ui}body{margin:12px;color:var(--color-text-primary,CanvasText);background:var(--color-background-primary,Canvas)}
+button,input,select{font:inherit;color:inherit;border:1px solid #8885;border-radius:8px;padding:6px 8px;background:transparent}button{cursor:pointer}button:hover{background:#8882}
+header,nav,form{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}#query{flex:1;min-width:110px}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
+main button{display:grid;place-items:center;gap:4px;font-size:11px;padding:6px 4px}img{width:56px;height:56px;object-fit:contain}output{display:block;margin:6px 0;font-size:12px;opacity:.85;overflow-wrap:anywhere}form[hidden]{display:none}label{display:grid;gap:4px}
+.custom-card{display:grid;align-content:start;gap:3px;min-width:0}.custom-card>button:first-child{width:100%}.remove{justify-self:center;padding:2px 7px;font-size:11px}
+#removal{margin:6px 0;padding:8px;border:1px solid #8886;border-radius:8px}#removal button{margin-left:5px}
+</style>
+<header><input id="query" placeholder="搜索名称或情绪" aria-label="搜索"><select id="category" aria-label="分类"></select></header>
+<nav><button id="add">添加表情</button><button id="importBtn">导入图包</button><button id="exportBtn">导出图包</button></nav>
+<input hidden id="zip" type="file" accept=".zip"><form id="collect" hidden><label>原图<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required></label><label>表情名<input id="nameInput" maxlength="40" required></label><label>分类<input id="tag" maxlength="40" value="自定义"></label><label>含义/关键词<input id="words" maxlength="500"></label><button>收藏</button></form>
+<div id="removal" hidden><span id="removeText"></span><button id="confirmRemove">删除</button><button id="cancelRemove">取消</button></div>
+<output id="status" aria-live="polite"></output><input id="copyField" aria-label="选中的表情暗号" readonly hidden><main id="grid"></main>
+<script>
+const byId=id=>document.getElementById(id);
+const statusBox=byId('status'),grid=byId('grid'),pending=new Map(),cache=new Map();
+let serial=0,all=[],generation=0,pendingName=null;
+function request(method,params){const id=++serial;return new Promise((res,rej)=>{const t=setTimeout(()=>{pending.delete(id);rej(Error('连接超时，请重开面板'))},30000);pending.set(id,{res,rej,t});parent.postMessage({jsonrpc:'2.0',id,method,params},'*')})}
+window.addEventListener('message',e=>{if(e.source!==parent)return;const m=e.data,w=pending.get(m?.id);if(!w||m.jsonrpc!=='2.0'||(!('result' in m)&&!m.error))return;clearTimeout(w.t);pending.delete(m.id);if(m.error)w.rej(Error(m.error.message));else w.res(m.result)});
+async function call(name,args={}){const r=await request('tools/call',{name,arguments:args});if(r.isError)throw Error(r.content?.[0]?.text||'调用失败');return r.structuredContent??JSON.parse(r.content[0].text)}
+function handle(fn){return async e=>{try{await fn(e)}catch(err){statusBox.textContent=err.message}}}
+async function copyToken(name){const token=':'+name+':',f=byId('copyField');f.hidden=false;f.value=token;f.select();let ok=false;try{await navigator.clipboard.writeText(token);ok=true}catch{ok=document.execCommand('copy')}statusBox.textContent=ok?'已复制 '+token+'，粘贴到聊天框即可（0 图片 Token）！':'请复制下方暗号粘贴到聊天框。'}
+async function draw(){
+  const turn=++generation,q=byId('query').value.trim().toLowerCase(),cat=byId('category').value;
+  grid.replaceChildren();const queue=[];
+  const filtered=all.filter(s=>(!cat||s.category===cat)&&(s.name+s.keywords+s.category).toLowerCase().includes(q));
+  statusBox.textContent='共 '+filtered.length+' 张表情（点图复制暗号）';
+  for(const s of filtered){
+    const b=document.createElement('button'),img=new Image(),label=document.createElement('span');
+    label.textContent=s.name;img.alt='';b.title='复制 :'+s.name+':';b.onclick=handle(()=>copyToken(s.name));b.append(img,label);
+    if(s.custom){const card=document.createElement('div'),rm=document.createElement('button');card.className='custom-card';rm.className='remove';rm.textContent='删除';rm.onclick=()=>{pendingName=s.name;byId('removeText').textContent='删除「'+s.name+'」？';byId('removal').hidden=false};card.append(b,rm);grid.append(card)}
+    else grid.append(b);
+    if(cache.has(s.name))img.src=cache.get(s.name);else queue.push([s.name,img]);
+  }
+  if(!grid.childElementCount)grid.textContent='没有匹配的表情';
+  async function worker(){while(queue.length&&turn===generation){const [n,im]=queue.shift();const {url}=await call('thumbnail',{name:n});cache.set(n,url);im.src=url}}
+  await Promise.all([worker(),worker(),worker()]);
+}
+async function refresh(){
+  all=(await call('list_ui')).stickers;
+  const sel=byId('category'),cur=sel.value;
+  sel.replaceChildren(new Option('全部 ('+all.length+')',''),...Array.from(new Set(all.map(s=>s.category)),c=>new Option(c,c)));
+  sel.value=[...sel.options].some(o=>o.value===cur)?cur:'';
+  await draw();
+}
+byId('cancelRemove').onclick=()=>{pendingName=null;byId('removal').hidden=true};
+byId('confirmRemove').onclick=handle(async()=>{const n=pendingName;if(!n)return;pendingName=null;byId('removal').hidden=true;await call('delete_sticker',{name:n});cache.delete(n);await refresh()});
+byId('query').oninput=byId('category').onchange=handle(draw);
+byId('add').onclick=()=>{byId('collect').hidden=!byId('collect').hidden};
+byId('file').onchange=()=>{const f=byId('file').files[0];if(f)byId('nameInput').value=f.name.replace(/\.[^.]+$/,'').slice(0,40)};
+function b64(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=()=>rej(Error('读取失败'));r.readAsDataURL(f)})}
+byId('collect').onsubmit=handle(async e=>{e.preventDefault();const f=byId('file').files[0];if(!f)return;await call('collect_upload',{name:byId('nameInput').value.trim(),category:byId('tag').value,keywords:byId('words').value,image:await b64(f)});byId('collect').reset();byId('collect').hidden=true;await refresh()});
+byId('importBtn').onclick=()=>byId('zip').click();
+byId('zip').onchange=handle(async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';const r=await call('import_upload',{zip:await b64(f)});statusBox.textContent='已导入 '+r.added+' 张';await refresh()});
+byId('exportBtn').onclick=handle(async()=>{const r=await call('export_pack');statusBox.textContent='已导出 '+r.count+' 张：'+r.path});
+handle(async()=>{await request('ui/initialize',{appInfo:{name:'hakimi-meme',version:'1.0.0'},appCapabilities:{},protocolVersion:'2026-01-26'});parent.postMessage({jsonrpc:'2.0',method:'ui/notifications/initialized',params:{}},'*');await refresh()})();
+</script></html>

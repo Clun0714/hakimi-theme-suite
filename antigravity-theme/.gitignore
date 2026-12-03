@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*.asar
+*.asar.hakimi-bak
+*.pdb
+hakimi-meme/data/
+.DS_Store
+Thumbs.db
