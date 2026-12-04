@@ -492,7 +492,8 @@ html.hakimi-skin-star #hakimi-stage-star {
   will-change: transform;
 }
 #hakimi-theme-stage .hk-hero-unit > svg,
-#hakimi-theme-stage .hk-hero-unit > canvas {
+#hakimi-theme-stage .hk-hero-unit > canvas,
+#hakimi-theme-stage .hk-hero-unit > .hk-hero-rig {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -504,6 +505,35 @@ html.hakimi-skin-star #hakimi-stage-star {
   z-index: 2;
   filter: saturate(1.09) contrast(1.04) drop-shadow(0 0 10px rgba(232, 150, 220, 0.24));
 }
+#hakimi-theme-stage .hk-hero-rig .hk-hero-layer,
+#hakimi-theme-stage .hk-hero-rig canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+/* Hakimi Multi-Layer Live Hair + Head + Ahoge Rig (zero extra image bytes, zero moving filters) */
+#hakimi-theme-stage .hk-hero-clip-bl {
+  clip-path: polygon(0% 35.02%, 36.69% 35.02%, 31.09% 44.93%, 23.53% 53.38%, 20.45% 65.46%, 26.05% 78.50%, 28.85% 91.79%, 28.57% 100%, 0% 100%);
+}
+#hakimi-theme-stage .hk-hero-clip-br {
+  clip-path: polygon(65.55% 25.36%, 100% 25.36%, 100% 100%, 78.15% 100%, 81.51% 91.79%, 85.43% 74.88%, 80.67% 60.99%, 73.95% 48.91%, 67.79% 38.04%);
+}
+#hakimi-theme-stage .hk-hero-clip-head {
+  clip-path: polygon(23.81% 8.94%, 41.74% 8.94%, 45.66% 8.45%, 52.66% 8.70%, 54.62% 0%, 79.83% 0%, 79.83% 28.02%, 70.87% 30.19%, 66.95% 36.84%, 64.15% 41.67%, 59.38% 41.67%, 57.70% 39.37%, 49.58% 39.61%, 47.06% 36.96%, 39.50% 39.13%, 30.53% 38.41%, 23.81% 29.95%);
+}
+#hakimi-theme-stage .hk-hero-clip-ahoge {
+  clip-path: polygon(39.92% 0%, 54.62% 0%, 53.92% 9.18%, 41.32% 9.18%);
+}
+#hakimi-theme-stage .hk-hero-clip-body {
+  clip-path: polygon(31.37% 38.89%, 40.34% 36.71%, 47.06% 35.51%, 49.58% 38.16%, 57.98% 38.16%, 62.46% 39.25%, 66.39% 36.71%, 71.15% 44.93%, 77.59% 50.12%, 84.31% 60.99%, 89.08% 74.28%, 83.47% 96.01%, 78.71% 100%, 24.09% 100%, 27.31% 83.94%, 23.53% 76.69%, 16.53% 65.82%, 19.33% 52.90%, 27.45% 44.44%);
+}
+#hakimi-theme-stage .hk-hero-back-l { transform-origin: 32.21% 39.37%; animation: hk-hair-back-l 5.0s ease-in-out infinite; }
+#hakimi-theme-stage .hk-hero-back-r { transform-origin: 67.79% 28.99%; animation: hk-hair-back-r 5.6s ease-in-out -1.9s infinite; }
+#hakimi-theme-stage .hk-hero-head { transform-origin: 52.94% 37.92%; animation: hk-head-tilt 6.2s ease-in-out -0.9s infinite; }
+#hakimi-theme-stage .hk-hero-ahoge { transform-origin: 45.66% 8.70%; animation: hk-ahoge-bob 3.5s ease-in-out -0.5s infinite; }
 #hakimi-theme-stage .hk-halo-front { z-index: 3; overflow: visible; }
 
 /* Foreground depth bokeh orbs (very subtle, clean) */
@@ -572,6 +602,22 @@ html.hakimi-skin-star #hakimi-stage-star {
   0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
   50% { transform: translate3d(0, -6px, 0) rotate(-0.45deg); }
 }
+@keyframes hk-hair-back-l {
+  0%, 100% { transform: rotate(-2.2deg); }
+  50% { transform: rotate(2.5deg); }
+}
+@keyframes hk-hair-back-r {
+  0%, 100% { transform: rotate(2.1deg); }
+  50% { transform: rotate(-2.5deg); }
+}
+@keyframes hk-head-tilt {
+  0%, 100% { transform: rotate(-1.3deg); }
+  50% { transform: rotate(1.4deg); }
+}
+@keyframes hk-ahoge-bob {
+  0%, 100% { transform: rotate(-3.4deg); }
+  50% { transform: rotate(3.8deg); }
+}
 @keyframes hk-hg-float {
   0%, 100% { transform: translate(-50%, -50%) translateY(0px) rotate(-0.8deg); }
   50% { transform: translate(-50%, -50%) translateY(-6px) rotate(0.8deg); }
@@ -629,6 +675,10 @@ html.hakimi-skin-star #hakimi-stage-star {
   #hakimi-theme-stage .hk-spin-cw-mid,
   #hakimi-theme-stage .hk-spin-ccw,
   #hakimi-theme-stage .hk-hero-unit,
+  #hakimi-theme-stage .hk-hero-back-l,
+  #hakimi-theme-stage .hk-hero-back-r,
+  #hakimi-theme-stage .hk-hero-head,
+  #hakimi-theme-stage .hk-hero-ahoge,
   #hakimi-theme-stage .hk-hourglass,
   #hakimi-theme-stage .hk-hg-glow,
   #hakimi-theme-stage .hk-cat,
@@ -1664,15 +1714,25 @@ def build_inject_js(assets: dict) -> bytes:
     ctx.restore();
   }}
 
-  async function paintCutoutCanvas(canvas, asset) {{
+  const assetBmpCache = new Map();
+  async function getAssetBitmap(key, asset) {{
+    if (assetBmpCache.has(key)) return assetBmpCache.get(key);
+    const prom = (async () => {{
+      const bin = atob(asset.b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return createImageBitmap(new Blob([bytes], {{ type: 'image/webp' }}));
+    }})();
+    assetBmpCache.set(key, prom);
+    return prom;
+  }}
+
+  async function paintCutoutCanvas(canvas, key, asset) {{
     if (!canvas || !asset) return;
     canvas.width = asset.w;
     canvas.height = asset.h;
     try {{
-      const bin = atob(asset.b64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const bmp = await createImageBitmap(new Blob([bytes], {{ type: 'image/webp' }}));
+      const bmp = await getAssetBitmap(key, asset);
       const ctx = canvas.getContext('2d');
       if (ctx) {{
         ctx.clearRect(0, 0, asset.w, asset.h);
@@ -2516,7 +2576,15 @@ def build_inject_js(assets: dict) -> bytes:
       '    </div>' +
       '    <div class="hk-hero-unit">' +
              HERO_BACK_SVG +
-      '      <canvas class="hk-hero" data-asset="hero"></canvas>' +
+      '      <div class="hk-hero hk-hero-rig">' +
+      '        <div class="hk-hero-layer hk-hero-back-l"><canvas class="hk-hero-clip-bl" data-asset="hero"></canvas></div>' +
+      '        <div class="hk-hero-layer hk-hero-back-r"><canvas class="hk-hero-clip-br" data-asset="hero"></canvas></div>' +
+      '        <div class="hk-hero-layer hk-hero-head">' +
+      '          <canvas class="hk-hero-clip-head" data-asset="hero"></canvas>' +
+      '          <div class="hk-hero-layer hk-hero-ahoge"><canvas class="hk-hero-clip-ahoge" data-asset="hero"></canvas></div>' +
+      '        </div>' +
+      '        <canvas class="hk-hero-clip-body" data-asset="hero"></canvas>' +
+      '      </div>' +
              HERO_FRONT_SVG +
       '    </div>' +
       '  </div>' +
@@ -2532,7 +2600,7 @@ def build_inject_js(assets: dict) -> bytes:
 
     stageEl.querySelectorAll('canvas[data-asset]').forEach((cv) => {{
       const key = cv.getAttribute('data-asset');
-      paintCutoutCanvas(cv, ASSETS[key]);
+      paintCutoutCanvas(cv, key, ASSETS[key]);
     }});
 
     controlsEl = document.createElement('div');

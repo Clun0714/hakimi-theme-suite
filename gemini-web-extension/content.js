@@ -831,9 +831,11 @@
     }
   }
 
+  let isWindowIdle = false;
   function syncSvgSmilAnimations() {
     if (!stageEl) return;
     const pauseAll =
+      isWindowIdle ||
       document.documentElement.classList.contains('hakimi-perf-mode') ||
       !document.documentElement.classList.contains('hakimi-theme-on');
     const svgs = stageEl.querySelectorAll('svg');
@@ -847,6 +849,14 @@
         }
       } catch (_) {}
     }
+  }
+
+  function syncWindowIdleState() {
+    const nextIdle = Boolean(document.hidden) || (typeof document.hasFocus === 'function' && !document.hasFocus());
+    if (nextIdle === isWindowIdle) return;
+    isWindowIdle = nextIdle;
+    document.documentElement.classList.toggle('hakimi-window-idle', isWindowIdle);
+    syncSvgSmilAnimations();
   }
 
   function setPerfMode(on, fromStorageSync = false) {
@@ -925,7 +935,15 @@
       '  </div>' +
       '  <div class="hk-hero-unit">' +
       (SVG.HERO_BACK_SVG || '') +
-      `    <img class="hk-hero" src="${assetUrl('hero')}" alt=""/>` +
+      '    <div class="hk-hero hk-hero-rig">' +
+      `      <div class="hk-hero-layer hk-hero-back-l"><img class="hk-hero-clip-bl" src="${assetUrl('hero')}" alt=""/></div>` +
+      `      <div class="hk-hero-layer hk-hero-back-r"><img class="hk-hero-clip-br" src="${assetUrl('hero')}" alt=""/></div>` +
+      '      <div class="hk-hero-layer hk-hero-head">' +
+      `        <img class="hk-hero-clip-head" src="${assetUrl('hero')}" alt=""/>` +
+      `        <div class="hk-hero-layer hk-hero-ahoge"><img class="hk-hero-clip-ahoge" src="${assetUrl('hero')}" alt=""/></div>` +
+      '      </div>' +
+      `      <img class="hk-hero-clip-body" src="${assetUrl('hero')}" alt=""/>` +
+      '    </div>' +
       (SVG.HERO_FRONT_SVG || '') +
       '  </div>' +
       '</div>' +
@@ -954,6 +972,10 @@
 
     setEnabled(readSavedEnabled(), true);
     setPerfMode(readSavedPerfMode(), true);
+    syncWindowIdleState();
+    document.addEventListener('visibilitychange', syncWindowIdleState);
+    window.addEventListener('blur', syncWindowIdleState);
+    window.addEventListener('focus', syncWindowIdleState);
     if (document.documentElement.classList.contains('hakimi-theme-on')) {
       scanAndTagSurfaces();
     }

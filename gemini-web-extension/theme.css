@@ -306,7 +306,8 @@ html.hakimi-theme-on #hakimi-theme-stage {
   will-change: transform;
 }
 #hakimi-theme-stage .hk-hero-unit > svg,
-#hakimi-theme-stage .hk-hero-unit > img {
+#hakimi-theme-stage .hk-hero-unit > img,
+#hakimi-theme-stage .hk-hero-unit > .hk-hero-rig {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -319,6 +320,36 @@ html.hakimi-theme-on #hakimi-theme-stage {
   object-fit: contain;
   filter: saturate(1.09) contrast(1.04) drop-shadow(0 0 10px rgba(232, 150, 220, 0.24));
 }
+#hakimi-theme-stage .hk-hero-rig .hk-hero-layer,
+#hakimi-theme-stage .hk-hero-rig img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+/* Hakimi Multi-Layer Live Hair + Head + Ahoge Rig (zero extra assets, zero moving filters) */
+#hakimi-theme-stage .hk-hero-clip-bl {
+  clip-path: polygon(0% 35.02%, 36.69% 35.02%, 31.09% 44.93%, 23.53% 53.38%, 20.45% 65.46%, 26.05% 78.50%, 28.85% 91.79%, 28.57% 100%, 0% 100%);
+}
+#hakimi-theme-stage .hk-hero-clip-br {
+  clip-path: polygon(65.55% 25.36%, 100% 25.36%, 100% 100%, 78.15% 100%, 81.51% 91.79%, 85.43% 74.88%, 80.67% 60.99%, 73.95% 48.91%, 67.79% 38.04%);
+}
+#hakimi-theme-stage .hk-hero-clip-head {
+  clip-path: polygon(23.81% 8.94%, 41.74% 8.94%, 45.66% 8.45%, 52.66% 8.70%, 54.62% 0%, 79.83% 0%, 79.83% 28.02%, 70.87% 30.19%, 66.95% 36.84%, 64.15% 41.67%, 59.38% 41.67%, 57.70% 39.37%, 49.58% 39.61%, 47.06% 36.96%, 39.50% 39.13%, 30.53% 38.41%, 23.81% 29.95%);
+}
+#hakimi-theme-stage .hk-hero-clip-ahoge {
+  clip-path: polygon(39.92% 0%, 54.62% 0%, 53.92% 9.18%, 41.32% 9.18%);
+}
+#hakimi-theme-stage .hk-hero-clip-body {
+  clip-path: polygon(31.37% 38.89%, 40.34% 36.71%, 47.06% 35.51%, 49.58% 38.16%, 57.98% 38.16%, 62.46% 39.25%, 66.39% 36.71%, 71.15% 44.93%, 77.59% 50.12%, 84.31% 60.99%, 89.08% 74.28%, 83.47% 96.01%, 78.71% 100%, 24.09% 100%, 27.31% 83.94%, 23.53% 76.69%, 16.53% 65.82%, 19.33% 52.90%, 27.45% 44.44%);
+}
+#hakimi-theme-stage .hk-hero-back-l { transform-origin: 32.21% 39.37%; animation: hk-hair-back-l 5.0s ease-in-out infinite; }
+#hakimi-theme-stage .hk-hero-back-r { transform-origin: 67.79% 28.99%; animation: hk-hair-back-r 5.6s ease-in-out -1.9s infinite; }
+#hakimi-theme-stage .hk-hero-head { transform-origin: 52.94% 37.92%; animation: hk-head-tilt 6.2s ease-in-out -0.9s infinite; }
+#hakimi-theme-stage .hk-hero-ahoge { transform-origin: 45.66% 8.70%; animation: hk-ahoge-bob 3.5s ease-in-out -0.5s infinite; }
 #hakimi-theme-stage .hk-halo-front { z-index: 3; overflow: visible; }
 
 /* Foreground bokeh orbs */
@@ -358,6 +389,10 @@ html.hakimi-theme-on #hakimi-theme-stage {
 @keyframes hk-rot-cw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes hk-rot-ccw { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
 @keyframes hk-hero-float { 0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); } 50% { transform: translate3d(0, -6px, 0) rotate(-0.45deg); } }
+@keyframes hk-hair-back-l { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes hk-hair-back-r { 0%, 100% { transform: rotate(2.1deg); } 50% { transform: rotate(-2.5deg); } }
+@keyframes hk-head-tilt { 0%, 100% { transform: rotate(-1.3deg); } 50% { transform: rotate(1.4deg); } }
+@keyframes hk-ahoge-bob { 0%, 100% { transform: rotate(-3.4deg); } 50% { transform: rotate(3.8deg); } }
 @keyframes hk-hg-float { 0%, 100% { transform: translate(-50%, -50%) translateY(0px) rotate(-0.8deg); } 50% { transform: translate(-50%, -50%) translateY(-6px) rotate(0.8deg); } }
 @keyframes hk-aura-breathe { 0%, 100% { opacity: 0.65; transform: scale(0.95); } 50% { opacity: 1.0; transform: scale(1.06); } }
 @keyframes hk-hero-aura-pulse { 0%, 100% { opacity: 0.80; } 50% { opacity: 1.0; } }
@@ -382,6 +417,10 @@ html.hakimi-theme-on #hakimi-theme-stage {
   #hakimi-theme-stage .hk-spin-cw-mid,
   #hakimi-theme-stage .hk-spin-ccw,
   #hakimi-theme-stage .hk-hero-unit,
+  #hakimi-theme-stage .hk-hero-back-l,
+  #hakimi-theme-stage .hk-hero-back-r,
+  #hakimi-theme-stage .hk-hero-head,
+  #hakimi-theme-stage .hk-hero-ahoge,
   #hakimi-theme-stage .hk-hourglass,
   #hakimi-theme-stage .hk-hg-glow,
   #hakimi-theme-stage .hk-cat,
@@ -826,6 +865,12 @@ html:not(.hakimi-theme-on) #hakimi-theme-toggle {
   background: rgba(32, 33, 36, 0.72);
   border-color: rgba(255, 255, 255, 0.22);
   color: rgba(240, 240, 245, 0.88);
+}
+
+/* Window blur / hidden auto-pause (background 0% GPU) */
+html.hakimi-window-idle #hakimi-theme-stage,
+html.hakimi-window-idle #hakimi-theme-stage * {
+  animation-play-state: paused !important;
 }
 
 /* ==========================================================================
