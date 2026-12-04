@@ -1013,6 +1013,24 @@ html.hakimi-skin-golden.hakimi-golden-dark [data-hk-surface="sidebar-active"] {
   box-shadow: inset 3px 0 0 rgba(229, 115, 58, 0.92), 0 4px 14px rgba(10, 6, 4, 0.34) !important;
 }
 html.hakimi-skin-golden.hakimi-golden-dark {
+  --background: #1d1613 !important;
+  --body-background: #1d1613 !important;
+  --content: #1e1713 !important;
+  --shell: #1a1310 !important;
+  --shell-canvas: #1a1310 !important;
+  --sidebar: #1c1511 !important;
+  --card: #241b16 !important;
+  --muted: #261d18 !important;
+  --secondary: #2d221c !important;
+  --onyx-frame: #1c1511 !important;
+  --onyx-well: #19130f !important;
+  --onyx-raised: #241b16 !important;
+  --color-background: #1d1613 !important;
+  --color-card: #241b16 !important;
+  --color-muted: #261d18 !important;
+  --color-secondary: #2d221c !important;
+  --editor-line-number-foreground: #8c7664 !important;
+  --editor-code-block-background: #241b16 !important;
   --vscode-editor-background: #1e1713 !important;
   --vscode-editorGutter-background: #19130f !important;
   --vscode-breadcrumb-background: #1c1511 !important;

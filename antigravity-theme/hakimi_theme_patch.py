@@ -744,8 +744,26 @@ html.hakimi-skin-star [data-hk-surface="sidebar-active"] {
   box-shadow: inset 3px 0 0 rgba(244, 220, 168, 0.85), 0 4px 14px rgba(10, 8, 30, 0.30) !important;
 }
 
-/* Right embedded webview/preview & Monaco code editor pane (Star-Orbit ONLY) */
+/* Right embedded webview/preview & virtualized code editor pane (Star-Orbit ONLY) */
 html.hakimi-skin-star {
+  --background: #100f25 !important;
+  --body-background: #100f25 !important;
+  --content: #14132e !important;
+  --shell: #121129 !important;
+  --shell-canvas: #121129 !important;
+  --sidebar: #13122b !important;
+  --card: #1a183b !important;
+  --muted: #1b193d !important;
+  --secondary: #23204c !important;
+  --onyx-frame: #13122b !important;
+  --onyx-well: #111026 !important;
+  --onyx-raised: #1a183b !important;
+  --color-background: #100f25 !important;
+  --color-card: #1a183b !important;
+  --color-muted: #1b193d !important;
+  --color-secondary: #23204c !important;
+  --editor-line-number-foreground: #746da3 !important;
+  --editor-code-block-background: #1a183b !important;
   --vscode-editor-background: #14132e !important;
   --vscode-editorGutter-background: #111026 !important;
   --vscode-breadcrumb-background: #13122b !important;
@@ -1786,6 +1804,7 @@ def build_inject_js(assets: dict) -> bytes:
     const r = +m[1], g = +m[2], b = +m[3], a = m[4] === undefined ? 1 : +m[4];
     if (a <= 0.72) return false;
     if (r < 58 && g < 58 && b < 68 && (b - r < 14)) return true;
+    if (currentTheme === 'star' && r < 48 && g < 48 && b < 80 && b >= r) return true;
     const acceptLight = isNativeLightApp || (currentTheme === 'golden' && currentGoldenVariant === 'light');
     if (acceptLight && r >= 220 && g >= 210 && b >= 195) return true;
     return false;
