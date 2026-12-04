@@ -866,18 +866,16 @@ html.hakimi-skin-golden.hakimi-golden-dark #hakimi-stage-golden .gh-cdaisy-p { f
 #hakimi-stage-golden .gh-tea-daisy-sway { animation: gh-tea-daisy-sway 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 
 /* Xiaoke Lookback Staggered Hair & Tassel Breeze (pure CSS rotate ±1.7°~3.4°, zero blur/shadow filters) */
-#hakimi-stage-golden .gh-backhair-l { transform-origin: 154px 222px; animation: gh-hair-back-l 7.4s ease-in-out infinite; }
-#hakimi-stage-golden .gh-backhair-r { transform-origin: 336px 226px; animation: gh-hair-back-r 8.2s ease-in-out -2.9s infinite; }
-#hakimi-stage-golden .gh-hair-wisp-l1 { transform-origin: 156px 216px; animation: gh-hair-wisp-l1 5.6s ease-in-out -1.1s infinite; }
-#hakimi-stage-golden .gh-hair-wisp-l2 { transform-origin: 66px 430px; animation: gh-hair-wisp-l2 6.4s ease-in-out -3.7s infinite; }
-#hakimi-stage-golden .gh-hair-wisp-r1 { transform-origin: 340px 202px; animation: gh-hair-wisp-r1 5.9s ease-in-out -2.2s infinite; }
-#hakimi-stage-golden .gh-ear-tassel { transform-origin: 304px 150px; animation: gh-tassel-ear 4.3s ease-in-out -0.8s infinite; }
-#hakimi-stage-golden .gh-waist-tassel-l { transform-origin: 264px 578px; animation: gh-tassel-wl 4.9s ease-in-out -1.9s infinite; }
-#hakimi-stage-golden .gh-waist-tassel-r { transform-origin: 274px 578px; animation: gh-tassel-wr 5.3s ease-in-out -3.4s infinite; }
+#hakimi-stage-golden .gh-backhair-l { transform-origin: 154px 222px; animation: gh-hair-back-l 5.2s ease-in-out infinite; }
+#hakimi-stage-golden .gh-backhair-r { transform-origin: 336px 226px; animation: gh-hair-back-r 5.8s ease-in-out -2.1s infinite; }
+#hakimi-stage-golden .gh-hair-wisp-l2 { transform-origin: 66px 430px; animation: gh-hair-wisp-l2 4.4s ease-in-out -2.6s infinite; }
+#hakimi-stage-golden .gh-hair-wisp-r1 { transform-origin: 340px 202px; animation: gh-hair-wisp-r1 4.1s ease-in-out -1.5s infinite; }
+#hakimi-stage-golden .gh-ear-tassel { transform-origin: 304px 150px; animation: gh-tassel-ear 3.4s ease-in-out -0.6s infinite; }
+#hakimi-stage-golden .gh-waist-tassel-l { transform-origin: 264px 578px; animation: gh-tassel-wl 3.8s ease-in-out -1.4s infinite; }
+#hakimi-stage-golden .gh-waist-tassel-r { transform-origin: 274px 578px; animation: gh-tassel-wr 4.1s ease-in-out -2.5s infinite; }
 
 @keyframes gh-hair-back-l { 0%, 100% { transform: rotate(-1.8deg); } 50% { transform: rotate(2.2deg); } }
 @keyframes gh-hair-back-r { 0%, 100% { transform: rotate(1.7deg); } 50% { transform: rotate(-2.3deg); } }
-@keyframes gh-hair-wisp-l1 { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(3.1deg); } }
 @keyframes gh-hair-wisp-l2 { 0%, 100% { transform: rotate(-2.0deg); } 50% { transform: rotate(2.8deg); } }
 @keyframes gh-hair-wisp-r1 { 0%, 100% { transform: rotate(2.1deg); } 50% { transform: rotate(-3.0deg); } }
 @keyframes gh-tassel-ear { 0%, 100% { transform: rotate(-2.8deg); } 50% { transform: rotate(3.4deg); } }
@@ -970,7 +968,6 @@ html.hakimi-skin-golden.hakimi-golden-dark #hakimi-stage-golden .gh-cdaisy-p { f
   #hakimi-stage-golden .gh-tea-daisy-sway,
   #hakimi-stage-golden .gh-backhair-l,
   #hakimi-stage-golden .gh-backhair-r,
-  #hakimi-stage-golden .gh-hair-wisp-l1,
   #hakimi-stage-golden .gh-hair-wisp-l2,
   #hakimi-stage-golden .gh-hair-wisp-r1,
   #hakimi-stage-golden .gh-ear-tassel,
