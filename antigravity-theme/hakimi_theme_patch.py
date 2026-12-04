@@ -842,6 +842,12 @@ html.hakimi-skin-golden.hakimi-golden-light.hakimi-perf-mode #hakimi-perf-toggle
   background: var(--gh-day-card);
 }
 
+/* Window blur / hidden auto-pause (background 0% GPU) */
+html.hakimi-window-idle #hakimi-theme-stage,
+html.hakimi-window-idle #hakimi-theme-stage * {
+  animation-play-state: paused !important;
+}
+
 /* Performance Mode (⚡ 性能): zero animations, zero SMIL, zero real-time backdrop blur & drop-shadow filters */
 html.hakimi-perf-mode #hakimi-theme-stage,
 html.hakimi-perf-mode #hakimi-theme-stage * {
@@ -1395,6 +1401,7 @@ def build_inject_js(assets: dict) -> bytes:
   let currentTheme = 'star';
   let currentGoldenVariant = 'dark';
   let currentPerfMode = false;
+  let isWindowIdle = false;
   let isNativeLightApp = false;
   let isSyncingNativeTheme = false;
   let lastSyncedWindowHex = '';
@@ -2404,7 +2411,7 @@ def build_inject_js(assets: dict) -> bytes:
 
   function syncSvgSmilAnimations() {{
     if (!stageEl) return;
-    const pauseAll = currentPerfMode || currentTheme === 'off';
+    const pauseAll = currentPerfMode || currentTheme === 'off' || isWindowIdle;
     const svgs = stageEl.querySelectorAll('svg');
     for (let i = 0; i < svgs.length; i++) {{
       const svg = svgs[i];
@@ -2416,6 +2423,14 @@ def build_inject_js(assets: dict) -> bytes:
         }}
       }} catch (_) {{}}
     }}
+  }}
+
+  function syncWindowIdleState() {{
+    const nextIdle = Boolean(document.hidden) || (typeof document.hasFocus === 'function' && !document.hasFocus());
+    if (nextIdle === isWindowIdle) return;
+    isWindowIdle = nextIdle;
+    document.documentElement.classList.toggle('hakimi-window-idle', isWindowIdle);
+    syncSvgSmilAnimations();
   }}
 
   function applyPerfMode(on) {{
@@ -2553,6 +2568,10 @@ def build_inject_js(assets: dict) -> bytes:
     const savedState = readSavedThemeState();
     applyThemeState(savedState.mode, savedState.goldenVariant);
     applyPerfMode(readSavedPerfMode());
+    syncWindowIdleState();
+    document.addEventListener('visibilitychange', syncWindowIdleState);
+    window.addEventListener('blur', syncWindowIdleState);
+    window.addEventListener('focus', syncWindowIdleState);
     const bootEl = document.getElementById('hakimi-boot-light');
     if (bootEl) bootEl.remove();
     installNativeThemeGuard();
