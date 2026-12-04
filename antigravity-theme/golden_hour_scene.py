@@ -1012,10 +1012,36 @@ html.hakimi-skin-golden.hakimi-golden-dark [data-hk-surface="sidebar-active"] {
   border: 1px solid rgba(217, 168, 74, 0.52) !important;
   box-shadow: inset 3px 0 0 rgba(229, 115, 58, 0.92), 0 4px 14px rgba(10, 6, 4, 0.34) !important;
 }
+html.hakimi-skin-golden.hakimi-golden-dark {
+  --vscode-editor-background: #1e1713 !important;
+  --vscode-editorGutter-background: #19130f !important;
+  --vscode-breadcrumb-background: #1c1511 !important;
+}
 html.hakimi-skin-golden.hakimi-golden-dark [data-hk-surface="pane"] {
   background: rgba(28, 21, 17, 0.94) !important;
   background-color: rgba(28, 21, 17, 0.94) !important;
   border-color: rgba(217, 168, 74, 0.18) !important;
+}
+html.hakimi-skin-golden.hakimi-golden-dark .monaco-editor,
+html.hakimi-skin-golden.hakimi-golden-dark .monaco-editor-background,
+html.hakimi-skin-golden.hakimi-golden-dark .monaco-editor .inputarea.ime-input,
+html.hakimi-skin-golden.hakimi-golden-dark :has(> .monaco-editor) {
+  background: #1e1713 !important;
+  background-color: #1e1713 !important;
+}
+html.hakimi-skin-golden.hakimi-golden-dark .monaco-editor .margin {
+  background: #19130f !important;
+  background-color: #19130f !important;
+}
+html.hakimi-skin-golden.hakimi-golden-dark .monaco-editor .view-overlays .current-line {
+  background-color: rgba(217, 168, 74, 0.09) !important;
+  border-color: rgba(217, 168, 74, 0.16) !important;
+}
+html.hakimi-skin-golden.hakimi-golden-dark .monaco-editor .line-numbers {
+  color: #8c7664 !important;
+}
+html.hakimi-skin-golden.hakimi-golden-dark .monaco-editor .line-numbers.active-line-number {
+  color: #e9b44c !important;
 }
 html.hakimi-skin-golden.hakimi-golden-dark [data-hk-surface="composer"] {
   background: linear-gradient(155deg, rgba(40, 32, 27, 0.88), rgba(28, 21, 17, 0.92)) !important;
@@ -1177,6 +1203,9 @@ html.hakimi-skin-golden.hakimi-golden-light {
   --editor-line-number-foreground: var(--gh-day-ink-muted) !important;
   --editor-code-block-background: var(--gh-day-code-bg) !important;
   --editor-selection-background: var(--gh-day-accent-soft-2) !important;
+  --vscode-editor-background: var(--gh-day-card) !important;
+  --vscode-editorGutter-background: var(--gh-day-surface) !important;
+  --vscode-breadcrumb-background: var(--gh-day-surface) !important;
   --editor-diff-inserted-line-background: var(--gh-day-diff-ins-line) !important;
   --editor-diff-inserted-text-background: var(--gh-day-diff-ins-text) !important;
   --editor-diff-removed-line-background: var(--gh-day-diff-del-line) !important;
@@ -1260,6 +1289,27 @@ html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="pane"] {
   background-color: var(--gh-day-surface-glass) !important;
   border-color: var(--gh-day-border) !important;
   color: var(--gh-day-ink) !important;
+}
+html.hakimi-skin-golden.hakimi-golden-light .monaco-editor,
+html.hakimi-skin-golden.hakimi-golden-light .monaco-editor-background,
+html.hakimi-skin-golden.hakimi-golden-light .monaco-editor .inputarea.ime-input,
+html.hakimi-skin-golden.hakimi-golden-light :has(> .monaco-editor) {
+  background: var(--gh-day-card) !important;
+  background-color: var(--gh-day-card) !important;
+}
+html.hakimi-skin-golden.hakimi-golden-light .monaco-editor .margin {
+  background: var(--gh-day-surface) !important;
+  background-color: var(--gh-day-surface) !important;
+}
+html.hakimi-skin-golden.hakimi-golden-light .monaco-editor .view-overlays .current-line {
+  background-color: var(--gh-day-accent-soft) !important;
+  border-color: var(--gh-day-border-subtle) !important;
+}
+html.hakimi-skin-golden.hakimi-golden-light .monaco-editor .line-numbers {
+  color: var(--gh-day-ink-muted) !important;
+}
+html.hakimi-skin-golden.hakimi-golden-light .monaco-editor .line-numbers.active-line-number {
+  color: var(--gh-day-accent) !important;
 }
 
 /* 输入框整体（含原生 .surface-composer / .surface-composer-card 与外圈柔光） */

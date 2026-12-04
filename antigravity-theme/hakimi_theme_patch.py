@@ -744,11 +744,37 @@ html.hakimi-skin-star [data-hk-surface="sidebar-active"] {
   box-shadow: inset 3px 0 0 rgba(244, 220, 168, 0.85), 0 4px 14px rgba(10, 8, 30, 0.30) !important;
 }
 
-/* Right embedded webview/preview pane stays cleanly readable (Star-Orbit ONLY) */
+/* Right embedded webview/preview & Monaco code editor pane (Star-Orbit ONLY) */
+html.hakimi-skin-star {
+  --vscode-editor-background: #14132e !important;
+  --vscode-editorGutter-background: #111026 !important;
+  --vscode-breadcrumb-background: #13122b !important;
+}
 html.hakimi-skin-star [data-hk-surface="pane"] {
   background: rgba(17, 16, 40, 0.94) !important;
   background-color: rgba(17, 16, 40, 0.94) !important;
   border-color: rgba(186, 174, 240, 0.16) !important;
+}
+html.hakimi-skin-star .monaco-editor,
+html.hakimi-skin-star .monaco-editor-background,
+html.hakimi-skin-star .monaco-editor .inputarea.ime-input,
+html.hakimi-skin-star :has(> .monaco-editor) {
+  background: #14132e !important;
+  background-color: #14132e !important;
+}
+html.hakimi-skin-star .monaco-editor .margin {
+  background: #111026 !important;
+  background-color: #111026 !important;
+}
+html.hakimi-skin-star .monaco-editor .view-overlays .current-line {
+  background-color: rgba(143, 139, 232, 0.10) !important;
+  border-color: rgba(186, 174, 240, 0.14) !important;
+}
+html.hakimi-skin-star .monaco-editor .line-numbers {
+  color: #746da3 !important;
+}
+html.hakimi-skin-star .monaco-editor .line-numbers.active-line-number {
+  color: #edd5a2 !important;
 }
 
 /* Elevated Composer Box: nebula-violet frosted glass + luminous champagne-gold border (Star-Orbit ONLY) */
