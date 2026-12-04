@@ -1066,10 +1066,19 @@ html.hakimi-skin-golden.hakimi-golden-dark [data-testid="holiday-frost-overlay"]
   filter: sepia(0.55) saturate(1.3) brightness(1.02);
   opacity: 0.88;
 }
-/* ☀ 金色黄昏 · 白昼：奶油纸面上改为琥珀暖棕霜花，避免白霜隐身 */
-html.hakimi-skin-golden.hakimi-golden-light [data-testid="holiday-frost-overlay"] canvas {
-  filter: sepia(1) saturate(2.2) brightness(0.72) hue-rotate(-12deg);
-  opacity: 0.78;
+/* ☀ 金色黄昏 · 白昼：隐藏冬日雪花与冰霜，改用专属白昼小雏菊与花瓣飘落/顶边落花 */
+html.hakimi-skin-golden.hakimi-golden-light [data-testid="holiday-snow-overlay"],
+html.hakimi-skin-golden.hakimi-golden-light [data-testid="holiday-frost-overlay"] {
+  display: none !important;
+}
+#hakimi-day-petal-canvas {
+  position: fixed;
+  z-index: 3;
+  pointer-events: none;
+  display: none;
+}
+html.hakimi-skin-golden.hakimi-golden-light #hakimi-day-petal-canvas {
+  display: block;
 }
 /* ⚡ 性能模式：保留原版事件驱动霜花，仅去掉调色滤镜 */
 html.hakimi-perf-mode [data-testid="holiday-frost-overlay"] canvas {
@@ -1437,6 +1446,7 @@ def build_inject_js(assets: dict) -> bytes:
     'hakimi-theme-stage',
     'hakimi-stage-star',
     'hakimi-stage-golden',
+    'hakimi-day-petal-canvas',
     'hakimi-theme-controls',
     'hakimi-theme-toggle',
     'hakimi-golden-mode-toggle',
@@ -2067,7 +2077,12 @@ def build_inject_js(assets: dict) -> bytes:
       lastStageLayout.width = stageW;
       lastStageLayout.height = stageH;
     }}
-    if (runStarfield) renderCrispStarfield(stageW, stageH);
+    if (runStarfield) {{
+      renderCrispStarfield(stageW, stageH);
+      syncDayPetalOverlay();
+    }} else {{
+      syncDayPetalBounds();
+    }}
     return changed;
   }}
 
@@ -2491,6 +2506,395 @@ def build_inject_js(assets: dict) -> bytes:
     isWindowIdle = nextIdle;
     document.documentElement.classList.toggle('hakimi-window-idle', isWindowIdle);
     syncSvgSmilAnimations();
+    syncDayPetalOverlay();
+  }}
+
+  /* ==========================================================================
+     Golden Hour Daylight Composer Daisy & Petal Drift Engine (🌤 白昼专属落花)
+     Drifting white daisies & warm petals that settle organically along the
+     composer's rounded top edge, puff gently on typing/sending, freeze into a
+     static flower rim in Performance Mode / Reduced Motion, and pause on blur.
+     ========================================================================== */
+  let dayPetalCanvas = null;
+  let dayPetalCtx = null;
+  let dayPetalRaf = 0;
+  let dayPetalLastTs = 0;
+  let dayPetalDrawTs = 0;
+  let dayPetalLastPuffTs = 0;
+  let dayPetalW = 0;
+  let dayPetalH = 148;
+  let dayPetalCompW = 0;
+  let dayPetalCompR = 20;
+  let dayPetalFalling = [];
+  let dayPetalSettled = [];
+  let dayPetalPuffs = [];
+  const DAY_PETAL_OVERFLOW_X = 20;
+  const DAY_PETAL_TOP_PAD = 114;
+  const DAY_PETAL_COLORS = ['#f08a4b', '#f5a96b', '#e8b44c', '#f9dec4', '#e37742'];
+  const dayPetalReducedMq = typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null;
+
+  function isDayPetalThemeActive() {{
+    return currentTheme === 'golden' && currentGoldenVariant === 'light';
+  }}
+
+  function isDayPetalStaticOnly() {{
+    return currentPerfMode || Boolean(dayPetalReducedMq && dayPetalReducedMq.matches);
+  }}
+
+  function dayPetalRimY(localX) {{
+    // Match composer's rounded top corners (top edge sits at y = DAY_PETAL_TOP_PAD)
+    const x0 = DAY_PETAL_OVERFLOW_X;
+    const cw = dayPetalCompW;
+    const r = Math.min(dayPetalCompR, cw * 0.25, 28);
+    const dx = localX - x0;
+    if (dx < 0 || dx > cw) return DAY_PETAL_TOP_PAD + 14;
+    if (dx < r) {{
+      const u = r - dx;
+      return DAY_PETAL_TOP_PAD + (r - Math.sqrt(Math.max(0, r * r - u * u)));
+    }}
+    if (dx > cw - r) {{
+      const u = dx - (cw - r);
+      return DAY_PETAL_TOP_PAD + (r - Math.sqrt(Math.max(0, r * r - u * u)));
+    }}
+    return DAY_PETAL_TOP_PAD;
+  }}
+
+  function drawTinyDaisy(ctx, x, y, r, rot, alpha) {{
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.globalAlpha = alpha;
+    const n = 7;
+    ctx.fillStyle = '#fffdf8';
+    ctx.strokeStyle = 'rgba(186, 134, 72, 0.42)';
+    ctx.lineWidth = 0.65;
+    for (let i = 0; i < n; i++) {{
+      const a = (i / n) * Math.PI * 2;
+      ctx.save();
+      ctx.rotate(a);
+      ctx.beginPath();
+      ctx.ellipse(r * 0.62, 0, r * 0.56, r * 0.29, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }}
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.38, 0, Math.PI * 2);
+    ctx.fillStyle = '#e0773e';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(-r * 0.1, -r * 0.1, r * 0.16, 0, Math.PI * 2);
+    ctx.fillStyle = '#f8c35c';
+    ctx.fill();
+    ctx.restore();
+  }}
+
+  function drawWarmPetal(ctx, x, y, rx, ry, rot, col, alpha) {{
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.moveTo(-rx, 0);
+    ctx.bezierCurveTo(-rx * 0.45, -ry * 1.15, rx * 0.65, -ry * 0.95, rx, 0);
+    ctx.bezierCurveTo(rx * 0.55, ry * 0.95, -rx * 0.45, ry * 1.05, -rx, 0);
+    ctx.closePath();
+    ctx.fillStyle = col;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(176, 108, 48, 0.28)';
+    ctx.lineWidth = 0.55;
+    ctx.stroke();
+    ctx.restore();
+  }}
+
+  function drawTinyLeaf(ctx, x, y, rx, ry, rot, alpha) {{
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#8fa86a';
+    ctx.fill();
+    ctx.restore();
+  }}
+
+  function seedDayPetalLayout(compW) {{
+    const rand = mulberry32(20261205);
+    dayPetalSettled = [];
+    dayPetalFalling = [];
+    dayPetalPuffs = [];
+    const xMin = DAY_PETAL_OVERFLOW_X + 16;
+    const xMax = DAY_PETAL_OVERFLOW_X + Math.max(40, compW - 16);
+    const span = Math.max(40, xMax - xMin);
+
+    // 1. Organic scattered petals along composer top edge (slightly fuller near ends, airy in center)
+    const petalCount = Math.min(44, Math.max(20, Math.round(compW / 18)));
+    for (let i = 0; i < petalCount; i++) {{
+      let t = (i + 0.15 + rand() * 0.7) / petalCount;
+      // Gently bias slightly toward shoulders so it feels wind-drifted along corners
+      if (rand() < 0.35) t = t < 0.5 ? t * 0.68 : 1 - (1 - t) * 0.68;
+      const x = xMin + t * span;
+      const rim = dayPetalRimY(x);
+      dayPetalSettled.push({{
+        kind: rand() < 0.10 ? 'leaf' : 'petal',
+        x,
+        y: rim - 0.6 - rand() * 2.8,
+        rx: 3.1 + rand() * 2.2,
+        ry: 1.7 + rand() * 1.2,
+        rot: (rand() - 0.5) * 1.4,
+        col: DAY_PETAL_COLORS[Math.floor(rand() * DAY_PETAL_COLORS.length)],
+        alpha: 0.82 + rand() * 0.16,
+        grow: 1,
+      }});
+    }}
+
+    // 2. Dainty resting little daisies perched naturally along the top rim
+    const daisyCount = Math.min(10, Math.max(5, Math.round(compW / 86)));
+    for (let i = 0; i < daisyCount; i++) {{
+      const t = (i + 0.25 + rand() * 0.5) / daisyCount;
+      const x = xMin + 8 + t * Math.max(20, span - 16);
+      const rim = dayPetalRimY(x);
+      dayPetalSettled.push({{
+        kind: 'daisy',
+        x,
+        y: rim - 2.4 - rand() * 2.2,
+        r: 4.4 + rand() * 2.0,
+        rot: rand() * Math.PI * 2,
+        alpha: 0.94,
+        grow: 1,
+      }});
+    }}
+
+    // 3. Drifting sky petals & occasional tiny daisies
+    const skyCount = Math.min(20, Math.max(12, Math.round(compW / 44)));
+    for (let i = 0; i < skyCount; i++) {{
+      const isDaisy = i % 5 === 0;
+      dayPetalFalling.push({{
+        kind: isDaisy ? 'daisy' : 'petal',
+        x: DAY_PETAL_OVERFLOW_X + rand() * compW,
+        y: rand() * (DAY_PETAL_TOP_PAD - 8),
+        vy: isDaisy ? (14 + rand() * 9) : (16 + rand() * 14),
+        vx: -4 - rand() * 8,
+        swayAmp: 7 + rand() * 10,
+        swayFreq: 0.9 + rand() * 1.1,
+        phase: rand() * Math.PI * 2,
+        rot: rand() * Math.PI * 2,
+        vrot: (rand() - 0.5) * 1.8,
+        r: isDaisy ? (4.0 + rand() * 1.6) : (3.2 + rand() * 2.0),
+        ry: 1.7 + rand() * 1.1,
+        col: DAY_PETAL_COLORS[Math.floor(rand() * DAY_PETAL_COLORS.length)],
+        alpha: isDaisy ? 0.92 : (0.76 + rand() * 0.20),
+      }});
+    }}
+  }}
+
+  function findActiveComposerEl() {{
+    const cands = document.querySelectorAll('[data-hk-surface="composer"], .surface-composer');
+    let best = null;
+    let bestBottom = -1;
+    const vw = window.innerWidth || 1440;
+    const vh = window.innerHeight || 900;
+    for (let i = 0; i < cands.length; i++) {{
+      const el = cands[i];
+      if (!el.isConnected || isFullscreenModal(el, vw, vh)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 220 || r.height < 40 || r.bottom <= 40 || r.top >= vh) continue;
+      if (r.bottom > bestBottom) {{
+        bestBottom = r.bottom;
+        best = el;
+      }}
+    }}
+    return best;
+  }}
+
+  function syncDayPetalBounds() {{
+    if (!dayPetalCanvas || !isDayPetalThemeActive()) return false;
+    const comp = findActiveComposerEl();
+    if (!comp) {{
+      dayPetalCanvas.style.opacity = '0';
+      return false;
+    }}
+    const r = comp.getBoundingClientRect();
+    const cw = Math.round(r.width);
+    const left = Math.round(r.left - DAY_PETAL_OVERFLOW_X);
+    const top = Math.round(r.top - DAY_PETAL_TOP_PAD);
+    const totalW = cw + DAY_PETAL_OVERFLOW_X * 2;
+    const rad = parseFloat(getComputedStyle(comp).borderTopLeftRadius) || 20;
+    dayPetalCompR = Math.max(8, Math.min(28, rad));
+
+    dayPetalCanvas.style.opacity = '1';
+    dayPetalCanvas.style.left = left + 'px';
+    dayPetalCanvas.style.top = top + 'px';
+    dayPetalCanvas.style.width = totalW + 'px';
+    dayPetalCanvas.style.height = dayPetalH + 'px';
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (Math.abs(cw - dayPetalCompW) >= 4 || dayPetalW !== totalW) {{
+      dayPetalCompW = cw;
+      dayPetalW = totalW;
+      dayPetalCanvas.width = Math.round(totalW * dpr);
+      dayPetalCanvas.height = Math.round(dayPetalH * dpr);
+      dayPetalCtx = dayPetalCanvas.getContext('2d');
+      if (dayPetalCtx) dayPetalCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      seedDayPetalLayout(cw);
+    }}
+    return true;
+  }}
+
+  function puffDayPetals(count) {{
+    if (!isDayPetalThemeActive() || isDayPetalStaticOnly() || isWindowIdle || !dayPetalCompW) return;
+    const now = performance.now();
+    if (count < 6 && now - dayPetalLastPuffTs < 110) return;
+    dayPetalLastPuffTs = now;
+    const xMin = DAY_PETAL_OVERFLOW_X + 20;
+    const span = Math.max(30, dayPetalCompW - 40);
+    for (let i = 0; i < count; i++) {{
+      if (dayPetalPuffs.length >= 26) break;
+      const x = xMin + Math.random() * span;
+      const y = dayPetalRimY(x) - 2;
+      const isDaisy = count >= 6 && i === 0;
+      dayPetalPuffs.push({{
+        kind: isDaisy ? 'daisy' : 'petal',
+        x,
+        y,
+        vx: (Math.random() - 0.52) * 58,
+        vy: -(24 + Math.random() * 34),
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 4.2,
+        r: isDaisy ? 4.6 : (3.0 + Math.random() * 2.0),
+        ry: 1.7 + Math.random() * 1.0,
+        col: DAY_PETAL_COLORS[Math.floor(Math.random() * DAY_PETAL_COLORS.length)],
+        life: 0,
+        max: 0.85 + Math.random() * 0.65,
+      }});
+    }}
+    // Slightly rustle a few settled petals
+    if (count >= 6 && dayPetalSettled.length > 0) {{
+      for (let i = 0; i < dayPetalSettled.length; i++) {{
+        if (Math.random() < 0.28) dayPetalSettled[i].grow = 0.25;
+      }}
+    }}
+  }}
+
+  function renderDayPetalsFrame(tSec, dt, staticOnly) {{
+    if (!dayPetalCtx || !dayPetalW) return;
+    const ctx = dayPetalCtx;
+    ctx.clearRect(0, 0, dayPetalW, dayPetalH);
+
+    // 1. Draw settled fallen petals & little daisies perched along composer top rim
+    for (let i = 0; i < dayPetalSettled.length; i++) {{
+      const s = dayPetalSettled[i];
+      if (!staticOnly && s.grow < 1) {{
+        s.grow = Math.min(1, s.grow + dt * 0.35);
+      }}
+      const a = s.alpha * (staticOnly ? 1 : s.grow);
+      if (a <= 0.02) continue;
+      if (s.kind === 'daisy') {{
+        drawTinyDaisy(ctx, s.x, s.y, s.r * (0.7 + 0.3 * (staticOnly ? 1 : s.grow)), s.rot, a);
+      }} else if (s.kind === 'leaf') {{
+        drawTinyLeaf(ctx, s.x, s.y, s.rx, s.ry, s.rot, a * 0.85);
+      }} else {{
+        drawWarmPetal(ctx, s.x, s.y, s.rx, s.ry, s.rot, s.col, a);
+      }}
+    }}
+
+    if (staticOnly) return;
+
+    // 2. Step & draw falling sky daisies and petals
+    for (let i = 0; i < dayPetalFalling.length; i++) {{
+      const f = dayPetalFalling[i];
+      if (dt > 0) {{
+        f.y += f.vy * dt;
+        f.x += (f.vx + Math.sin(tSec * f.swayFreq + f.phase) * f.swayAmp) * dt;
+        f.rot += f.vrot * dt;
+      }}
+      const rim = dayPetalRimY(f.x);
+      if (f.y >= rim - 1 || f.x < 4 || f.x > dayPetalW - 4) {{
+        // Reset gracefully at top sky
+        f.x = DAY_PETAL_OVERFLOW_X + Math.random() * dayPetalCompW;
+        f.y = -6 - Math.random() * 14;
+        continue;
+      }}
+      const fadeIn = Math.min(1, Math.max(0, (f.y + 4) / 22));
+      const fadeOut = f.y > rim - 12 ? Math.max(0.25, (rim - f.y) / 12) : 1;
+      const a = f.alpha * fadeIn * fadeOut;
+      if (f.kind === 'daisy') {{
+        drawTinyDaisy(ctx, f.x, f.y, f.r, f.rot, a);
+      }} else {{
+        drawWarmPetal(ctx, f.x, f.y, f.r, f.ry, f.rot, f.col, a);
+      }}
+    }}
+
+    // 3. Step & draw interactive breeze-puffed petals
+    for (let i = dayPetalPuffs.length - 1; i >= 0; i--) {{
+      const p = dayPetalPuffs[i];
+      p.life += dt;
+      if (p.life >= p.max) {{
+        dayPetalPuffs.splice(i, 1);
+        continue;
+      }}
+      p.vy += 42 * dt;
+      p.vx *= (1 - 0.55 * dt);
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vrot * dt;
+      const a = Math.max(0, 1 - p.life / p.max) * 0.92;
+      if (p.kind === 'daisy') {{
+        drawTinyDaisy(ctx, p.x, p.y, p.r, p.rot, a);
+      }} else {{
+        drawWarmPetal(ctx, p.x, p.y, p.r, p.ry, p.rot, p.col, a);
+      }}
+    }}
+  }}
+
+  function stopDayPetalLoop() {{
+    if (dayPetalRaf) {{
+      cancelAnimationFrame(dayPetalRaf);
+      dayPetalRaf = 0;
+    }}
+    dayPetalLastTs = 0;
+    dayPetalDrawTs = 0;
+  }}
+
+  function dayPetalLoop(ts) {{
+    dayPetalRaf = 0;
+    if (!isDayPetalThemeActive() || isWindowIdle || isDayPetalStaticOnly()) return;
+    if (dayPetalDrawTs === 0 || ts - dayPetalDrawTs >= 33 || dayPetalPuffs.length > 0) {{
+      const dt = dayPetalLastTs > 0 ? Math.min(0.05, (ts - dayPetalLastTs) / 1000) : 0.016;
+      dayPetalLastTs = ts;
+      dayPetalDrawTs = ts;
+      renderDayPetalsFrame(ts / 1000, dt, false);
+    }}
+    dayPetalRaf = requestAnimationFrame(dayPetalLoop);
+  }}
+
+  function syncDayPetalOverlay() {{
+    if (!dayPetalCanvas) return;
+    if (!isDayPetalThemeActive()) {{
+      stopDayPetalLoop();
+      return;
+    }}
+    if (!syncDayPetalBounds()) {{
+      stopDayPetalLoop();
+      return;
+    }}
+    if (isDayPetalStaticOnly()) {{
+      stopDayPetalLoop();
+      renderDayPetalsFrame(0, 0, true);
+      return;
+    }}
+    if (isWindowIdle) {{
+      stopDayPetalLoop();
+      return;
+    }}
+    if (!dayPetalRaf) {{
+      dayPetalLastTs = 0;
+      dayPetalDrawTs = 0;
+      dayPetalRaf = requestAnimationFrame(dayPetalLoop);
+    }}
   }}
 
   function applyPerfMode(on) {{
@@ -2507,6 +2911,7 @@ def build_inject_js(assets: dict) -> bytes:
         : '当前：✨ 动效模式（点击开启 ⚡ 性能模式以大幅降低 GPU 占用）';
     }}
     syncSvgSmilAnimations();
+    syncDayPetalOverlay();
   }}
 
   function applyThemeState(mode, goldenVariant) {{
@@ -2541,6 +2946,7 @@ def build_inject_js(assets: dict) -> bytes:
       scheduleScan();
     }}
     syncSvgSmilAnimations();
+    syncDayPetalOverlay();
   }}
 
   function mount() {{
@@ -2633,10 +3039,31 @@ def build_inject_js(assets: dict) -> bytes:
     controlsEl.append(pBtn, gBtn, btn);
     document.body.append(controlsEl);
 
+    dayPetalCanvas = document.createElement('canvas');
+    dayPetalCanvas.id = 'hakimi-day-petal-canvas';
+    dayPetalCanvas.setAttribute('aria-hidden', 'true');
+    document.body.append(dayPetalCanvas);
+
+    if (dayPetalReducedMq && typeof dayPetalReducedMq.addEventListener === 'function') {{
+      dayPetalReducedMq.addEventListener('change', syncDayPetalOverlay);
+    }}
+    document.addEventListener('input', (ev) => {{
+      const t = ev.target;
+      if (t && t.closest && t.closest('[data-hk-surface="composer"], .surface-composer')) {{
+        puffDayPetals(2);
+      }}
+    }}, true);
+    document.addEventListener('keydown', (ev) => {{
+      if (ev && ev.key === 'Enter' && !ev.shiftKey && ev.target && ev.target.closest && ev.target.closest('[data-hk-surface="composer"], .surface-composer')) {{
+        puffDayPetals(9);
+      }}
+    }}, true);
+
     const savedState = readSavedThemeState();
     applyThemeState(savedState.mode, savedState.goldenVariant);
     applyPerfMode(readSavedPerfMode());
     syncWindowIdleState();
+    syncDayPetalOverlay();
     document.addEventListener('visibilitychange', syncWindowIdleState);
     window.addEventListener('blur', syncWindowIdleState);
     window.addEventListener('focus', syncWindowIdleState);
