@@ -984,6 +984,41 @@ html.hakimi-perf-mode.hakimi-skin-golden.hakimi-golden-dark [data-hk-surface="bu
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+
+/* ==========================================================================
+   Antigravity 2.38+ Holiday Frost composer fusion (原版雪花冰霜输入栏 × 双皮肤)
+   原版霜花层带 -z-[1]：给承载它的卡片与我们的输入框建立独立层叠上下文，
+   让冰霜稳稳画在皮肤底色之上、文字与按钮之下，并按皮肤调成同色系冰晶。
+   ========================================================================== */
+html.hakimi-theme-on [data-hk-surface="composer"],
+html.hakimi-theme-on .surface-composer,
+html.hakimi-theme-on :has(> [data-testid="holiday-frost-overlay"]) {
+  isolation: isolate;
+}
+html.hakimi-theme-on [data-testid="holiday-frost-overlay"] {
+  z-index: -1 !important;
+  pointer-events: none !important;
+  border-radius: inherit;
+}
+/* ✦ 星轨：冷白霜花微染薰衣草紫，呼应星空与香槟金边 */
+html.hakimi-skin-star [data-testid="holiday-frost-overlay"] canvas {
+  filter: sepia(0.22) hue-rotate(205deg) saturate(1.5) brightness(1.06);
+  opacity: 0.92;
+}
+/* ☀ 金色黄昏 · 暖夜：烛光香槟色冰晶 */
+html.hakimi-skin-golden.hakimi-golden-dark [data-testid="holiday-frost-overlay"] canvas {
+  filter: sepia(0.55) saturate(1.3) brightness(1.02);
+  opacity: 0.88;
+}
+/* ☀ 金色黄昏 · 白昼：奶油纸面上改为琥珀暖棕霜花，避免白霜隐身 */
+html.hakimi-skin-golden.hakimi-golden-light [data-testid="holiday-frost-overlay"] canvas {
+  filter: sepia(1) saturate(2.2) brightness(0.72) hue-rotate(-12deg);
+  opacity: 0.78;
+}
+/* ⚡ 性能模式：保留原版事件驱动霜花，仅去掉调色滤镜 */
+html.hakimi-perf-mode [data-testid="holiday-frost-overlay"] canvas {
+  filter: none !important;
+}
 """ + build_golden_css()
 
 
