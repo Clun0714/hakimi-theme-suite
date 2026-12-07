@@ -2016,12 +2016,28 @@ def build_inject_js(assets: dict) -> bytes:
     return isPanelLikeElement(el) && (r.height >= vh * 0.18 || r.width >= 160);
   }}
 
+  function hasDockedRightEmbed(el, vw, vh, minLeft) {{
+    if (!el || !el.querySelectorAll) return false;
+    const embeds = el.querySelectorAll('iframe, webview');
+    if (!embeds.length) return false;
+    for (let i = 0; i < embeds.length; i++) {{
+      const emb = embeds[i];
+      if (!emb.isConnected) continue;
+      if (emb.closest && emb.closest('[data-hk-surface="bubble"], [data-hk-surface="card"], article, .prose, [class*="markdown" i]')) continue;
+      const ir = emb.getBoundingClientRect();
+      if (ir.width >= 180 && ir.height >= vh * 0.48 && ir.right >= vw - 48 && ir.left >= minLeft) {{
+        return true;
+      }}
+    }}
+    return false;
+  }}
+
   function isRightPaneCandidate(el, vw, vh) {{
     if (!el || !el.isConnected) return false;
     const sb = layoutAnchors.sidebarEl;
     if (sb && (el === sb || sb.contains(el))) return false;
     const mc = layoutAnchors.mainChatColEl;
-    if (mc && (el === mc || el.contains(mc))) return false;
+    if (mc && (el === mc || el.contains(mc) || mc.contains(el))) return false;
     const surf = el.getAttribute('data-hk-surface');
     if (surf === 'stage' || surf === 'sidebar' || surf === 'chrome' || surf === 'composer' || surf === 'bubble' || surf === 'card') return false;
     const panelLike = isPanelLikeElement(el);
@@ -2034,7 +2050,8 @@ def build_inject_js(assets: dict) -> bytes:
     if (r.width < 80) {{
       return panelLike && r.right >= vw - 40;
     }}
-    return panelLike || surf === 'pane' || Boolean(el.querySelector && el.querySelector('iframe, webview')) || (r.right >= vw - 24 && r.width <= vw * 0.62);
+    if (r.right < vw - 24 && !panelLike) return false;
+    return panelLike || surf === 'pane' || hasDockedRightEmbed(el, vw, vh, minRightLeft) || (r.right >= vw - 24 && r.width <= vw * 0.62);
   }}
 
   function registerGeometryCandidate(el) {{
@@ -2224,6 +2241,7 @@ def build_inject_js(assets: dict) -> bytes:
     const rightPaneEls = [];
     const separatorEls = [];
 
+    const preMainChatCol = resolveMainChatCol(0, vw, vw, vh);
     const nodes = document.body ? document.body.querySelectorAll('div, main, section, aside, nav, header, footer, article, button, form') : [];
     const maxSidebarWidth = Math.min(vw * 0.48, Math.max(540, vw * 0.45));
     for (let i = 0; i < nodes.length; i++) {{
@@ -2268,20 +2286,29 @@ def build_inject_js(assets: dict) -> bytes:
       }}
 
       const minRightLeft = Math.max(vw * 0.25, sidebarRight + 220);
+      const hasChatContent = Boolean(el.querySelector('[data-hk-surface="composer"], textarea:not(.xterm-helper-textarea), [data-hk-surface="bubble"]'));
+      const inMainChat = Boolean(preMainChatCol && (el === preMainChatCol || el.contains(preMainChatCol) || preMainChatCol.contains(el)));
+      if (curSurf === 'pane' && (hasChatContent || inMainChat || rect.right < vw - 24)) {{
+        el.removeAttribute('data-hk-surface');
+      }}
+      const dockedEmbed = !hasChatContent && !inMainChat && rect.right >= vw - 24 && hasDockedRightEmbed(el, vw, vh, minRightLeft);
       if (
+        !hasChatContent &&
+        !inMainChat &&
         curSurf !== 'stage' &&
         curSurf !== 'bubble' &&
         curSurf !== 'card' &&
         curSurf !== 'composer' &&
         curSurf !== 'sidebar' &&
         rect.left >= minRightLeft &&
+        rect.right >= vw - 24 &&
         (sidebarRight === 0 || rect.left > sidebarRight + 40) &&
         rect.height >= vh * 0.45 &&
         rect.width >= 180 &&
         rect.width <= vw * 0.72 &&
-        (el.querySelector('iframe, webview') || (rect.right >= vw - 24 && !el.querySelector('[data-hk-surface="composer"], textarea:not(.xterm-helper-textarea)') && (curSurf === 'pane' || el.tagName === 'ASIDE' || el.hasAttribute('data-panel') || el.hasAttribute('data-panel-id') || parseDarkOpaqueBg(st.backgroundColor))))
+        (dockedEmbed || curSurf === 'pane' || el.tagName === 'ASIDE' || el.hasAttribute('data-panel') || el.hasAttribute('data-panel-id') || parseDarkOpaqueBg(st.backgroundColor))
       ) {{
-        if (el.querySelector('iframe, webview')) {{
+        if (dockedEmbed) {{
           if (curSurf !== 'pane') el.setAttribute('data-hk-surface', 'pane');
         }}
         if (!rightPaneEls.some((p) => p === el || p.contains(el))) {{
