@@ -144,282 +144,61 @@ def _cloud(x: float, y: float, s: float) -> str:
     )
 
 
-def _day_sun_pendant_svg() -> str:
-    """Daylight companion sun pendant (125x220 local space).
-
-    Faithfully mirrors the lineless flat-illustrated craft, generous scale,
-    bronze clasp, openwork ring + dangling inner charm, and daisy-bow ribbons
-    of the original moon pendant — redesigned as a warm antique celestial sun.
-    """
-    cx, cy = 62.0, 92.0
-
-    # 8 generous wavy solar flame rays in warm champagne gold (#edcea6, lineless like the moon!)
-    flame_rays = []
-    flame_accents = []
-    for i in range(8):
-        ang = i * 45.0
-        b_l = _pt(-7.4, -33.0, ang, cx, cy)
-        c1_l = _pt(-11.5, -42.5, ang, cx, cy)
-        c2_l = _pt(3.8, -50.5, ang, cx, cy)
-        tip = _pt(0.0, -61.0, ang, cx, cy)
-        c2_r = _pt(8.6, -48.5, ang, cx, cy)
-        c1_r = _pt(1.8, -40.5, ang, cx, cy)
-        b_r = _pt(7.4, -33.0, ang, cx, cy)
-        flame_rays.append(f"M{b_l} C{c1_l} {c2_l} {tip} C{c2_r} {c1_r} {b_r} Z")
-
-        # Soft amber inner flame core on each major ray
-        ab_l = _pt(-2.8, -35.0, ang, cx, cy)
-        ac1 = _pt(-4.8, -42.5, ang, cx, cy)
-        ac2 = _pt(2.6, -48.0, ang, cx, cy)
-        atip = _pt(0.0, -55.0, ang, cx, cy)
-        ac2r = _pt(4.5, -47.0, ang, cx, cy)
-        ac1r = _pt(0.6, -41.0, ang, cx, cy)
-        ab_r = _pt(2.6, -35.0, ang, cx, cy)
-        flame_accents.append(f"M{ab_l} C{ac1} {ac2} {atip} C{ac2r} {ac1r} {ab_r} Z")
-
-    # 8 alternating bold triangular sunset-orange sunbeams (lineless #db7633)
-    straight_rays = []
-    for i in range(8):
-        ang = i * 45.0 + 22.5
-        p_l = _pt(-5.6, -33.5, ang, cx, cy)
-        tip = _pt(0.0, -51.5, ang, cx, cy)
-        p_r = _pt(5.6, -33.5, ang, cx, cy)
-        straight_rays.append(f"M{p_l} L{tip} L{p_r} Z")
-
-    # 16 subtle golden-bronze solar studs along the openwork ring (r=30.5)
-    ring_studs = [
-        (cx + dx, cy + dy, 1.8 if i % 2 == 0 else 1.15)
-        for i, (dx, dy) in enumerate(_rot(0.0, -30.5, i * 22.5) for i in range(16))
-    ]
-
-    # Dangling inner miniature blazing 8-point sun emblem centered at (62, 98)
-    icx, icy = 62.0, 99.0
-    inner_sun_pts = []
-    for i in range(16):
-        ang = i * 22.5
-        rr = 16.5 if i % 2 == 0 else 7.8
-        inner_sun_pts.append(_pt(0.0, -rr, ang, icx, icy))
-    inner_sun_d = "M" + " L".join(inner_sun_pts) + " Z"
-
-    # Outer gentle rotating sun-dust ticks centered properly at (cx, cy)
-    shimmer_ticks = "".join(
-        f"M{_pt(0, -58, i * 30, cx, cy)} L{_pt(0, -64, i * 30, cx, cy)}"
-        for i in range(12)
-    )
-
-    # Matching cream daisy on the lower-left espresso bow (exact companion to moon's daisy!)
-    bx, by = 45.0, 145.0
-    daisy_petals = []
-    for i in range(8):
-        ang = i * 45.0 + 12.0
-        px, py = _rot(0.0, -10.2, ang)
-        daisy_petals.append(_ell(bx + px, by + py, 4.4, 8.8, ang))
-
-    return (
-        '<g class="gh-day-sun-pendant">'
-        # Soft sunlit radial halo behind the solar ring
-        f'<circle cx="{_r1(cx)}" cy="{_r1(cy)}" r="57" fill="#ffd998" opacity="0.20" class="gh-sundisc"/>'
-        f'<g class="gh-sun-pendant-spin" style="transform-origin:{_r1(cx)}px {_r1(cy)}px">'
-        f'  <path d="{shimmer_ticks}" fill="none" stroke="#e5a044" stroke-width="1.35" stroke-linecap="round" opacity="0.46"/>'
-        "</g>"
-        # Top organic solid bronze hanging loop (matches original moon pendant clasp)
-        '<path fill="#b37937" fill-rule="evenodd" '
-        'd="M52 7 C52 0 72 0 72 7 C72 17 67 27 65 32 L59 32 C57 27 52 17 52 7 Z '
-        'M57.5 8 C57.5 4.2 66.5 4.2 66.5 8 C66.5 14 63.8 20.5 62 24.5 C60.2 20.5 57.5 14 57.5 8 Z"/>'
-        # Alternating sunset-orange triangular sunbeams
-        f'<path d="{"".join(straight_rays)}" fill="#db7633"/>'
-        # 8 large sculpted wavy gold flame rays (lineless flat illustration)
-        f'<path d="{"".join(flame_rays)}" fill="#edcea6"/>'
-        f'<path d="{"".join(flame_accents)}" fill="#e59e48" opacity="0.58"/>'
-        # Openwork gilded solar bezel ring (even-odd cutout)
-        f'<path fill-rule="evenodd" fill="#edcea6" '
-        f'd="M{_r1(cx - 37)} {_r1(cy)} a37 37 0 1 0 74 0 a37 37 0 1 0 -74 0 '
-        f'M{_r1(cx - 24)} {_r1(cy)} a24 24 0 1 1 48 0 a24 24 0 1 1 -48 0 Z"/>'
-        f'<circle cx="{_r1(cx)}" cy="{_r1(cy)}" r="24" fill="#ffe7ba" opacity="0.30"/>'
-        f'<path d="{_dots(ring_studs)}" fill="#b37937" opacity="0.72"/>'
-        # Organic braided bronze inner chain + dangling blazing mini-sun charm
-        '<path fill="none" stroke="#b37937" stroke-width="2.6" stroke-linecap="round" '
-        'd="M62 67 C66 70 58 75 62 78 C66 81 58 85 62 88"/>'
-        '<circle cx="62" cy="70" r="2.2" fill="#edcea6"/>'
-        f'<path d="{inner_sun_d}" fill="#db7633"/>'
-        f'<circle cx="{_r1(icx)}" cy="{_r1(icy)}" r="7.2" fill="#f7b756"/>'
-        f'<circle cx="{_r1(icx)}" cy="{_r1(icy)}" r="4.0" fill="#fff4d8"/>'
-        # Lower-left espresso ribbon bow + 3-tone fluttering ribbons + cream daisy (1:1 companion to moon pendant!)
-        '<g transform="translate(0 0)">'
-        '  <path fill="#3c2316" d="M44 143 C29 125 14 134 19 149 C23 159 36 156 44 149 Z"/>'
-        '  <path fill="#3c2316" d="M47 146 C64 136 78 145 72 159 C67 168 53 162 46 151 Z"/>'
-        '  <path fill="#edcea6" d="M41 154 C33 171 25 189 22 203 L31 199 L37 205 C40 190 43 172 45 156 Z"/>'
-        '  <path fill="#3c2316" d="M51 153 C57 169 65 185 71 198 L61 196 L56 203 C52 188 49 171 48 155 Z"/>'
-        '  <path fill="#db7633" d="M44 156 L51 156 C53 176 56 196 57 215 L49 211 L41 217 C41 196 42 176 44 156 Z"/>'
-        f'  <path fill="#edcea6" d="{"".join(daisy_petals)}"/>'
-        f'  <circle cx="{_r1(bx)}" cy="{_r1(by)}" r="5.6" fill="#db7633"/>'
-        "</g>"
-        "</g>"
-    )
-
-
-def _day_arch_sun_svg(cx: float = 1272.0, cy: float = 330.0) -> str:
-    """Warm golden miniature sun inside the top-left of the daylight arch window."""
+def _day_teatime_halo_svg() -> str:
+    """Pure parametric Daylight golden sun halo behind the wreath and tea-holding Xiaoke."""
+    cx, cy = 380.0, 380.0
+    r_in, r_dots, r_out = 288.5, 307.0, 324.5
     rays = []
-    for i in range(16):
-        ang = i * 22.5
-        if i % 2 == 0:
-            rays.append(f"M{_pt(0, -27, ang)} L{_pt(0, -45, ang)}")
-        else:
-            rays.append(f"M{_pt(0, -27, ang)} L{_pt(0, -36, ang)}")
-    taper = []
-    for i in range(8):
-        ang = i * 45.0
-        taper.append(f"M{_pt(0, -41, ang)} L{_pt(3.0, -28, ang)} L{_pt(-3.0, -28, ang)} Z")
+    for i in range(72):
+        ang = math.radians(i * 5.0)
+        r0 = 332.0
+        r1 = 414.0 if i % 3 == 0 else 372.0
+        x0, y0 = cx + r0 * math.cos(ang), cy + r0 * math.sin(ang)
+        x1, y1 = cx + r1 * math.cos(ang), cy + r1 * math.sin(ang)
+        rays.append(f"M{_r1(x0)} {_r1(y0)}L{_r1(x1)} {_r1(y1)}")
+    dots = []
+    for i in range(60):
+        ang = math.radians(i * 6.0)
+        dx = cx + r_dots * math.cos(ang)
+        dy = cy + r_dots * math.sin(ang)
+        dots.append(
+            f"M{_r1(dx)} {_r1(dy - 2.5)}L{_r1(dx + 2.5)} {_r1(dy)}"
+            f"L{_r1(dx)} {_r1(dy + 2.5)}L{_r1(dx - 2.5)} {_r1(dy)}Z"
+        )
     return (
-        f'<g class="gh-day-only gh-arch-sun" transform="translate({_r1(cx)} {_r1(cy)})">'
-        '  <circle r="64" fill="url(#gh-daysun-glow)" class="gh-sundisc"/>'
-        '  <g class="gh-halo-spin">'
-        f'    <path d="{"".join(rays)}" fill="none" stroke="#db8b38" stroke-width="1.6" stroke-linecap="round" opacity="0.78"/>'
-        f'    <path d="{"".join(taper)}" fill="#f2b254" opacity="0.72"/>'
-        '    <circle r="27" fill="none" stroke="#d99a3e" stroke-width="1.2" stroke-dasharray="2.5 5.5" opacity="0.72"/>'
-        "  </g>"
-        '  <circle r="21" fill="#f6b455" stroke="#e28738" stroke-width="1.4" opacity="0.95"/>'
-        '  <circle r="15.5" fill="#ffe4ad" opacity="0.96"/>'
-        '  <circle r="9.5" fill="#fff6df" opacity="0.95"/>'
+        "<defs>"
+        f'  <radialGradient id="gh-day-teatime-halo" cx="{_r1(cx)}" cy="{_r1(cy)}" r="430" gradientUnits="userSpaceOnUse">'
+        '    <stop offset="0%" stop-color="#f3be90" stop-opacity="0.72"/>'
+        '    <stop offset="56%" stop-color="#f5cba3" stop-opacity="0.52"/>'
+        '    <stop offset="76%" stop-color="#f6d8b8" stop-opacity="0.26"/>'
+        '    <stop offset="100%" stop-color="#f7efe3" stop-opacity="0"/>'
+        "  </radialGradient>"
+        "</defs>"
+        f'<circle cx="{_r1(cx)}" cy="{_r1(cy)}" r="430" fill="url(#gh-day-teatime-halo)"/>'
+        f'<circle cx="{_r1(cx)}" cy="{_r1(cy)}" r="{r_in}" fill="none" stroke="#d5a35a" stroke-width="3.0" opacity="0.88"/>'
+        f'<circle cx="{_r1(cx)}" cy="{_r1(cy)}" r="{r_out}" fill="none" stroke="#dcb475" stroke-width="1.4" opacity="0.72"/>'
+        '<g class="gh-day-halo-spin">'
+        f'  <path fill="#d8a85e" opacity="0.86" d="{"".join(dots)}"/>'
+        f'  <path stroke="#dcb475" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.72" d="{"".join(rays)}"/>'
         "</g>"
     )
 
 
-def _mini_daisy_svg(r: float = 6.0) -> str:
-    """Tiny flat-illustrated white daisy with warm orange center centered at (0, 0)."""
-    petals = []
-    for i in range(8):
-        ang = i * 45.0
-        px, py = _rot(0.0, -r * 0.62, ang)
-        petals.append(_ell(px, py, r * 0.23, r * 0.48, ang))
-    return (
-        f'<path d="{"".join(petals)}" fill="#fffdf8" stroke="#d5b78f" stroke-width="0.55"/>'
-        f'<circle cx="0" cy="0" r="{_r1(r * 0.30)}" fill="#db7633"/>'
-    )
-
-
-def _day_teacup_svg() -> str:
-    """Daylight-only teacup + saucer resting on the book stack, with rising steam & drifting white daisies.
-
-    Occupies the exact candle footprint (cx=412, saucer resting on top book at y=784)
-    inside desk_svg viewBox="244 548 272 396".
-    """
-    # Cup front daisy motif centered at (412, 742)
-    cup_daisy_petals = []
-    for i in range(8):
-        ang = i * 45.0
-        px, py = _rot(0.0, -7.2, ang)
-        cup_daisy_petals.append(_ell(412.0 + px, 742.0 + py, 2.7, 5.5, ang))
-
-    # 3 slender staggered rising steam wisps from the cup mouth (y=704 upward)
+def _day_desk_steam_svg() -> str:
+    """Delicate curling rising steam above the pure-vector Daylight teacup (325x271 space)."""
     steam_specs = [
-        # (d, duration_s, delay_s, stroke_width, peak_opacity, cls_variant)
-        ("M396 703 C389 684 405 666 397 646 C391 630 403 616 399 602", 4.6, -0.7, 2.3, 0.40, "gh-tea-steam-a"),
-        ("M412 701 C420 680 403 660 413 638 C421 620 409 604 414 588", 5.4, -2.5, 2.6, 0.44, "gh-tea-steam-b"),
-        ("M428 704 C422 686 436 670 428 650 C422 634 433 620 429 606", 5.9, -4.1, 2.1, 0.36, "gh-tea-steam-c"),
+        ("M126 10 C120 -6 133 -20 126 -36 C122 -44 130 -50 127 -56", 4.8, -0.7, 2.0, 0.42, "gh-tea-steam-a"),
+        ("M142 8 C149 -9 135 -24 143 -41 C148 -50 140 -54 143 -58", 5.4, -2.5, 2.2, 0.46, ""),
+        ("M158 11 C152 -4 164 -18 157 -33 C153 -41 160 -47 158 -52", 5.8, -4.1, 1.9, 0.38, "gh-tea-steam-c"),
     ]
-    steam_markup = "".join(
+    markup = "".join(
         f'<g class="gh-tea-steam {cls}" style="animation-duration:{dur}s;animation-delay:{delay}s">'
-        f'  <path d="{d}" fill="none" stroke="#ffffff" stroke-width="{_r1(sw + 1.4)}" stroke-linecap="round" opacity="{_r1(op + 0.14)}"/>'
-        f'  <path d="{d}" fill="none" stroke="#cfa97e" stroke-width="{sw}" stroke-linecap="round" opacity="{op}"/>'
+        f'  <path d="{d}" fill="none" stroke="#fff8ec" stroke-width="{_r1(sw + 1.2)}" stroke-linecap="round" opacity="{_r1(op + 0.18)}"/>'
+        f'  <path d="{d}" fill="none" stroke="#d8b288" stroke-width="{sw}" stroke-linecap="round" opacity="{op}"/>'
         "</g>"
         for d, dur, delay, sw, op, cls in steam_specs
     )
-
-    # Drifting little white daisies & petals strictly confined inside bottom-left (x=264..478, y=566..920)
-    # Upper daisies drift gently past the teacup; lower daisies drift right across the book surfaces!
-    drift_specs = [
-        # (kind, x, y, scale, dur, delay, opacity, sway_dur)
-        ("daisy", 290, 588, 0.96, 11.4, -1.8, 0.88, 4.2),
-        ("petal", 336, 574, 1.06, 9.2, -5.1, 0.78, 3.6),
-        ("daisy", 452, 594, 0.82, 13.2, -7.4, 0.84, 4.8),
-        ("petal", 382, 568, 0.90, 8.6, -3.2, 0.72, 3.3),
-        ("daisy", 312, 622, 0.74, 12.2, -9.5, 0.80, 4.5),
-        ("petal", 436, 582, 1.12, 10.4, -6.0, 0.70, 3.9),
-        # Lower drifting daisies & petals falling gently across the stacked book covers & spines
-        ("daisy", 316, 678, 0.86, 10.8, -4.4, 0.88, 4.1),
-        ("daisy", 424, 686, 0.78, 12.6, -8.2, 0.85, 4.6),
-        ("petal", 358, 694, 0.98, 9.6, -2.1, 0.78, 3.7),
-        ("daisy", 282, 704, 0.72, 11.8, -6.7, 0.82, 4.3),
-        ("petal", 452, 674, 0.92, 13.6, -10.3, 0.76, 4.9),
-    ]
-    drifting_markup = []
-    for kind, x, y, sc, dur, delay, op, sway_dur in drift_specs:
-        if kind == "daisy":
-            shape = _mini_daisy_svg(6.6)
-        else:
-            shape = '<path d="M0 -5.5 C2.8 -3.5 3.0 3.5 0 5.5 C-3.0 3.5 -2.8 -3.5 0 -5.5 Z" fill="#fffdf8" stroke="#d5b78f" stroke-width="0.55"/>'
-        drifting_markup.append(
-            f'<g transform="translate({x} {y})">'
-            f'  <g class="gh-tea-daisy" style="animation-duration:{dur}s;animation-delay:{delay}s">'
-            f'    <g class="gh-tea-daisy-sway" style="animation-duration:{sway_dur}s;animation-delay:{delay}s">'
-            f'      <g transform="scale({sc})" opacity="{op}">{shape}</g>'
-            "    </g>"
-            "  </g>"
-            "</g>"
-        )
-
-    # A few tiny fallen white daisies & petals softly settled right on the top book surface
-    settled_on_books = (
-        '<g class="gh-book-settled-daisies">'
-        f'  <g transform="translate(314 762) rotate(-14) scale(0.84)" opacity="0.94">{_mini_daisy_svg(6.4)}</g>'
-        f'  <g transform="translate(446 778) rotate(22) scale(0.74)" opacity="0.92">{_mini_daisy_svg(6.0)}</g>'
-        '  <ellipse cx="332" cy="779" rx="2.4" ry="4.8" transform="rotate(42 332 779)" fill="#fffdf8" stroke="#d5b78f" stroke-width="0.45" opacity="0.88"/>'
-        '  <ellipse cx="426" cy="788" rx="2.1" ry="4.2" transform="rotate(-55 426 788)" fill="#fffdf8" stroke="#d5b78f" stroke-width="0.45" opacity="0.86"/>'
-        "</g>"
-    )
-
-    return (
-        '<g class="gh-day-teacup-unit">'
-        # Subtle settled daisies on top book cover
-        f"{settled_on_books}"
-        # Teacup + saucer + steam + warm aura shifted gently left (-22, -4) to sit centered on top book
-        '<g transform="translate(-22 -4)">'
-        # Subtle warm daylight aura above the teacup
-        '<circle class="gh-tea-aura" cx="412" cy="690" r="88" fill="url(#gh-tea-aura)"/>'
-        # Rising slender tea steam wisps behind cup rim lip
-        f'<g class="gh-tea-steam-group">{steam_markup}</g>'
-        # Contact shadow resting gently on top of the dark brown book
-        '<ellipse cx="412" cy="784.5" rx="46" ry="8.5" fill="#28150c" opacity="0.32"/>'
-        # Vintage saucer (deep espresso underside + cream rim + fine gold edge)
-        '<path d="M359 770 Q412 793 465 770 Q449 784 412 785.5 Q375 784 359 770 Z" fill="#3a2217"/>'
-        '<ellipse cx="412" cy="770" rx="54" ry="13" fill="#fbf4e6" stroke="#c99238" stroke-width="1.5"/>'
-        '<ellipse cx="412" cy="770.5" rx="45.5" ry="9.8" fill="none" stroke="#d9a84a" stroke-width="0.85" opacity="0.72"/>'
-        '<ellipse cx="412" cy="771" rx="33" ry="7.2" fill="#ead5b7"/>'
-        # Teacup curved ear handle (right side, echoing candle holder silhouette)
-        '<path d="M453 719 C477 713 488 729 481 745 C476 757 462 762 447 759" fill="none" stroke="#c99238" stroke-width="7.2" stroke-linecap="round"/>'
-        '<path d="M453 719 C477 713 488 729 481 745 C476 757 462 762 447 759" fill="none" stroke="#fbf4e6" stroke-width="4.4" stroke-linecap="round"/>'
-        '<path d="M454 722 C472 718 479 730 474 742 C470 751 460 755 449 753" fill="none" stroke="#3a2217" stroke-width="1.2" stroke-linecap="round" opacity="0.45"/>'
-        # Teacup foot ring
-        '<path d="M391 767 Q412 776 433 767 L430 774 Q412 780 394 774 Z" fill="#f1dec2" stroke="#c99238" stroke-width="1.2"/>'
-        # Cream-white teacup body with soft shading & fine gold outline
-        '<path d="M368 710 C367 746 382 770 412 772 C442 770 457 746 456 710 Z" fill="#fbf4e6" stroke="#c99238" stroke-width="1.6" stroke-linejoin="round"/>'
-        # Soft warm cream left shading crescent for gentle volume
-        '<path d="M369 712 C369 744 383 767 410 770.5 C392 764 382 742 382 714 Z" fill="#eee0c8" opacity="0.72"/>'
-        # Decorative espresso & burnt-orange filigree bands near base and rim
-        '<path d="M385 760 Q412 771 439 760" fill="none" stroke="#3a2217" stroke-width="2.0" stroke-linecap="round" opacity="0.82"/>'
-        '<path d="M372 721 Q412 732 452 721" fill="none" stroke="#db7633" stroke-width="1.2" stroke-linecap="round" opacity="0.62"/>'
-        '<path d="M373 724.5 Q412 735.5 451 724.5" fill="none" stroke="#c99238" stroke-width="0.9" stroke-dasharray="2.5 4.5" stroke-linecap="round" opacity="0.78"/>'
-        # Botanical leaves & cute little white daisy on the front of the cup
-        '<path d="M399 744 Q391 740 387 745 Q393 749 399 746 Z" fill="#3a2217" opacity="0.78"/>'
-        '<path d="M425 744 Q433 740 437 745 Q431 749 425 746 Z" fill="#3a2217" opacity="0.78"/>'
-        '<path d="M401 749 Q394 751 392 756 Q398 755 403 751 Z" fill="#c99238" opacity="0.82"/>'
-        '<path d="M423 749 Q430 751 432 756 Q426 755 421 751 Z" fill="#c99238" opacity="0.82"/>'
-        f'<path d="{"".join(cup_daisy_petals)}" fill="#ffffff" stroke="#d8be98" stroke-width="0.7"/>'
-        '<circle cx="412" cy="742" r="3.6" fill="#db7633"/>'
-        '<circle cx="410.9" cy="741" r="1.1" fill="#fff2d6" opacity="0.90"/>'
-        # Cup porcelain rim & warm burnt-orange amber tea liquid
-        '<ellipse cx="412" cy="710" rx="44" ry="11.2" fill="#fffaf0" stroke="#c99238" stroke-width="1.6"/>'
-        '<ellipse cx="412" cy="710.5" rx="39.5" ry="9.0" fill="#ead5b7"/>'
-        '<ellipse cx="412" cy="712.5" rx="37.2" ry="7.3" fill="#c9682c"/>'
-        '<ellipse cx="412" cy="713.2" rx="28" ry="4.8" fill="#e28d45" opacity="0.52"/>'
-        '<path d="M388 711.5 Q400 708.5 414 709.5" fill="none" stroke="#fff6e2" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>'
-        "</g>"
-        # Drifting white daisies & petals confined strictly to bottom-left around the teacup & across the books
-        f'<g class="gh-tea-daisies">{"".join(drifting_markup)}</g>'
-        "</g>"
-    )
+    return f'<g class="gh-tea-steam-group">{markup}</g>'
 
 
 def load_golden_art() -> dict:
@@ -544,69 +323,60 @@ def build_golden_stage_html(art: dict | None = None) -> str:
         "</svg>"
     )
 
-    # Layer 2A: Top-left swaying pendant (Night: crescent moon / Day: golden sun medallion)
+    # Layer 2A: Top-left swaying pendant (Night: crescent moon pendant; Day: bow-daisy wind charm)
     pendant_svg = (
-        '<svg class="gh-left-pendant-svg" xmlns="http://www.w3.org/2000/svg" viewBox="308 32 138 228" overflow="visible">'
+        '<svg class="gh-left-pendant-svg gh-night-only" xmlns="http://www.w3.org/2000/svg" viewBox="308 32 138 228" overflow="visible">'
         '<g class="gh-hang2">'
-        f'  <g class="gh-night-only" transform="translate(320 34) scale(0.86)">{art["pendant"]["svg"]}</g>'
-        f'  <g class="gh-day-only" transform="translate(320 34) scale(0.86)">{_day_sun_pendant_svg()}</g>'
+        f'  <g transform="translate(320 34) scale(0.86)">{art["pendant"]["svg"]}</g>'
         "</g>"
         "</svg>"
     )
+    day_charm_svg = (
+        '<svg class="gh-left-charm-svg gh-day-only" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 220" overflow="visible">'
+        f'<g class="gh-hang-day">{art["charm"]["svg"]}</g>'
+        "</svg>"
+    )
 
-    # Layer 2B: Bottom-left stacked books (unchanged) + Night candle OR Daylight teacup with steam & daisies
+    # Layer 2B: Bottom-left stacked books + candle (Night) OR Afternoon-tea books + teacup + steam (Day)
     desk_svg = (
-        '<svg class="gh-left-desk-svg" xmlns="http://www.w3.org/2000/svg" viewBox="244 548 272 396" overflow="visible">'
+        '<svg class="gh-left-desk-svg gh-night-only" xmlns="http://www.w3.org/2000/svg" viewBox="244 548 272 396" overflow="visible">'
         "<defs>"
         '  <radialGradient id="gh-glow"><stop offset="0" class="gh-glow0" stop-opacity=".55"/><stop offset="1" class="gh-glow0" stop-opacity="0"/></radialGradient>'
         '  <radialGradient id="gh-glow2"><stop offset="0" stop-color="#ffd08a" stop-opacity=".6"/><stop offset="1" stop-color="#ffb060" stop-opacity="0"/></radialGradient>'
-        '  <radialGradient id="gh-tea-aura"><stop offset="0" stop-color="#ffdfa6" stop-opacity=".36"/><stop offset="55%" stop-color="#f7c888" stop-opacity=".13"/><stop offset="100%" stop-color="#f7c888" stop-opacity="0"/></radialGradient>'
         "</defs>"
-        '<g class="gh-night-only">'
+        '<g>'
         '  <circle class="gh-glow" cx="425" cy="642" r="82" fill="url(#gh-glow)"/>'
         '  <circle class="gh-flick" cx="425" cy="630" r="44" fill="url(#gh-glow2)"/>'
         "</g>"
         f'<g transform="translate(264 734)">{art["books"]["svg"]}</g>'
-        f'<g class="gh-night-only" transform="translate(362 632) scale(0.9)">{art["candle"]["svg"]}</g>'
-        f'<g class="gh-day-only">{_day_teacup_svg()}</g>'
+        f'<g transform="translate(362 632) scale(0.9)">{art["candle"]["svg"]}</g>'
+        "</svg>"
+    )
+    day_desk_svg = (
+        '<svg class="gh-left-desk-svg gh-day-desk-svg gh-day-only" xmlns="http://www.w3.org/2000/svg" viewBox="0 -56 325 327" overflow="visible">'
+        "<defs>"
+        '  <radialGradient id="gh-day-tea-aura"><stop offset="0" stop-color="#ffdfa6" stop-opacity=".34"/><stop offset="55%" stop-color="#f7c888" stop-opacity=".12"/><stop offset="100%" stop-color="#f7c888" stop-opacity="0"/></radialGradient>'
+        "</defs>"
+        '<circle class="gh-tea-aura" cx="142" cy="40" r="88" fill="url(#gh-day-tea-aura)"/>'
+        f'<g>{art["day_desk"]["svg"]}</g>'
+        f"{_day_desk_steam_svg()}"
         "</svg>"
     )
 
-    # Layer 3A: Top-right swaying star-moon tassel charm
+    # Layer 3A: Top-right swaying star-moon tassel charm (Night only; Day top-right stays clean)
     charm_svg = (
-        '<svg class="gh-right-charm-svg" xmlns="http://www.w3.org/2000/svg" viewBox="1322 34 236 196" overflow="visible">'
+        '<svg class="gh-right-charm-svg gh-night-only" xmlns="http://www.w3.org/2000/svg" viewBox="1322 34 236 196" overflow="visible">'
         f'<g class="gh-hang"><g transform="translate(1335 36) scale(0.7)">{art["charm"]["svg"]}</g></g>'
         "</svg>"
     )
 
-    # Layer 3B: Bottom-right arch window (Light apricot cream in Day / Deep night sky in Night),
-    # top-left sun (Day) or crescent moon + stars (Night), golden halo, lookback Xiaoke & rising motes
+    # Layer 3B: Bottom-right arch window + lookback Xiaoke (Night) OR Pure-vector sun halo + olive wreath + teatime Xiaoke (Day)
     hero_svg = (
-        '<svg class="gh-right-hero-svg" xmlns="http://www.w3.org/2000/svg" viewBox="1088 215 516 785" overflow="visible">'
-        "<defs>"
-        '  <linearGradient id="gh-arch-day" x1="0" y1="0" x2="0" y2="1">'
-        '    <stop offset="0%" stop-color="#f3d6af"/>'
-        '    <stop offset="48%" stop-color="#f9ead2"/>'
-        '    <stop offset="100%" stop-color="#f1d3ac"/>'
-        "  </linearGradient>"
-        '  <radialGradient id="gh-arch-day-glow" cx="1392" cy="510" r="245" gradientUnits="userSpaceOnUse">'
-        '    <stop offset="0%" stop-color="#fff8e8" stop-opacity="0.72"/>'
-        '    <stop offset="58%" stop-color="#ffe2b3" stop-opacity="0.28"/>'
-        '    <stop offset="100%" stop-color="#f3d6af" stop-opacity="0"/>'
-        "  </radialGradient>"
-        '  <radialGradient id="gh-daysun-glow">'
-        '    <stop offset="0%" stop-color="#ffd98a" stop-opacity="0.72"/>'
-        '    <stop offset="50%" stop-color="#f6ae58" stop-opacity="0.26"/>'
-        '    <stop offset="100%" stop-color="#f6ae58" stop-opacity="0"/>'
-        "  </radialGradient>"
-        "</defs>"
+        '<svg class="gh-right-hero-svg gh-night-only" xmlns="http://www.w3.org/2000/svg" viewBox="1088 215 516 785" overflow="visible">'
         '<path class="gh-arch" d="M1187 1010 L1187 445 A205 205 0 0 1 1597 445 L1597 1010 Z"/>'
-        '<path class="gh-day-only" d="M1187 1010 L1187 445 A205 205 0 0 1 1597 445 L1597 1010 Z" fill="url(#gh-arch-day-glow)"/>'
         '<path class="gh-archline" d="M1167 1010 L1167 445 A225 225 0 0 1 1617 445 L1617 1010"/>'
-        '<path class="gh-day-only gh-archline-in" d="M1187 1010 L1187 445 A205 205 0 0 1 1597 445 L1597 1010"/>'
-        '<path class="gh-night-only gh-moon" d="M1255 304 a34 34 0 1 0 40 44 a27 27 0 1 1 -40 -44 Z"/>'
-        f'<g class="gh-night-only gh-archstars" transform="translate(12 0)">{arch_stars}</g>'
-        f"{_day_arch_sun_svg(1272, 330)}"
+        '<path class="gh-moon" d="M1255 304 a34 34 0 1 0 40 44 a27 27 0 1 1 -40 -44 Z"/>'
+        f'<g class="gh-archstars" transform="translate(12 0)">{arch_stars}</g>'
         f"{_halo(1392, 532)}"
         '<g class="gh-bodysway"><g class="gh-breath">'
         f'<g transform="translate(1151 340) scale(1.02)">{art["lookback"]["svg"]}'
@@ -615,6 +385,31 @@ def build_golden_stage_html(art: dict | None = None) -> str:
         f'  <g transform="translate(291 186) scale(.7)"><path class="gh-fglint" d="{STAR_PATH}" style="animation-delay:-4.4s"/></g>'
         "</g></g></g>"
         f"{motes}"
+        "</svg>"
+    )
+    day_motes_spec = [
+        (170, 860, 2.4, 0.0, 9.0),
+        (245, 760, 1.9, 3.2, 11.0),
+        (520, 820, 2.2, 1.4, 10.0),
+        (485, 650, 1.7, 5.8, 8.5),
+        (210, 620, 1.8, 7.1, 12.0),
+        (560, 560, 1.6, 2.4, 9.5),
+    ]
+    day_motes = "".join(
+        f'<circle class="gh-mote" cx="{x}" cy="{y}" r="{r}" style="animation-delay:-{d}s;animation-duration:{t}s"/>'
+        for x, y, r, d, t in day_motes_spec
+    )
+    day_hero_svg = (
+        '<svg class="gh-right-hero-svg gh-day-hero-svg gh-day-only" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 714 956" overflow="visible">'
+        f"{_day_teatime_halo_svg()}"
+        f'<g class="gh-day-wreath">{art["day_wreath"]["svg"]}</g>'
+        '<g class="gh-bodysway-day"><g class="gh-breath-day">'
+        f'{art["teatime"]["svg"]}'
+        f'  <g transform="translate(468 225) scale(.82)"><path class="gh-fglint" d="{STAR_PATH}"/></g>'
+        f'  <g transform="translate(312 650) scale(.62)"><path class="gh-fglint" d="{STAR_PATH}" style="animation-delay:-2.4s"/></g>'
+        f'  <g transform="translate(490 560) scale(.68)"><path class="gh-fglint" d="{STAR_PATH}" style="animation-delay:-4.3s"/></g>'
+        "</g></g>"
+        f"{day_motes}"
         "</svg>"
     )
 
@@ -635,9 +430,12 @@ def build_golden_stage_html(art: dict | None = None) -> str:
         sky_svg
         + '<div class="gh-props-layer">'
         + pendant_svg
+        + day_charm_svg
         + desk_svg
+        + day_desk_svg
         + charm_svg
         + hero_svg
+        + day_hero_svg
         + "</div>"
         + '<div class="gh-reading-veil"></div>'
         + frame_svg
@@ -694,6 +492,15 @@ html.hakimi-skin-golden.hakimi-golden-light #hakimi-theme-stage {
   width: auto;
   display: block;
 }
+#hakimi-stage-golden .gh-left-charm-svg {
+  position: absolute;
+  left: 2.4cqw;
+  top: 8px;
+  height: min(19.5cqh, 13.5cqw);
+  width: auto;
+  display: block;
+  z-index: 3;
+}
 #hakimi-stage-golden .gh-left-desk-svg {
   position: absolute;
   left: 1.0cqw;
@@ -702,6 +509,11 @@ html.hakimi-skin-golden.hakimi-golden-light #hakimi-theme-stage {
   width: auto;
   display: block;
   pointer-events: none;
+}
+#hakimi-stage-golden .gh-day-desk-svg {
+  left: 1.2cqw;
+  bottom: 0.6cqh;
+  height: min(33cqh, 22cqw);
 }
 #hakimi-stage-golden .gh-right-charm-svg {
   position: absolute;
@@ -720,6 +532,11 @@ html.hakimi-skin-golden.hakimi-golden-light #hakimi-theme-stage {
   width: auto;
   display: block;
   z-index: 2;
+}
+#hakimi-stage-golden .gh-day-hero-svg {
+  right: 0.8cqw;
+  bottom: 0;
+  height: min(86cqh, 60cqw);
 }
 #hakimi-stage-golden .gh-reading-veil {
   position: absolute;
@@ -854,6 +671,10 @@ html.hakimi-skin-golden.hakimi-golden-dark #hakimi-stage-golden .gh-cdaisy-p { f
 #hakimi-stage-golden .gh-mote { fill: #ffd39a; animation: gh-rise 9s ease-in-out infinite; }
 #hakimi-stage-golden .gh-hang { animation: gh-swing 7s ease-in-out infinite; transform-origin: 1436px 36px; }
 #hakimi-stage-golden .gh-hang2 { animation: gh-swing 8.5s ease-in-out infinite; animation-delay: -3s; transform-origin: 374px 34px; }
+#hakimi-stage-golden .gh-day-halo-spin { animation: gh-spin 180s linear infinite; transform-origin: 380px 380px; }
+#hakimi-stage-golden .gh-breath-day { animation: gh-breath2 5.5s ease-in-out infinite; transform-origin: 380px 956px; }
+#hakimi-stage-golden .gh-bodysway-day { animation: gh-bodysway 12s ease-in-out infinite; transform-origin: 380px 956px; }
+#hakimi-stage-golden .gh-hang-day { animation: gh-swing 8s ease-in-out -2.5s infinite; transform-origin: 145px 4px; }
 #hakimi-stage-golden .gh-tea-aura { animation: gh-tea-aura-breathe 7.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 #hakimi-stage-golden .gh-tea-steam { animation: gh-tea-steam-rise 5.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
 #hakimi-stage-golden .gh-tea-steam-a { animation-name: gh-tea-steam-rise-l; }
@@ -957,6 +778,10 @@ html.hakimi-skin-golden.hakimi-golden-dark #hakimi-stage-golden .gh-cdaisy-p { f
   #hakimi-stage-golden .gh-mote,
   #hakimi-stage-golden .gh-hang,
   #hakimi-stage-golden .gh-hang2,
+  #hakimi-stage-golden .gh-day-halo-spin,
+  #hakimi-stage-golden .gh-breath-day,
+  #hakimi-stage-golden .gh-bodysway-day,
+  #hakimi-stage-golden .gh-hang-day,
   #hakimi-stage-golden .gh-sun-pendant-spin,
   #hakimi-stage-golden .gh-tea-aura,
   #hakimi-stage-golden .gh-tea-steam,
