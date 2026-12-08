@@ -245,8 +245,12 @@ def build_astrolabe_svg_inner() -> str:
 
 def build_theme_css() -> str:
     return """/* Hakimi Star-Orbit + Golden Hour Multi-Theme Suite (100% Isolated Themes) */
-html.hakimi-skin-star,
-html.hakimi-skin-star body,
+/* Keep html & body transparent so Antigravity's native WebContentsView browser punch-through stays visible */
+html.hakimi-theme-on,
+html.hakimi-theme-on body {
+  background: transparent !important;
+  background-color: transparent !important;
+}
 html.hakimi-skin-star #hakimi-theme-stage {
   background: #100f25 !important;
   background-color: #100f25 !important;
@@ -2451,6 +2455,37 @@ def build_inject_js(assets: dict) -> bytes:
       if (sr.height >= vh * 0.40 && sr.width >= 1 && sr.width <= 20 && sr.left >= minSepLeft && sr.right < vw - 160) {{
         separatorEls.push(sep);
         rightPaneLeft = Math.min(rightPaneLeft, Math.round(sr.left));
+      }}
+    }}
+
+    if (preMainChatCol && preMainChatCol.isConnected) {{
+      let cur = preMainChatCol;
+      for (let depth = 0; depth < 3 && cur && cur !== document.body && cur.parentElement && cur.parentElement !== document.body; depth++, cur = cur.parentElement) {{
+        const cr = cur.getBoundingClientRect();
+        if (cr.left <= sidebarRight + 48 && cr.right < vw - 160 && cr.height >= vh * 0.45) {{
+          const sibs = cur.parentElement.children;
+          let foundSplitPane = false;
+          for (let i = 0; i < sibs.length; i++) {{
+            const sib = sibs[i];
+            if (!sib || sib === cur || HK_OWN_IDS.has(sib.id) || stageEl.contains(sib)) continue;
+            const sr = sib.getBoundingClientRect();
+            if (
+              sr.left >= minSepLeft &&
+              sr.left >= cr.right - 8 &&
+              sr.right >= vw - 24 &&
+              sr.height >= vh * 0.45 &&
+              sr.width >= 180 &&
+              sr.width <= vw * 0.72 &&
+              !sib.querySelector('[data-hk-surface="composer"], textarea:not(.xterm-helper-textarea), [data-hk-surface="bubble"]')
+            ) {{
+              if (!rightPaneEls.some((p) => p === sib || p.contains(sib))) {{
+                rightPaneEls.push(sib);
+              }}
+              foundSplitPane = true;
+            }}
+          }}
+          if (foundSplitPane) break;
+        }}
       }}
     }}
 

@@ -661,14 +661,10 @@ html.hakimi-skin-golden #hakimi-stage-golden {
   display: block;
 }
 
-html.hakimi-skin-golden.hakimi-golden-dark,
-html.hakimi-skin-golden.hakimi-golden-dark body,
 html.hakimi-skin-golden.hakimi-golden-dark #hakimi-theme-stage {
   background: #1d1613 !important;
   background-color: #1d1613 !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light,
-html.hakimi-skin-golden.hakimi-golden-light body,
 html.hakimi-skin-golden.hakimi-golden-light #hakimi-theme-stage {
   background: var(--gh-day-bg, #f7efe3) !important;
   background-color: var(--gh-day-bg, #f7efe3) !important;
