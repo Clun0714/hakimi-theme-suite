@@ -938,7 +938,6 @@
       '    <div class="hk-hero hk-hero-rig">' +
       `      <div class="hk-hero-layer hk-hero-back-l"><img src="${assetUrl('hero_back_l')}" alt=""/></div>` +
       `      <div class="hk-hero-layer hk-hero-back-r"><img src="${assetUrl('hero_back_r')}" alt=""/></div>` +
-      `      <div class="hk-hero-layer hk-hero-back-r-outer"><img src="${assetUrl('hero_back_r_outer')}" alt=""/></div>` +
       `      <div class="hk-hero-layer hk-hero-body"><img src="${assetUrl('hero_body')}" alt=""/></div>` +
       '      <div class="hk-hero-layer hk-hero-head-group">' +
       `        <div class="hk-hero-layer hk-hero-ear-l"><img src="${assetUrl('hero_ear_l')}" alt=""/></div>` +

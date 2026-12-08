@@ -514,10 +514,9 @@ html.hakimi-skin-star #hakimi-stage-star {
   display: block;
   pointer-events: none;
 }
-/* Hakimi 9-Layer Studio Live2D Rig (4x AA, despeckled, completed hidden anatomy, zero clothing bleed) */
+/* Hakimi 8-Layer Studio Live2D Rig (4x AA, despeckled, completed hidden anatomy, zero clothing bleed) */
 #hakimi-theme-stage .hk-hero-back-l { transform-origin: 36.41% 39.25%; animation: hk-hair-back-l 5.6s ease-in-out infinite; }
 #hakimi-theme-stage .hk-hero-back-r { transform-origin: 66.95% 30.19%; animation: hk-hair-back-r 6.0s ease-in-out -1.9s infinite; }
-#hakimi-theme-stage .hk-hero-back-r-outer { transform-origin: 74.93% 33.82%; animation: hk-hair-back-ro 4.9s ease-in-out -1.1s infinite; }
 #hakimi-theme-stage .hk-hero-head-group { transform-origin: 50.14% 36.71%; animation: hk-head-tilt 6.4s ease-in-out -0.9s infinite; }
 #hakimi-theme-stage .hk-hero-ear-l { transform-origin: 37.25% 17.39%; animation: hk-ear-l-twitch 8.6s ease-in-out infinite; }
 #hakimi-theme-stage .hk-hero-ear-r { transform-origin: 61.62% 13.04%; animation: hk-ear-r-twitch 9.4s ease-in-out -3.8s infinite; }
@@ -596,12 +595,8 @@ html.hakimi-skin-star #hakimi-stage-star {
   50% { transform: rotate(2.4deg); }
 }
 @keyframes hk-hair-back-r {
-  0%, 100% { transform: rotate(2.0deg); }
-  50% { transform: rotate(-2.2deg); }
-}
-@keyframes hk-hair-back-ro {
-  0%, 100% { transform: rotate(2.6deg); }
-  50% { transform: rotate(-2.9deg); }
+  0%, 100% { transform: rotate(2.1deg); }
+  50% { transform: rotate(-2.3deg); }
 }
 @keyframes hk-head-tilt {
   0%, 100% { transform: rotate(-0.85deg); }
@@ -688,7 +683,6 @@ html.hakimi-skin-star #hakimi-stage-star {
   #hakimi-theme-stage .hk-hero-unit,
   #hakimi-theme-stage .hk-hero-back-l,
   #hakimi-theme-stage .hk-hero-back-r,
-  #hakimi-theme-stage .hk-hero-back-r-outer,
   #hakimi-theme-stage .hk-hero-head-group,
   #hakimi-theme-stage .hk-hero-ear-l,
   #hakimi-theme-stage .hk-hero-ear-r,
@@ -3103,7 +3097,6 @@ def build_inject_js(assets: dict) -> bytes:
       '      <div class="hk-hero hk-hero-rig">' +
       '        <div class="hk-hero-layer hk-hero-back-l"><canvas data-asset="hero_back_l"></canvas></div>' +
       '        <div class="hk-hero-layer hk-hero-back-r"><canvas data-asset="hero_back_r"></canvas></div>' +
-      '        <div class="hk-hero-layer hk-hero-back-r-outer"><canvas data-asset="hero_back_r_outer"></canvas></div>' +
       '        <div class="hk-hero-layer hk-hero-body"><canvas data-asset="hero_body"></canvas></div>' +
       '        <div class="hk-hero-layer hk-hero-head-group">' +
       '          <div class="hk-hero-layer hk-hero-ear-l"><canvas data-asset="hero_ear_l"></canvas></div>' +
