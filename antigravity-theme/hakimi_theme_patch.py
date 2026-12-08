@@ -1831,11 +1831,15 @@ def build_inject_js(assets: dict) -> bytes:
     ctx.restore();
   }}
 
-  function b64ToWebpBlob(b64) {{
+  function b64ToBlob(b64, mime) {{
     const bin = atob(b64);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new Blob([bytes], {{ type: 'image/webp' }});
+    return new Blob([bytes], {{ type: mime }});
+  }}
+
+  function b64ToWebpBlob(b64) {{
+    return b64ToBlob(b64, 'image/webp');
   }}
 
   const assetBmpCache = new Map();
@@ -3097,15 +3101,20 @@ def build_inject_js(assets: dict) -> bytes:
   }}
 
   /* ==========================================================================
-     Golden Hour Xiaoke Lookback Idle Hair-Tuck Animation (WebP Blob Controller)
-     Plays smoothly once every ~22s (4.5s initial delay) via fresh ObjectURL so
-     animation starts cleanly at Frame 0 and holds zero GPU memory between plays.
+     Golden Hour Xiaoke Lookback Idle Hair-Tuck Animation (24fps VP9 + WebGL)
+     Decodes a full-res 544x1328 RGB+Alpha VP9 WebM via hardware video decoder
+     and composites transparent frames at native 24fps via WebGL shader.
+     Releases video src & ObjectURL between plays for 0% idle GPU overhead.
      ========================================================================== */
   let xiaokeHairTuckBlob = null;
+  let hairTuckVideo = null;
+  let hairTuckGlState = null;
   let hairTuckStartTimer = 0;
   let hairTuckEndTimer = 0;
   let hairTuckRevokeTimer = 0;
-  let hairTuckReadyTimer = 0;
+  let hairTuckVfcId = 0;
+  let hairTuckRafId = 0;
+  let hairTuckLastVideoTime = -1;
   let hairTuckActiveUrl = '';
   let hairTuckPlayToken = 0;
   let hairTuckScheduled = false;
@@ -3113,9 +3122,97 @@ def build_inject_js(assets: dict) -> bytes:
 
   function getXiaokeHairTuckBlob() {{
     if (!xiaokeHairTuckBlob && ASSETS && ASSETS.xiaoke_hair_tuck && ASSETS.xiaoke_hair_tuck.b64) {{
-      xiaokeHairTuckBlob = b64ToWebpBlob(ASSETS.xiaoke_hair_tuck.b64);
+      xiaokeHairTuckBlob = b64ToBlob(ASSETS.xiaoke_hair_tuck.b64, 'video/webm');
     }}
     return xiaokeHairTuckBlob;
+  }}
+
+  function ensureHairTuckGl(canvas) {{
+    if (!canvas) return null;
+    if (hairTuckGlState && hairTuckGlState.canvas === canvas && !hairTuckGlState.gl.isContextLost()) {{
+      return hairTuckGlState;
+    }}
+    const gl = canvas.getContext('webgl', {{
+      alpha: true,
+      premultipliedAlpha: true,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      preserveDrawingBuffer: false,
+    }});
+    if (!gl) return null;
+
+    const compileShader = (type, src) => {{
+      const sh = gl.createShader(type);
+      if (!sh) return null;
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {{
+        gl.deleteShader(sh);
+        return null;
+      }}
+      return sh;
+    }};
+
+    const vs = compileShader(
+      gl.VERTEX_SHADER,
+      'attribute vec2 aPos; varying vec2 vUv; void main() {{ vUv = vec2((aPos.x + 1.0) * 0.5, (1.0 - aPos.y) * 0.5); gl_Position = vec4(aPos, 0.0, 1.0); }}'
+    );
+    const fs = compileShader(
+      gl.FRAGMENT_SHADER,
+      'precision mediump float; uniform sampler2D uTex; varying vec2 vUv; void main() {{ vec3 rgb = texture2D(uTex, vec2(vUv.x, vUv.y * 0.5)).rgb; float a = clamp((texture2D(uTex, vec2(vUv.x, 0.5 + vUv.y * 0.5)).r - 0.025) / 0.95, 0.0, 1.0); gl_FragColor = vec4(rgb * a, a); }}'
+    );
+    if (!vs || !fs) return null;
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'aPos');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+    canvas.addEventListener('webglcontextlost', (ev) => {{
+      ev.preventDefault();
+      hairTuckGlState = null;
+    }}, {{ once: true }});
+
+    hairTuckGlState = {{ canvas, gl, prog, tex }};
+    return hairTuckGlState;
+  }}
+
+  function clearHairTuckCanvas() {{
+    if (!hairTuckGlState || hairTuckGlState.gl.isContextLost()) return;
+    const gl = hairTuckGlState.gl;
+    gl.viewport(0, 0, hairTuckGlState.canvas.width, hairTuckGlState.canvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+  }}
+
+  function drawHairTuckVideoFrame(glState, video) {{
+    if (!glState || !video || video.readyState < 2 || glState.gl.isContextLost()) return false;
+    const gl = glState.gl;
+    gl.viewport(0, 0, glState.canvas.width, glState.canvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(glState.prog);
+    gl.bindTexture(gl.TEXTURE_2D, glState.tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    return true;
   }}
 
   function canPlayXiaokeHairTuck() {{
@@ -3131,11 +3228,39 @@ def build_inject_js(assets: dict) -> bytes:
     );
   }}
 
+  function cancelHairTuckFrameLoop() {{
+    if (hairTuckVfcId && hairTuckVideo && typeof hairTuckVideo.cancelVideoFrameCallback === 'function') {{
+      try {{ hairTuckVideo.cancelVideoFrameCallback(hairTuckVfcId); }} catch (_) {{}}
+    }}
+    hairTuckVfcId = 0;
+    if (hairTuckRafId) {{
+      cancelAnimationFrame(hairTuckRafId);
+      hairTuckRafId = 0;
+    }}
+    hairTuckLastVideoTime = -1;
+  }}
+
   function clearHairTuckTimers() {{
     if (hairTuckStartTimer) {{ clearTimeout(hairTuckStartTimer); hairTuckStartTimer = 0; }}
     if (hairTuckEndTimer) {{ clearTimeout(hairTuckEndTimer); hairTuckEndTimer = 0; }}
     if (hairTuckRevokeTimer) {{ clearTimeout(hairTuckRevokeTimer); hairTuckRevokeTimer = 0; }}
-    if (hairTuckReadyTimer) {{ clearTimeout(hairTuckReadyTimer); hairTuckReadyTimer = 0; }}
+  }}
+
+  function releaseHairTuckVideo() {{
+    cancelHairTuckFrameLoop();
+    if (hairTuckVideo) {{
+      hairTuckVideo.onloadeddata = null;
+      hairTuckVideo.onended = null;
+      hairTuckVideo.onerror = null;
+      try {{ hairTuckVideo.pause(); }} catch (_) {{}}
+      hairTuckVideo.removeAttribute('src');
+      try {{ hairTuckVideo.load(); }} catch (_) {{}}
+    }}
+    if (hairTuckActiveUrl) {{
+      try {{ URL.revokeObjectURL(hairTuckActiveUrl); }} catch (_) {{}}
+      hairTuckActiveUrl = '';
+    }}
+    clearHairTuckCanvas();
   }}
 
   function stopXiaokeHairTuck() {{
@@ -3146,17 +3271,8 @@ def build_inject_js(assets: dict) -> bytes:
     if (stageEl) {{
       const stageG = stageEl.querySelector('#hakimi-stage-golden .gh-lookback-stage');
       if (stageG) stageG.classList.remove('gh-lookback-playing');
-      const animEl = stageEl.querySelector('#hakimi-stage-golden .gh-lookback-anim');
-      if (animEl) {{
-        animEl.onload = null;
-        animEl.removeAttribute('href');
-        animEl.removeAttributeNS('http://www.w3.org/1999/xlink', 'href');
-      }}
     }}
-    if (hairTuckActiveUrl) {{
-      try {{ URL.revokeObjectURL(hairTuckActiveUrl); }} catch (_) {{}}
-      hairTuckActiveUrl = '';
-    }}
+    releaseHairTuckVideo();
   }}
 
   function scheduleXiaokeHairTuck(delayMs) {{
@@ -3172,57 +3288,104 @@ def build_inject_js(assets: dict) -> bytes:
   function playXiaokeHairTuckOnce() {{
     if (!canPlayXiaokeHairTuck() || !stageEl) return;
     const stageG = stageEl.querySelector('#hakimi-stage-golden .gh-lookback-stage');
-    const animEl = stageEl.querySelector('#hakimi-stage-golden .gh-lookback-anim');
+    const canvasEl = stageEl.querySelector('#hakimi-stage-golden .gh-lookback-canvas');
     const blob = getXiaokeHairTuckBlob();
-    if (!stageG || !animEl || !blob) return;
+    if (!stageG || !canvasEl || !blob) return;
 
-    if (hairTuckActiveUrl) {{
-      try {{ URL.revokeObjectURL(hairTuckActiveUrl); }} catch (_) {{}}
-      hairTuckActiveUrl = '';
+    const glState = ensureHairTuckGl(canvasEl);
+    if (!glState) return;
+
+    if (!hairTuckVideo) {{
+      hairTuckVideo = document.createElement('video');
+      hairTuckVideo.muted = true;
+      hairTuckVideo.playsInline = true;
+      hairTuckVideo.preload = 'auto';
     }}
+    releaseHairTuckVideo();
+
     const blobUrl = URL.createObjectURL(blob);
     const token = ++hairTuckPlayToken;
     hairTuckPlaying = true;
     hairTuckActiveUrl = blobUrl;
 
-    let started = false;
-    const onReady = () => {{
-      if (started) return;
-      started = true;
-      if (hairTuckReadyTimer) {{ clearTimeout(hairTuckReadyTimer); hairTuckReadyTimer = 0; }}
-      animEl.onload = null;
-      if (token !== hairTuckPlayToken || !canPlayXiaokeHairTuck()) {{
-        if (hairTuckActiveUrl === blobUrl) {{
-          try {{ URL.revokeObjectURL(blobUrl); }} catch (_) {{}}
-          hairTuckActiveUrl = '';
-        }}
-        hairTuckPlaying = false;
-        return;
-      }}
-      stageG.classList.add('gh-lookback-playing');
-      hairTuckEndTimer = setTimeout(() => {{
-        hairTuckEndTimer = 0;
+    let fadingOut = false;
+    const beginFadeOut = () => {{
+      if (fadingOut || token !== hairTuckPlayToken) return;
+      fadingOut = true;
+      if (hairTuckEndTimer) {{ clearTimeout(hairTuckEndTimer); hairTuckEndTimer = 0; }}
+      stageG.classList.remove('gh-lookback-playing');
+      hairTuckRevokeTimer = setTimeout(() => {{
+        hairTuckRevokeTimer = 0;
         if (token !== hairTuckPlayToken) return;
-        stageG.classList.remove('gh-lookback-playing');
-        hairTuckRevokeTimer = setTimeout(() => {{
-          hairTuckRevokeTimer = 0;
-          if (token !== hairTuckPlayToken) return;
-          animEl.onload = null;
-          animEl.removeAttribute('href');
-          animEl.removeAttributeNS('http://www.w3.org/1999/xlink', 'href');
-          if (hairTuckActiveUrl === blobUrl) {{
-            try {{ URL.revokeObjectURL(blobUrl); }} catch (_) {{}}
-            hairTuckActiveUrl = '';
-          }}
-          hairTuckPlaying = false;
-          scheduleXiaokeHairTuck(22000);
-        }}, 380);
-      }}, 7550);
+        releaseHairTuckVideo();
+        hairTuckPlaying = false;
+        scheduleXiaokeHairTuck(22000);
+      }}, 380);
     }};
 
-    animEl.onload = onReady;
-    hairTuckReadyTimer = setTimeout(onReady, 250);
-    animEl.setAttribute('href', blobUrl);
+    const stepFrame = () => {{
+      if (token !== hairTuckPlayToken || !hairTuckVideo) return;
+      drawHairTuckVideoFrame(glState, hairTuckVideo);
+      const dur = hairTuckVideo.duration;
+      if (!fadingOut && dur && Number.isFinite(dur) && hairTuckVideo.currentTime >= dur - 0.34) {{
+        beginFadeOut();
+      }}
+      if (hairTuckVideo.ended || hairTuckVideo.paused) return;
+      if (typeof hairTuckVideo.requestVideoFrameCallback === 'function') {{
+        hairTuckVfcId = hairTuckVideo.requestVideoFrameCallback(stepFrame);
+      }} else {{
+        hairTuckRafId = requestAnimationFrame(() => {{
+          if (token !== hairTuckPlayToken || !hairTuckVideo) return;
+          if (hairTuckVideo.currentTime !== hairTuckLastVideoTime) {{
+            hairTuckLastVideoTime = hairTuckVideo.currentTime;
+            stepFrame();
+          }} else if (!hairTuckVideo.paused && !hairTuckVideo.ended) {{
+            hairTuckRafId = requestAnimationFrame(stepFrame);
+          }}
+        }});
+      }}
+    }};
+
+    hairTuckVideo.onerror = () => {{
+      if (token !== hairTuckPlayToken) return;
+      stopXiaokeHairTuck();
+    }};
+    hairTuckVideo.onended = () => {{
+      if (token !== hairTuckPlayToken) return;
+      beginFadeOut();
+    }};
+    hairTuckVideo.onloadeddata = () => {{
+      if (token !== hairTuckPlayToken || !canPlayXiaokeHairTuck() || !hairTuckVideo) {{
+        if (token === hairTuckPlayToken) stopXiaokeHairTuck();
+        return;
+      }}
+      // Render Frame 0 onto canvas before fading in (zero blink / zero jump)
+      drawHairTuckVideoFrame(glState, hairTuckVideo);
+      const p = hairTuckVideo.play();
+      const onPlaying = () => {{
+        if (token !== hairTuckPlayToken || !canPlayXiaokeHairTuck()) {{
+          if (token === hairTuckPlayToken) stopXiaokeHairTuck();
+          return;
+        }}
+        stageG.classList.add('gh-lookback-playing');
+        if (typeof hairTuckVideo.requestVideoFrameCallback === 'function') {{
+          hairTuckVfcId = hairTuckVideo.requestVideoFrameCallback(stepFrame);
+        }} else {{
+          hairTuckRafId = requestAnimationFrame(stepFrame);
+        }}
+        hairTuckEndTimer = setTimeout(beginFadeOut, 7700);
+      }};
+      if (p && typeof p.then === 'function') {{
+        p.then(onPlaying).catch(() => {{
+          if (token === hairTuckPlayToken) stopXiaokeHairTuck();
+        }});
+      }} else {{
+        onPlaying();
+      }}
+    }};
+
+    hairTuckVideo.src = blobUrl;
+    hairTuckVideo.load();
   }}
 
   function syncXiaokeHairTuck() {{
