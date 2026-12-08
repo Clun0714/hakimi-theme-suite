@@ -11,7 +11,6 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
-import re
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 GOLDEN_ART_PATH = SCRIPT_DIR / "assets" / "golden_hour_art.json"
@@ -429,137 +428,35 @@ def load_golden_art() -> dict:
     return json.loads(GOLDEN_ART_PATH.read_text(encoding="utf-8"))
 
 
-_LB_HEAD_CLIP_D = (
-    "M -30 -30 L 520 -30 L 520 248 L 412 248 L 368 246 "
-    "L 340 222 L 314 208 L 288 220 L 252 224 L 234 246 "
-    "L 204 236 L 160 220 L 126 214 L -30 214 Z"
-)
-
-_LB_REST_ARM_CLIP_D = (
-    "M 106 456 L 128 452 L 156 452 L 182 462 L 214 440 L 278 422 "
-    "L 336 422 L 338 476 L 306 502 L 246 508 L 204 526 "
-    "L 172 560 L 140 562 L 130 524 L 116 496 L 104 476 Z"
-)
-
-_LB_BODY_MASK_HEAD_D = (
-    "M -30 -30 L 520 -30 L 520 246 L 410 246 L 368 244 "
-    "L 340 220 L 314 206 L 288 218 L 252 222 L 234 244 "
-    "L 204 234 L 160 218 L 126 212 L -30 212 Z"
-)
-
-
-def build_lookback_rig_svg(raw_lookback_svg: str) -> str:
-    """Wrap static lookback SVG into an articulated 100% pure-SVG rig for 60-144fps animation."""
-    m_ear = re.search(
-        r'(<g class="gh-ear-tassel">.*?</g></g>)', raw_lookback_svg, flags=re.S
-    )
-    ear_tassel_svg = m_ear.group(1) if m_ear else ""
-    body_raw_svg = (
-        raw_lookback_svg.replace(ear_tassel_svg, "")
-        if ear_tassel_svg
-        else raw_lookback_svg
-    )
-
-    m_defs = re.match(r"\s*<defs>(.*?)</defs>(.*)$", body_raw_svg, flags=re.S)
-    if not m_defs:
-        return raw_lookback_svg
-    orig_defs = m_defs.group(1)
-    orig_layers = m_defs.group(2)
-
-    m_fg = re.search(
-        r'(<g clip-path="url\(#gh-lb-fg\)">.*?</g></g>)(.*)$', orig_layers, flags=re.S
-    )
-    if not m_fg:
-        return raw_lookback_svg
-    fg_group = m_fg.group(1)
-    back_hair_layers = orig_layers[: m_fg.start(1)]
-    waist_tassel_layers = m_fg.group(2)
-
-    under_arm_svg = (
-        '<g class="gh-lb-under-arm">'
-        '<path fill="#f7ddc3" d="M 192 430 L 336 420 L 330 492 L 245 510 L 196 528 L 154 536 L 130 508 L 138 468 Z"/>'
-        '<path fill="#9f694a" d="M 218 446 C 248 456, 282 454, 306 442 C 292 465, 252 475, 214 468 Z"/>'
-        '<path fill="#9f694a" d="M 224 478 C 254 484, 282 478, 302 468 C 290 492, 254 502, 216 494 Z"/>'
-        '<path fill="#3b221b" d="M 124 502 C 154 494, 200 486, 258 486 C 282 486, 302 492, 314 500 L 298 558 L 134 564 L 124 524 Z"/>'
-        '<path fill="#3b221b" d="M 114 448 L 217 429 L 228 492 C 229 498, 224 502, 218 504 L 138 525 C 132 526, 127 521, 124 513 Z"/>'
-        '<path fill="#c49c7e" d="M 122 452 L 211 436 L 220 488 L 137 506 Z"/>'
-        '<path fill="#3b221b" d="M 127 453 L 207 439 L 214 485 L 138 501 Z"/>'
-        '<path fill="#9f694a" d="M 136 509 L 220 491 L 222 497 L 138 515 Z"/>'
-        '<path fill="#f7ddc3" d="M 96 446 C 108 446, 120 456, 124 470 C 127 482, 122 496, 112 504 C 102 500, 96 486, 94 468 Z"/>'
-        '<path fill="#9f694a" d="M 106 452 C 115 456, 121 468, 122 480 C 117 472, 112 462, 106 452 Z"/>'
-        '<path fill="#9f694a" d="M 102 478 C 110 482, 117 490, 118 499 C 111 494, 105 487, 102 478 Z"/>'
-        "</g>"
-    )
-
-    neck_behind_svg = (
-        '<g class="gh-lb-neck-behind">'
-        '<path fill="#e5733a" d="M 272 195 L 352 195 L 358 242 L 270 242 Z"/>'
-        '<path fill="#f7ddc3" d="M 232 212 L 296 206 L 302 246 L 236 248 Z"/>'
-        '<path fill="#9f694a" d="M 240 222 C 254 226, 272 222, 286 214 L 292 234 L 242 238 Z"/>'
-        "</g>"
-    )
-
-    sideburn_layer_svg = (
-        '<g class="gh-lb-sideburn-layer" opacity="0">'
-        '<path fill="#f7ddc3" d="M 250 156 C 260 155, 271 160, 273 176 L 271 212 L 248 216 Z"/>'
-        '<path class="gh-lb-sideburn" fill="#e5733a" d="M 255 150 C 266 150, 274 156, 274 168 C 274 186, 267 204, 254 214 C 258 197, 260 182, 256 164 Z"/>'
-        '<path class="gh-lb-sideburn-hi" fill="#9f694a" d="M 269 162 C 272 178, 266 196, 256 210 C 265 196, 268 180, 267 166 Z"/>'
-        "</g>"
-    )
-
-    anim_arm_svg = (
-        '<g class="gh-lb-anim-arm" opacity="0">'
-        '  <g class="gh-lb-sleeve-back">'
-        '    <path class="gh-lb-upper-sleeve" fill="#f7ddc3" d=""/>'
-        '    <path class="gh-lb-upper-shadow" fill="#9f694a" d=""/>'
-        "  </g>"
-        '  <g class="gh-lb-forearm-group">'
-        '    <path class="gh-lb-sleeve-fold" fill="#f7ddc3" stroke="#9f694a" stroke-width="1.6" stroke-linejoin="round" d=""/>'
-        '    <path class="gh-lb-sleeve-shade" fill="#9f694a" d=""/>'
-        '    <path class="gh-lb-sleeve-crease" fill="#9f694a" d=""/>'
-        "  </g>"
-        '  <g class="gh-lb-cuff-group">'
-        '    <path class="gh-lb-cuff-shade" fill="#9f694a" d=""/>'
-        '    <path class="gh-lb-cuff-main" fill="#f7ddc3" stroke="#9f694a" stroke-width="1.6" stroke-linejoin="round" d=""/>'
-        '    <path class="gh-lb-cuff-line" fill="#9f694a" d=""/>'
-        "  </g>"
-        '  <g class="gh-lb-hand-group">'
-        '    <path class="gh-lb-hand-base" fill="#f7ddc3" stroke="#9f694a" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" d=""/>'
-        '    <path class="gh-lb-hand-shade" fill="#9f694a" d=""/>'
-        '    <path class="gh-lb-hand-rim" fill="none" stroke="#9f694a" stroke-width="1.4" stroke-linecap="round" d=""/>'
-        '    <path class="gh-lb-hand-dark" fill="#9f694a" opacity="0.55" d=""/>'
-        "  </g>"
-        "</g>"
-    )
-
-    new_defs = (
-        "<defs>"
-        f"{orig_defs}"
-        f'<clipPath id="gh-lb-head-clip"><path d="{_LB_HEAD_CLIP_D}"/></clipPath>'
-        f'<clipPath id="gh-lb-rest-arm-clip"><path d="{_LB_REST_ARM_CLIP_D}"/></clipPath>'
-        '<mask id="gh-lb-body-mask">'
-        '<rect x="-60" y="-60" width="620" height="760" fill="#ffffff"/>'
-        f'<path d="{_LB_BODY_MASK_HEAD_D}" fill="#000000"/>'
-        f'<path class="gh-lb-mask-arm" d="{_LB_REST_ARM_CLIP_D}" fill="#ffffff"/>'
-        "</mask>"
-        "</defs>"
-    )
-
+def _lookback_hand_fix_svg() -> str:
+    """Repair Xiaoke's incomplete lower right hand cradling the book in pure SVG."""
     return (
-        f"{new_defs}"
-        f"{back_hair_layers}"
-        '<g class="gh-lb-torso-stage">'
-        f"  {neck_behind_svg}"
-        f"  {under_arm_svg}"
-        f'  <g class="gh-lb-body" mask="url(#gh-lb-body-mask)">{fg_group}</g>'
-        f"  {waist_tassel_layers}"
-        f'  <g class="gh-lb-rest-arm" clip-path="url(#gh-lb-rest-arm-clip)">{fg_group}</g>'
-        '  <g class="gh-lb-head">'
-        f'    <g clip-path="url(#gh-lb-head-clip)">{fg_group}</g>'
-        f"    {sideburn_layer_svg}"
-        f"    {ear_tassel_svg}"
-        "  </g>"
-        f"  {anim_arm_svg}"
+        '<g class="gh-lookback-hand-fix">'
+        '<path fill="#f7ddc3" d="M 88 456 C 95 456, 102 461, 105 473 C 107 485, 103 494, 94 496 L 87 492 Z"/>'
+        '<path fill="#9f694a" d="M 85 456 C 89 467, 90 481, 88 494 C 92 488, 93 472, 89 457 Z"/>'
+        '<path fill="#3b221b" d="M 103 456 C 110 451, 118 451, 128 453 L 149 462 L 146 474 L 106 468 Z"/>'
+        '<path fill="#3b221b" d="M 102 492 L 132 496 L 131 507 L 104 503 Z"/>'
+        '<path fill="#f7ddc3" d="'
+        'M 149 468 '
+        'C 139 460, 125 453, 113 451 '
+        'C 106 450, 102 452, 101 454 '
+        'C 106 456, 113 457, 119 460 '
+        'C 110 458, 101 457,  96 460 '
+        'C 102 464, 111 465, 119 467 '
+        'C 109 466,  99 467,  93 471 '
+        'C 100 474, 110 475, 119 477 '
+        'C 110 477, 102 479,  97 482 '
+        'C 104 485, 113 486, 121 487 '
+        'C 114 488, 109 490, 106 492 '
+        'C 113 494, 122 496, 128 499 '
+        'C 131 501, 132 503, 132 505 '
+        'L 148 498 L 154 476 Z"/>'
+        '<path fill="#9f694a" d="M 101 454 C 108 455, 117 458, 124 462 C 122 463, 118 463, 115 461 C 110 458, 105 456, 101 454 Z"/>'
+        '<path fill="#9f694a" d="M  96 460 C 104 461, 114 464, 122 468 C 120 470, 117 470, 114 468 C 108 465, 101 463,  96 460 Z"/>'
+        '<path fill="#9f694a" d="M  93 471 C 102 472, 113 474, 121 478 C 119 479, 116 480, 113 478 C 106 475,  99 473,  93 471 Z"/>'
+        '<path fill="#9f694a" d="M  97 482 C 105 483, 115 485, 122 488 C 120 489, 117 489, 114 488 C 108 486, 102 484,  97 482 Z"/>'
+        '<path fill="#9f694a" d="M 106 492 C 114 493, 124 495, 132 500 C 127 499, 116 496, 106 492 Z"/>'
+        '<path fill="#9f694a" d="M 149 468 C 145 478, 139 485, 133 490 C 132 496, 133 501, 134 505 C 130 500, 130 492, 131 488 C 137 483, 143 476, 149 468 Z"/>'
         "</g>"
     )
 
@@ -745,8 +642,8 @@ def build_golden_stage_html(art: dict | None = None) -> str:
         f"{_day_arch_sun_svg(1272, 330)}"
         f"{_halo(1392, 532)}"
         '<g class="gh-bodysway"><g class="gh-breath">'
-        f'<g transform="translate(1151 340) scale(1.02)">'
-        f'<g class="gh-lookback-stage">{build_lookback_rig_svg(art["lookback"]["svg"])}</g>'
+        f'<g transform="translate(1151 340) scale(1.02)">{art["lookback"]["svg"]}'
+        f'  {_lookback_hand_fix_svg()}'
         f'  <g transform="translate(323 63)"><path class="gh-fglint" d="{STAR_PATH}"/></g>'
         f'  <g transform="translate(356 140) scale(.6)"><path class="gh-fglint" d="{STAR_PATH}" style="animation-delay:-2.7s"/></g>'
         f'  <g transform="translate(291 186) scale(.7)"><path class="gh-fglint" d="{STAR_PATH}" style="animation-delay:-4.4s"/></g>'
@@ -1075,23 +972,6 @@ html.hakimi-skin-golden.hakimi-golden-dark #hakimi-stage-golden .gh-cdaisy-p { f
 @keyframes gh-bodysway { 0%,100% { transform: rotate(-.45deg); } 50% { transform: rotate(.55deg); } }
 @keyframes gh-rise { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: .85; } 80% { opacity: .5; } 100% { transform: translateY(-170px); opacity: 0; } }
 
-/* Xiaoke lookback pure-SVG articulated rig */
-#hakimi-stage-golden .gh-lb-anim-arm {
-  pointer-events: none;
-}
-#hakimi-stage-golden .gh-lookback-stage.gh-lookback-playing .gh-backhair-l {
-  animation-duration: 3.4s;
-}
-#hakimi-stage-golden .gh-lookback-stage.gh-lookback-playing .gh-backhair-r {
-  animation-duration: 3.8s;
-}
-#hakimi-stage-golden .gh-lookback-stage.gh-lookback-playing .gh-hair-wisp-l2 {
-  animation-duration: 2.9s;
-}
-#hakimi-stage-golden .gh-lookback-stage.gh-lookback-playing .gh-hair-wisp-r1 {
-  animation-duration: 3.1s;
-}
-
 @media (prefers-reduced-motion: reduce) {
   #hakimi-stage-golden .gh-halo-spin,
   #hakimi-stage-golden .gh-flower-spin,
@@ -1129,17 +1009,7 @@ html.hakimi-skin-golden.hakimi-golden-dark #hakimi-stage-golden .gh-cdaisy-p { f
   #hakimi-stage-golden .gh-fall,
   #hakimi-stage-golden .gh-mote,
   #hakimi-stage-golden .gh-tea-steam-group,
-  #hakimi-stage-golden .gh-tea-daisies,
-  #hakimi-stage-golden .gh-lb-anim-arm { display: none !important; }
-  #hakimi-stage-golden .gh-lb-rest-arm {
-    opacity: 1 !important;
-  }
-  #hakimi-stage-golden .gh-lb-sideburn-layer {
-    opacity: 0 !important;
-  }
-  #hakimi-stage-golden .gh-lb-head {
-    transform: none !important;
-  }
+  #hakimi-stage-golden .gh-tea-daisies { display: none !important; }
 }
 
 /* ==========================================================================

@@ -991,18 +991,6 @@ html.hakimi-window-idle #hakimi-theme-stage,
 html.hakimi-window-idle #hakimi-theme-stage * {
   animation-play-state: paused !important;
 }
-html.hakimi-window-idle #hakimi-stage-golden .gh-lb-anim-arm {
-  display: none !important;
-}
-html.hakimi-window-idle #hakimi-stage-golden .gh-lb-rest-arm {
-  opacity: 1 !important;
-}
-html.hakimi-window-idle #hakimi-stage-golden .gh-lb-sideburn-layer {
-  opacity: 0 !important;
-}
-html.hakimi-window-idle #hakimi-stage-golden .gh-lb-head {
-  transform: none !important;
-}
 
 /* Performance Mode (⚡ 性能): zero animations, zero SMIL, zero real-time backdrop blur & drop-shadow filters */
 html.hakimi-perf-mode #hakimi-theme-stage,
@@ -1016,18 +1004,8 @@ html.hakimi-perf-mode #hakimi-stage-golden .gh-meteors,
 html.hakimi-perf-mode #hakimi-stage-golden .gh-fall,
 html.hakimi-perf-mode #hakimi-stage-golden .gh-mote,
 html.hakimi-perf-mode #hakimi-stage-golden .gh-tea-steam-group,
-html.hakimi-perf-mode #hakimi-stage-golden .gh-tea-daisies,
-html.hakimi-perf-mode #hakimi-stage-golden .gh-lb-anim-arm {
+html.hakimi-perf-mode #hakimi-stage-golden .gh-tea-daisies {
   display: none !important;
-}
-html.hakimi-perf-mode #hakimi-stage-golden .gh-lb-rest-arm {
-  opacity: 1 !important;
-}
-html.hakimi-perf-mode #hakimi-stage-golden .gh-lb-sideburn-layer {
-  opacity: 0 !important;
-}
-html.hakimi-perf-mode #hakimi-stage-golden .gh-lb-head {
-  transform: none !important;
 }
 html.hakimi-perf-mode #hakimi-stage-star .hk-prop,
 html.hakimi-perf-mode #hakimi-stage-star .hk-pendant,
@@ -1841,21 +1819,15 @@ def build_inject_js(assets: dict) -> bytes:
     ctx.restore();
   }}
 
-  function b64ToBytes(b64) {{
-    const bin = atob(b64);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return bytes;
-  }}
-
-  function b64ToWebpBlob(b64) {{
-    return new Blob([b64ToBytes(b64)], {{ type: 'image/webp' }});
-  }}
-
   const assetBmpCache = new Map();
   async function getAssetBitmap(key, asset) {{
     if (assetBmpCache.has(key)) return assetBmpCache.get(key);
-    const prom = createImageBitmap(b64ToWebpBlob(asset.b64));
+    const prom = (async () => {{
+      const bin = atob(asset.b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return createImageBitmap(new Blob([bytes], {{ type: 'image/webp' }}));
+    }})();
     assetBmpCache.set(key, prom);
     return prom;
   }}
@@ -2689,7 +2661,6 @@ def build_inject_js(assets: dict) -> bytes:
     document.documentElement.classList.toggle('hakimi-window-idle', isWindowIdle);
     syncSvgSmilAnimations();
     syncDayPetalOverlay();
-    syncXiaokeHairTuck();
   }}
 
   /* ==========================================================================
@@ -3110,413 +3081,6 @@ def build_inject_js(assets: dict) -> bytes:
     }}
   }}
 
-  /* ==========================================================================
-     Golden Hour Xiaoke Lookback Idle Hair-Tuck Animation (60-144fps Pure SVG)
-     Drives Xiaoke's pure-SVG articulated rig at native refresh rate via smooth
-     2-bone right arm kinematics, explicit cubic-Bezier cel hand morphing,
-     neck-pivoted head tilt, and synced cheek sideburn tuck. Zero video/canvas
-     decode overhead and 0% idle GPU/CPU between plays (~22s cadence).
-     ========================================================================== */
-  const HAIR_TUCK_DUR_MS = 6200;
-  let hairTuckStartTimer = 0;
-  let hairTuckRafId = 0;
-  let hairTuckPlayToken = 0;
-  let hairTuckScheduled = false;
-  let hairTuckPlaying = false;
-
-  const HT_HAND_POSES = {{
-    base: [
-      [
-        -10,  2,
-        -20, -6,  -38, -14, -56, -12,
-        -48, -4,  -34, -4,  -24,  0,
-        -34,  4,  -46,  6,  -56, 12,
-        -44, 16,  -30, 14,  -20, 14,
-        -30, 18,  -42, 20,  -46, 24,
-        -34, 26,  -20, 22,  -10, 20,
-         -2, 20,    6, 16,   10,  6,
-         12, -2,    8, -8,    0, -8,
-         -4, -8,   -8, -4,  -10,  2,
-        -10,  2,  -10,  2,  -10,  2
-      ],
-      [
-         -7, -2,
-        -16,-16,  -24,-30,  -25,-42,
-        -18,-32,  -15,-20,  -12,-16,
-        -19,-36,  -25,-54,  -20,-70,
-        -14,-56,  -12,-36,   -9,-24,
-        -10,-44,   -8,-62,   -2,-72,
-          1,-56,   -1,-36,   -1,-22,
-          4,-34,    9,-44,   11,-42,
-         12,-28,   11,-12,    9,  4,
-          7, 10,    1, 11,   -4,  7,
-         -6,  4,   -7,  1,   -7, -2
-      ],
-      [
-         -7, -3,
-        -12,-18,  -15,-29,  -16,-37,
-        -10,-28,   -9,-18,   -8,-14,
-        -13,-34,  -14,-54,   -5,-71,
-         -2,-54,   -3,-37,   -2,-24,
-         -2,-43,    1,-60,    8,-68,
-          8,-52,    5,-35,    5,-22,
-          8,-33,   13,-41,   14,-35,
-         14,-22,   12, -8,    8,  4,
-          5, 10,   -1, 10,   -5,  7,
-         -6,  3,   -7,  0,   -7, -3
-      ]
-    ],
-    shade: [
-      [
-        -18,  2,
-        -26,  0,  -36,  1,  -44,  4,
-        -34,  6,  -24,  7,  -16,  9,
-         -8, 12,   -2, 11,    3,  7,
-         -2,  6,  -10,  4,  -18,  2,
-        -18,  2,  -18,  2,  -18,  2
-      ],
-      [
-         -8,-13,
-        -10,-22,  -12,-28,  -10,-32,
-         -8,-26,   -7,-20,   -4,-15,
-          2,-22,    7,-32,   10,-34,
-          7,-20,    5,-10,    1, -2,
-         -3, -3,   -6, -7,   -8,-13
-      ],
-      [
-         -7,-12,
-         -9,-20,  -10,-26,   -8,-29,
-         -6,-23,   -5,-18,   -3,-14,
-          3,-21,    8,-30,   11,-32,
-          8,-19,    6, -9,    2, -2,
-         -2, -3,   -5, -6,   -7,-12
-      ]
-    ],
-    rim: [
-      [
-        -12,-10,
-        -26,-14,  -42,-16,  -56,-12,
-        -42,-13,  -26,-11,  -12, -7,
-        -12, -8,  -12, -9,  -12,-10
-      ],
-      [
-         -2,-24,
-          0,-34,    3,-42,    6,-46,
-          5,-36,    4,-26,    4,-18,
-          5,-14,    6,-10,    7, -7
-      ],
-      [
-         -2,-24,
-          1,-33,    4,-40,    7,-44,
-          6,-35,    5,-25,    5,-17,
-          6,-13,    7, -9,    8, -6
-      ]
-    ],
-    dark: [
-      [
-        -10, 12,
-         -2, 16,    6, 14,   10,  5,
-          7, 10,    1, 12,   -6, 10,
-         -8, 11,   -9, 11,  -10, 12
-      ],
-      [
-         -4,  4,
-          2,  8,    8,  6,    9, -4,
-          7,  1,    3,  5,   -1,  3,
-         -2,  3,   -3,  4,   -4,  4
-      ],
-      [
-         -4,  4,
-          2,  8,    8,  6,    9, -6,
-          7,  1,    3,  5,   -1,  3,
-         -2,  3,   -3,  4,   -4,  4
-      ]
-    ]
-  }};
-
-  function htLerp(a, b, t) {{ return a + (b - a) * t; }}
-  function htClamp01(t) {{ return t < 0 ? 0 : (t > 1 ? 1 : t); }}
-  function htSmooth(t) {{ t = htClamp01(t); return t * t * (3 - 2 * t); }}
-  function htEaseCube(t) {{
-    t = htClamp01(t);
-    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  }}
-
-  function htCubicPath(ptsA, ptsB, blend, tx, ty, rotRad, closed) {{
-    const cos = Math.cos(rotRad), sin = Math.sin(rotRad);
-    const xf = (x, y) => [tx + x * cos - y * sin, ty + x * sin + y * cos];
-    const p0 = xf(htLerp(ptsA[0], ptsB[0], blend), htLerp(ptsA[1], ptsB[1], blend));
-    let d = `M ${{p0[0].toFixed(1)}} ${{p0[1].toFixed(1)}}`;
-    for (let i = 2; i + 5 < ptsA.length; i += 6) {{
-      const c1 = xf(htLerp(ptsA[i], ptsB[i], blend), htLerp(ptsA[i + 1], ptsB[i + 1], blend));
-      const c2 = xf(htLerp(ptsA[i + 2], ptsB[i + 2], blend), htLerp(ptsA[i + 3], ptsB[i + 3], blend));
-      const ep = xf(htLerp(ptsA[i + 4], ptsB[i + 4], blend), htLerp(ptsA[i + 5], ptsB[i + 5], blend));
-      d += ` C ${{c1[0].toFixed(1)}} ${{c1[1].toFixed(1)}}, ${{c2[0].toFixed(1)}} ${{c2[1].toFixed(1)}}, ${{ep[0].toFixed(1)}} ${{ep[1].toFixed(1)}}`;
-    }}
-    return closed ? d + ' Z' : d;
-  }}
-
-  function getHairTuckRigNodes() {{
-    if (!stageEl) return null;
-    const stageG = stageEl.querySelector('#hakimi-stage-golden .gh-lookback-stage');
-    if (!stageG) return null;
-    return {{
-      stageG,
-      restArm: stageG.querySelector('.gh-lb-rest-arm'),
-      animArm: stageG.querySelector('.gh-lb-anim-arm'),
-      maskArm: stageG.querySelector('.gh-lb-mask-arm'),
-      head: stageG.querySelector('.gh-lb-head'),
-      sbLayer: stageG.querySelector('.gh-lb-sideburn-layer'),
-      sbMain: stageG.querySelector('.gh-lb-sideburn'),
-      sbHi: stageG.querySelector('.gh-lb-sideburn-hi'),
-      upSleeve: stageG.querySelector('.gh-lb-upper-sleeve'),
-      upShadow: stageG.querySelector('.gh-lb-upper-shadow'),
-      slFold: stageG.querySelector('.gh-lb-sleeve-fold'),
-      slShade: stageG.querySelector('.gh-lb-sleeve-shade'),
-      slCrease: stageG.querySelector('.gh-lb-sleeve-crease'),
-      cfMain: stageG.querySelector('.gh-lb-cuff-main'),
-      cfShade: stageG.querySelector('.gh-lb-cuff-shade'),
-      cfLine: stageG.querySelector('.gh-lb-cuff-line'),
-      hBase: stageG.querySelector('.gh-lb-hand-base'),
-      hShade: stageG.querySelector('.gh-lb-hand-shade'),
-      hRim: stageG.querySelector('.gh-lb-hand-rim'),
-      hDark: stageG.querySelector('.gh-lb-hand-dark'),
-    }};
-  }}
-
-  function applyHairTuckPose(nodes, u) {{
-    if (!nodes) return;
-    const liftUp = htEaseCube(u / 0.36);
-    const putDown = htEaseCube((u - 0.64) / 0.32);
-    const armAmt = u < 0.36 ? liftUp : (u <= 0.64 ? 1.0 : 1.0 - putDown);
-    const arcLift = Math.sin(Math.PI * htClamp01(u / 0.38)) * (u < 0.38 ? 1 : 0)
-                  - Math.sin(Math.PI * htClamp01((u - 0.62) / 0.36)) * (u > 0.62 ? 0.6 : 0);
-
-    const headDown = htEaseCube((u - 0.14) / 0.24);
-    const headUp = htEaseCube((u - 0.64) / 0.28);
-    const headAmt = u < 0.14 ? 0 : (u < 0.38 ? headDown : (u <= 0.64 ? 1.0 : 1.0 - headUp));
-    const microNod = Math.sin(Math.PI * 2 * htClamp01((u - 0.34) / 0.32)) * (u >= 0.34 && u <= 0.66 ? 0.45 : 0);
-    const headRot = -(4.0 * headAmt + microNod);
-    const headTx = -1.2 * headAmt;
-    const headTy = 2.6 * headAmt;
-
-    const elbowX = htLerp(314, 326, armAmt) + 12 * Math.max(0, arcLift);
-    const elbowY = htLerp(444, 404, armAmt) - 6 * Math.abs(arcLift);
-    const rawWx = htLerp(168, 266 + 2.0 * Math.sin(Math.PI * htClamp01((u - 0.36) / 0.28)), armAmt)
-                + 22 * Math.sin(Math.PI * armAmt) * (u < 0.5 ? 0.85 : 0.35);
-    const rawWy = htLerp(480, 262 - 3.5 * Math.sin(Math.PI * htClamp01((u - 0.36) / 0.28)), armAmt)
-                + 10 * Math.sin(Math.PI * armAmt);
-    const fdx = rawWx - elbowX, fdy = rawWy - elbowY;
-    const curLen = Math.hypot(fdx, fdy) || 1;
-    const targetLen = htLerp(150, 154, armAmt);
-    const wx = elbowX + (fdx / curLen) * targetLen;
-    const wy = elbowY + (fdy / curLen) * targetLen;
-
-    let poseA = 0, poseB = 1, poseT = 0;
-    if (armAmt < 0.55) {{
-      poseA = 0; poseB = 1; poseT = htSmooth(armAmt / 0.55);
-    }} else {{
-      poseA = 1; poseB = 2; poseT = htSmooth((armAmt - 0.55) / 0.45);
-    }}
-    const handRot = htLerp(0.05, 0.14, armAmt) + 0.10 * Math.sin(Math.PI * armAmt) * (u < 0.5 ? 1 : -0.6);
-    const sideburnSway = htSmooth(
-      Math.sin(Math.PI * htClamp01((u - 0.32) / 0.38)) * (u >= 0.32 && u <= 0.70 ? 1 : 0)
-    );
-    const animOp = u <= 0 || u >= 1 ? 0 : (u < 0.04 ? htSmooth(u / 0.04) : (u > 0.96 ? htSmooth((1 - u) / 0.04) : 1.0));
-    const restOp = 1.0 - animOp;
-
-    if (nodes.restArm) nodes.restArm.setAttribute('opacity', restOp.toFixed(3));
-    if (nodes.animArm) nodes.animArm.setAttribute('opacity', animOp.toFixed(3));
-    if (nodes.maskArm) nodes.maskArm.setAttribute('fill', animOp > 0.01 ? '#000000' : '#ffffff');
-    if (nodes.head) {{
-      if (headAmt <= 0.001 && Math.abs(microNod) <= 0.001) nodes.head.removeAttribute('transform');
-      else nodes.head.setAttribute('transform', `translate(${{headTx.toFixed(2)}} ${{headTy.toFixed(2)}}) rotate(${{headRot.toFixed(2)}} 262 224)`);
-    }}
-    if (nodes.sbLayer) nodes.sbLayer.setAttribute('opacity', htClamp01(sideburnSway * 5.0).toFixed(3));
-    if (nodes.sbMain && nodes.sbHi && sideburnSway > 0.002) {{
-      const s = sideburnSway;
-      const tipX = htLerp(254, 276, s), tipY = htLerp(214, 203, s);
-      const midLx = htLerp(260, 273, s), midLy = htLerp(186, 182, s);
-      const midRx = htLerp(273, 283, s), midRy = htLerp(184, 180, s);
-      nodes.sbMain.setAttribute('d',
-        `M 255 150 C 266 150, 275 156, ${{midRx.toFixed(1)}} ${{midRy.toFixed(1)}} ` +
-        `C ${{midRx.toFixed(1)}} ${{(midRy + 12).toFixed(1)}}, ${{(tipX + 6).toFixed(1)}} ${{(tipY - 6).toFixed(1)}}, ${{tipX.toFixed(1)}} ${{tipY.toFixed(1)}} ` +
-        `C ${{(midLx + 2).toFixed(1)}} ${{(tipY - 12).toFixed(1)}}, ${{midLx.toFixed(1)}} ${{midLy.toFixed(1)}}, 256 164 Z`
-      );
-      nodes.sbHi.setAttribute('d',
-        `M 269 162 C ${{(midRx - 2).toFixed(1)}} ${{midRy.toFixed(1)}}, ${{(tipX + 2).toFixed(1)}} ${{(tipY - 8).toFixed(1)}}, ${{(tipX + 1).toFixed(1)}} ${{(tipY - 3).toFixed(1)}} ` +
-        `C ${{(tipX + 4).toFixed(1)}} ${{(tipY - 11).toFixed(1)}}, ${{(midRx - 5).toFixed(1)}} ${{midRy.toFixed(1)}}, 267 166 Z`
-      );
-    }}
-
-    if (animOp <= 0.005) return;
-
-    const dx = wx - elbowX, dy = wy - elbowY;
-    const len = Math.hypot(dx, dy) || 1;
-    const ux = dx / len, uy = dy / len;
-    const nx = -uy, ny = ux;
-    const sgn = ny >= 0 ? 1 : -1;
-    const ox = nx * sgn, oy = ny * sgn;
-
-    if (nodes.upSleeve && nodes.upShadow) {{
-      const eOuterX = elbowX + 22, eOuterY = elbowY + 6;
-      const eInnerX = elbowX - 14, eInnerY = elbowY - 10;
-      nodes.upSleeve.setAttribute('d',
-        `M 294 318 C 322 338, 342 368, ${{eOuterX.toFixed(1)}} ${{eOuterY.toFixed(1)}} ` +
-        `C ${{(elbowX + 4).toFixed(1)}} ${{(elbowY + 22).toFixed(1)}}, ${{eInnerX.toFixed(1)}} ${{eInnerY.toFixed(1)}}, 282 372 ` +
-        `C 282 346, 286 330, 294 318 Z`
-      );
-      nodes.upShadow.setAttribute('d',
-        `M 294 364 C 308 380, ${{(elbowX + 2).toFixed(1)}} ${{(elbowY + 12).toFixed(1)}}, ${{(elbowX - 10).toFixed(1)}} ${{(elbowY + 14).toFixed(1)}} ` +
-        `C ${{(elbowX - 18).toFixed(1)}} ${{(elbowY - 2).toFixed(1)}}, 288 378, 294 364 Z`
-      );
-    }}
-
-    if (nodes.slFold && nodes.slShade && nodes.slCrease) {{
-      const wTopX = wx - ox * 9 - ux * 11, wTopY = wy - oy * 9 - uy * 11;
-      const wBotX = wx + ox * 10 - ux * 11, wBotY = wy + oy * 10 - uy * 11;
-      const eTopX = elbowX - ox * 17 - ux * 6, eTopY = elbowY - oy * 17 - uy * 6;
-      const eBotX = elbowX + ox * 24 + ux * 6, eBotY = elbowY + oy * 24 + uy * 6;
-      const c1TopX = htLerp(eTopX, wTopX, 0.38) - ox * 9, c1TopY = htLerp(eTopY, wTopY, 0.38) - oy * 9;
-      const c2TopX = htLerp(eTopX, wTopX, 0.72) - ox * 6, c2TopY = htLerp(eTopY, wTopY, 0.72) - oy * 6;
-      const c1BotX = htLerp(wBotX, eBotX, 0.30) + ox * 14, c1BotY = htLerp(wBotY, eBotY, 0.30) + oy * 14;
-      const c2BotX = htLerp(wBotX, eBotX, 0.68) + ox * 16, c2BotY = htLerp(wBotY, eBotY, 0.68) + oy * 16;
-
-      nodes.slFold.setAttribute('d',
-        `M ${{eTopX.toFixed(1)}} ${{eTopY.toFixed(1)}} ` +
-        `C ${{c1TopX.toFixed(1)}} ${{c1TopY.toFixed(1)}}, ${{c2TopX.toFixed(1)}} ${{c2TopY.toFixed(1)}}, ${{wTopX.toFixed(1)}} ${{wTopY.toFixed(1)}} ` +
-        `L ${{wBotX.toFixed(1)}} ${{wBotY.toFixed(1)}} ` +
-        `C ${{c1BotX.toFixed(1)}} ${{c1BotY.toFixed(1)}}, ${{c2BotX.toFixed(1)}} ${{c2BotY.toFixed(1)}}, ${{eBotX.toFixed(1)}} ${{eBotY.toFixed(1)}} Z`
-      );
-      const shStartX = htLerp(eBotX, wBotX, 0.14), shStartY = htLerp(eBotY, wBotY, 0.14);
-      nodes.slShade.setAttribute('d',
-        `M ${{shStartX.toFixed(1)}} ${{shStartY.toFixed(1)}} ` +
-        `C ${{(c2BotX - ox * 2).toFixed(1)}} ${{(c2BotY - oy * 2).toFixed(1)}}, ${{(c1BotX - ox * 1).toFixed(1)}} ${{(c1BotY - oy * 1).toFixed(1)}}, ${{wBotX.toFixed(1)}} ${{wBotY.toFixed(1)}} ` +
-        `C ${{(htLerp(wBotX, eBotX, 0.25) + ox * 6).toFixed(1)}} ${{(htLerp(wBotY, eBotY, 0.25) + oy * 6).toFixed(1)}}, ${{(htLerp(wBotX, eBotX, 0.65) + ox * 7).toFixed(1)}} ${{(htLerp(wBotY, eBotY, 0.65) + oy * 7).toFixed(1)}}, ${{shStartX.toFixed(1)}} ${{shStartY.toFixed(1)}} Z`
-      );
-      const crAx = htLerp(wTopX, wBotX, 0.45) - ux * 18, crAy = htLerp(wTopY, wBotY, 0.45) - uy * 18;
-      const crBx = crAx - ux * 26 - ox * 6, crBy = crAy - uy * 26 - oy * 6;
-      nodes.slCrease.setAttribute('d',
-        `M ${{crAx.toFixed(1)}} ${{crAy.toFixed(1)}} Q ${{(crAx - ux * 12 + ox * 3).toFixed(1)}} ${{(crAy - uy * 12 + oy * 3).toFixed(1)}}, ${{crBx.toFixed(1)}} ${{crBy.toFixed(1)}} ` +
-        `Q ${{(crAx - ux * 12 + ox * 5).toFixed(1)}} ${{(crAy - uy * 12 + oy * 5).toFixed(1)}}, ${{crAx.toFixed(1)}} ${{crAy.toFixed(1)}} Z`
-      );
-    }}
-
-    if (nodes.cfMain && nodes.cfShade && nodes.cfLine) {{
-      const cx = wx - ux * 7, cy = wy - uy * 7;
-      const tL = [cx - ox * 14 - ux * 5, cy - oy * 14 - uy * 5];
-      const tM1 = [cx - ox * 6 - ux * 9, cy - oy * 6 - uy * 9];
-      const tM2 = [cx + ox * 6 - ux * 9, cy + oy * 6 - uy * 9];
-      const tR = [cx + ox * 15 - ux * 5, cy + oy * 15 - uy * 5];
-      const bR = [cx + ox * 10 + ux * 6, cy + oy * 10 + uy * 6];
-      const bL = [cx - ox * 10 + ux * 6, cy - oy * 10 + uy * 6];
-      const p1 = [cx - ox * 9 - ux * 11, cy - oy * 9 - uy * 11];
-      const p2 = [cx - ux * 12, cy - uy * 12];
-      const p3 = [cx + ox * 9 - ux * 11, cy + oy * 9 - uy * 11];
-
-      nodes.cfMain.setAttribute('d',
-        `M ${{tL[0].toFixed(1)}} ${{tL[1].toFixed(1)}} ` +
-        `Q ${{p1[0].toFixed(1)}} ${{p1[1].toFixed(1)}}, ${{tM1[0].toFixed(1)}} ${{tM1[1].toFixed(1)}} ` +
-        `Q ${{p2[0].toFixed(1)}} ${{p2[1].toFixed(1)}}, ${{tM2[0].toFixed(1)}} ${{tM2[1].toFixed(1)}} ` +
-        `Q ${{p3[0].toFixed(1)}} ${{p3[1].toFixed(1)}}, ${{tR[0].toFixed(1)}} ${{tR[1].toFixed(1)}} ` +
-        `C ${{(tR[0] + ux * 4).toFixed(1)}} ${{(tR[1] + uy * 4).toFixed(1)}}, ${{(bR[0] + ox * 3).toFixed(1)}} ${{(bR[1] + oy * 3).toFixed(1)}}, ${{bR[0].toFixed(1)}} ${{bR[1].toFixed(1)}} ` +
-        `Q ${{(cx + ux * 7).toFixed(1)}} ${{(cy + uy * 7).toFixed(1)}}, ${{bL[0].toFixed(1)}} ${{bL[1].toFixed(1)}} ` +
-        `C ${{(bL[0] - ox * 3).toFixed(1)}} ${{(bL[1] - oy * 3).toFixed(1)}}, ${{(tL[0] + ux * 4).toFixed(1)}} ${{(tL[1] + uy * 4).toFixed(1)}}, ${{tL[0].toFixed(1)}} ${{tL[1].toFixed(1)}} Z`
-      );
-      nodes.cfShade.setAttribute('d',
-        `M ${{bL[0].toFixed(1)}} ${{bL[1].toFixed(1)}} Q ${{(cx + ux * 8).toFixed(1)}} ${{(cy + uy * 8).toFixed(1)}}, ${{bR[0].toFixed(1)}} ${{bR[1].toFixed(1)}} ` +
-        `Q ${{(cx + ux * 5).toFixed(1)}} ${{(cy + uy * 5).toFixed(1)}}, ${{bL[0].toFixed(1)}} ${{bL[1].toFixed(1)}} Z`
-      );
-      nodes.cfLine.setAttribute('d',
-        `M ${{tM1[0].toFixed(1)}} ${{tM1[1].toFixed(1)}} Q ${{(cx - ox * 5 + ux * 1).toFixed(1)}} ${{(cy - oy * 5 + uy * 1).toFixed(1)}}, ${{(cx - ox * 4 + ux * 5).toFixed(1)}} ${{(cy - oy * 4 + uy * 5).toFixed(1)}} ` +
-        `Q ${{(cx - ox * 3 + ux * 1).toFixed(1)}} ${{(cy - oy * 3 + uy * 1).toFixed(1)}}, ${{tM1[0].toFixed(1)}} ${{tM1[1].toFixed(1)}} ` +
-        `M ${{tM2[0].toFixed(1)}} ${{tM2[1].toFixed(1)}} Q ${{(cx + ox * 5 + ux * 1).toFixed(1)}} ${{(cy + oy * 5 + uy * 1).toFixed(1)}}, ${{(cx + ox * 4 + ux * 5).toFixed(1)}} ${{(cy + oy * 4 + uy * 5).toFixed(1)}} ` +
-        `Q ${{(cx + ox * 3 + ux * 1).toFixed(1)}} ${{(cy + oy * 3 + uy * 1).toFixed(1)}}, ${{tM2[0].toFixed(1)}} ${{tM2[1].toFixed(1)}} Z`
-      );
-    }}
-
-    if (nodes.hBase && nodes.hShade && nodes.hRim && nodes.hDark) {{
-      nodes.hBase.setAttribute('d', htCubicPath(HT_HAND_POSES.base[poseA], HT_HAND_POSES.base[poseB], poseT, wx, wy, handRot, true));
-      nodes.hShade.setAttribute('d', htCubicPath(HT_HAND_POSES.shade[poseA], HT_HAND_POSES.shade[poseB], poseT, wx, wy, handRot, true));
-      nodes.hRim.setAttribute('d', htCubicPath(HT_HAND_POSES.rim[poseA], HT_HAND_POSES.rim[poseB], poseT, wx, wy, handRot, false));
-      nodes.hDark.setAttribute('d', htCubicPath(HT_HAND_POSES.dark[poseA], HT_HAND_POSES.dark[poseB], poseT, wx, wy, handRot, true));
-    }}
-  }}
-
-  function canPlayXiaokeHairTuck() {{
-    return Boolean(
-      currentTheme === 'golden' &&
-      !currentPerfMode &&
-      !isWindowIdle &&
-      !(dayPetalReducedMq && dayPetalReducedMq.matches) &&
-      stageEl
-    );
-  }}
-
-  function stopXiaokeHairTuck() {{
-    hairTuckPlayToken++;
-    if (hairTuckStartTimer) {{ clearTimeout(hairTuckStartTimer); hairTuckStartTimer = 0; }}
-    if (hairTuckRafId) {{ cancelAnimationFrame(hairTuckRafId); hairTuckRafId = 0; }}
-    hairTuckScheduled = false;
-    hairTuckPlaying = false;
-    const nodes = getHairTuckRigNodes();
-    if (nodes) {{
-      nodes.stageG.classList.remove('gh-lookback-playing');
-      nodes.stageG.dataset.hairTuckEngine = 'pure-svg-rig';
-      nodes.stageG.dataset.hairTuckState = 'idle';
-      applyHairTuckPose(nodes, 0);
-    }}
-  }}
-
-  function scheduleXiaokeHairTuck(delayMs) {{
-    if (hairTuckPlaying || hairTuckScheduled || !canPlayXiaokeHairTuck()) return;
-    hairTuckScheduled = true;
-    hairTuckStartTimer = setTimeout(() => {{
-      hairTuckStartTimer = 0;
-      hairTuckScheduled = false;
-      playXiaokeHairTuckOnce();
-    }}, delayMs);
-  }}
-
-  function playXiaokeHairTuckOnce() {{
-    if (!canPlayXiaokeHairTuck()) return;
-    const nodes = getHairTuckRigNodes();
-    if (!nodes) return;
-
-    if (hairTuckRafId) {{ cancelAnimationFrame(hairTuckRafId); hairTuckRafId = 0; }}
-    const token = ++hairTuckPlayToken;
-    hairTuckPlaying = true;
-    nodes.stageG.dataset.hairTuckEngine = 'pure-svg-rig';
-    nodes.stageG.dataset.hairTuckState = 'playing';
-    nodes.stageG.classList.add('gh-lookback-playing');
-
-    const startTs = performance.now();
-    const tick = (now) => {{
-      hairTuckRafId = 0;
-      if (token !== hairTuckPlayToken || !canPlayXiaokeHairTuck()) return;
-      const u = htClamp01((now - startTs) / HAIR_TUCK_DUR_MS);
-      applyHairTuckPose(nodes, u);
-      if (u < 1.0) {{
-        hairTuckRafId = requestAnimationFrame(tick);
-      }} else {{
-        nodes.stageG.classList.remove('gh-lookback-playing');
-        nodes.stageG.dataset.hairTuckState = 'idle';
-        applyHairTuckPose(nodes, 0);
-        hairTuckPlaying = false;
-        scheduleXiaokeHairTuck(22000);
-      }}
-    }};
-    hairTuckRafId = requestAnimationFrame(tick);
-  }}
-
-  function syncXiaokeHairTuck() {{
-    if (!canPlayXiaokeHairTuck()) {{
-      stopXiaokeHairTuck();
-      return;
-    }}
-    scheduleXiaokeHairTuck(4500);
-  }}
-
   function applyPerfMode(on) {{
     currentPerfMode = Boolean(on);
     document.documentElement.classList.toggle('hakimi-perf-mode', currentPerfMode);
@@ -3532,7 +3096,6 @@ def build_inject_js(assets: dict) -> bytes:
     }}
     syncSvgSmilAnimations();
     syncDayPetalOverlay();
-    syncXiaokeHairTuck();
   }}
 
   function applyThemeState(mode, goldenVariant) {{
@@ -3568,7 +3131,6 @@ def build_inject_js(assets: dict) -> bytes:
     }}
     syncSvgSmilAnimations();
     syncDayPetalOverlay();
-    syncXiaokeHairTuck();
   }}
 
   function mount() {{
@@ -3670,10 +3232,7 @@ def build_inject_js(assets: dict) -> bytes:
     document.body.append(dayPetalCanvas);
 
     if (dayPetalReducedMq && typeof dayPetalReducedMq.addEventListener === 'function') {{
-      dayPetalReducedMq.addEventListener('change', () => {{
-        syncDayPetalOverlay();
-        syncXiaokeHairTuck();
-      }});
+      dayPetalReducedMq.addEventListener('change', syncDayPetalOverlay);
     }}
     let earPerkTimer = 0;
     const triggerHakimiEarPerk = () => {{
