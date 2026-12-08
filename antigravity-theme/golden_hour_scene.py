@@ -1245,8 +1245,17 @@ html.hakimi-skin-golden.hakimi-golden-light {
   --color-sidebar: var(--gh-day-bg-deep) !important;
   --color-muted: var(--gh-day-surface) !important;
   --color-secondary: var(--gh-day-hover) !important;
+  --destructive-foreground: #fffaf3 !important;
   --color-border: var(--gh-day-border) !important;
   --color-primary: var(--gh-day-accent) !important;
+  --color-primary-foreground: var(--gh-day-accent-fg) !important;
+  --color-cta: var(--gh-day-accent) !important;
+  --color-cta-foreground: var(--gh-day-accent-fg) !important;
+  --color-secondary-foreground: var(--gh-day-ink-2) !important;
+  --color-muted-foreground: var(--gh-day-ink-muted) !important;
+  --color-accent: var(--gh-day-accent-soft) !important;
+  --color-accent-foreground: var(--gh-day-ink) !important;
+  --color-destructive-foreground: #fffaf3 !important;
 }
 
 /* 同步覆盖 Antigravity 内联写在 document.body.style 上的 Prism 深色语法令牌 */
@@ -1403,8 +1412,22 @@ html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="bubble"] {
 html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] {
   color: var(--gh-day-ink);
 }
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] a {
-  color: var(--gh-day-accent) !important;
+html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] a:not([role="button"]):not([class*="bg-"]):not([class*="btn" i]):not([class*="button" i]):not([class*="badge" i]):not([class*="pill" i]) {
+  color: var(--gh-day-accent);
+}
+html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :is(a, button)[class*="bg-primary"],
+html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :is(a, button)[class*="bg-cta"],
+html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :is(a, button)[class*="bg-destructive"],
+html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :is(a, button)[class*="text-primary-foreground"],
+html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :is(a, button)[class*="text-cta-foreground"],
+html.hakimi-skin-golden.hakimi-golden-light [data-hk-cta-fg="light"] {
+  color: var(--gh-day-accent-fg) !important;
+}
+html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :is(a, button)[class*="bg-primary"] *,
+html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :is(a, button)[class*="bg-cta"] *,
+html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :is(a, button)[class*="bg-destructive"] *,
+html.hakimi-skin-golden.hakimi-golden-light [data-hk-cta-fg="light"] * {
+  color: var(--gh-day-accent-fg) !important;
 }
 html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :is(textarea, input) {
   color: var(--gh-day-ink) !important;

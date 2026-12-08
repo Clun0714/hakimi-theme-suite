@@ -2252,6 +2252,45 @@ def build_inject_js(assets: dict) -> bytes:
 
   let layoutRO = null;
   let roTargets = new Set();
+  function parseRgbAlpha(str) {{
+    if (!str || str === 'transparent' || str === 'rgba(0, 0, 0, 0)') return null;
+    const m = str.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)(?:,\\s*([\\d.]+))?\\)/);
+    if (!m) return null;
+    const r = +m[1], g = +m[2], b = +m[3], a = m[4] === undefined ? 1 : +m[4];
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    return {{ r, g, b, a, lum }};
+  }}
+
+  function clearDayButtonContrast() {{
+    const tagged = document.querySelectorAll('[data-hk-cta-fg]');
+    for (let i = 0; i < tagged.length; i++) {{
+      tagged[i].removeAttribute('data-hk-cta-fg');
+    }}
+  }}
+
+  function syncDayButtonContrast() {{
+    if (!(currentTheme === 'golden' && currentGoldenVariant === 'light')) {{
+      clearDayButtonContrast();
+      return;
+    }}
+    if (!document.body) return;
+    const btns = document.body.querySelectorAll('a, button, [role="button"]');
+    for (let i = 0; i < btns.length; i++) {{
+      const el = btns[i];
+      if (HK_OWN_IDS.has(el.id) || (stageEl && stageEl.contains(el)) || (controlsEl && controlsEl.contains(el))) continue;
+      const cs = getComputedStyle(el);
+      const bg = parseRgbAlpha(cs.backgroundColor);
+      const fg = parseRgbAlpha(cs.color);
+      if (bg && bg.a >= 0.80 && bg.lum < 158) {{
+        if (fg && fg.lum < 185) {{
+          if (el.getAttribute('data-hk-cta-fg') !== 'light') el.setAttribute('data-hk-cta-fg', 'light');
+        }}
+      }} else if (el.hasAttribute('data-hk-cta-fg') && (!bg || bg.a < 0.80 || bg.lum >= 175)) {{
+        el.removeAttribute('data-hk-cta-fg');
+      }}
+    }}
+  }}
+
   function syncLayoutObserver(targets) {{
     if (typeof ResizeObserver !== 'function') return;
     if (!layoutRO) {{
@@ -2587,6 +2626,7 @@ def build_inject_js(assets: dict) -> bytes:
       observedTargets.push(dyn[i].el, ...dyn[i].wrappers);
     }}
     syncLayoutObserver(observedTargets);
+    syncDayButtonContrast();
     syncStageGeometry(true);
   }}
 
@@ -3185,6 +3225,9 @@ def build_inject_js(assets: dict) -> bytes:
     if (gBtn) {{
       gBtn.textContent = nextVariant === 'light' ? '🌤 白昼' : '🌙 暖夜';
       gBtn.title = nextVariant === 'light' ? '当前：金色黄昏·白昼（已同步原生浅色，点击切暖夜）' : '当前：金色黄昏·暖夜（点击同步切白昼）';
+    }}
+    if (!(nextMode === 'golden' && nextVariant === 'light')) {{
+      clearDayButtonContrast();
     }}
     if (nextMode !== 'off') {{
       if (nextMode === 'star') lastStarKey = '';
