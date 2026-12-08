@@ -4,8 +4,48 @@
     "w": 1600,
     "h": 1000
   },
-  "hero": {
-    "file": "hero.webp",
+  "hero_back_l": {
+    "file": "hero_back_l.webp",
+    "w": 714,
+    "h": 828
+  },
+  "hero_back_r": {
+    "file": "hero_back_r.webp",
+    "w": 714,
+    "h": 828
+  },
+  "hero_back_r_outer": {
+    "file": "hero_back_r_outer.webp",
+    "w": 714,
+    "h": 828
+  },
+  "hero_body": {
+    "file": "hero_body.webp",
+    "w": 714,
+    "h": 828
+  },
+  "hero_ear_l": {
+    "file": "hero_ear_l.webp",
+    "w": 714,
+    "h": 828
+  },
+  "hero_ear_r": {
+    "file": "hero_ear_r.webp",
+    "w": 714,
+    "h": 828
+  },
+  "hero_ahoge": {
+    "file": "hero_ahoge.webp",
+    "w": 714,
+    "h": 828
+  },
+  "hero_head": {
+    "file": "hero_head.webp",
+    "w": 714,
+    "h": 828
+  },
+  "hero_front_lock": {
+    "file": "hero_front_lock.webp",
     "w": 714,
     "h": 828
   },

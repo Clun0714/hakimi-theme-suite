@@ -936,13 +936,17 @@
       '  <div class="hk-hero-unit">' +
       (SVG.HERO_BACK_SVG || '') +
       '    <div class="hk-hero hk-hero-rig">' +
-      `      <div class="hk-hero-layer hk-hero-back-l"><img class="hk-hero-clip-bl" src="${assetUrl('hero')}" alt=""/></div>` +
-      `      <div class="hk-hero-layer hk-hero-back-r"><img class="hk-hero-clip-br" src="${assetUrl('hero')}" alt=""/></div>` +
-      '      <div class="hk-hero-layer hk-hero-head">' +
-      `        <img class="hk-hero-clip-head" src="${assetUrl('hero')}" alt=""/>` +
-      `        <div class="hk-hero-layer hk-hero-ahoge"><img class="hk-hero-clip-ahoge" src="${assetUrl('hero')}" alt=""/></div>` +
+      `      <div class="hk-hero-layer hk-hero-back-l"><img src="${assetUrl('hero_back_l')}" alt=""/></div>` +
+      `      <div class="hk-hero-layer hk-hero-back-r"><img src="${assetUrl('hero_back_r')}" alt=""/></div>` +
+      `      <div class="hk-hero-layer hk-hero-back-r-outer"><img src="${assetUrl('hero_back_r_outer')}" alt=""/></div>` +
+      `      <div class="hk-hero-layer hk-hero-body"><img src="${assetUrl('hero_body')}" alt=""/></div>` +
+      '      <div class="hk-hero-layer hk-hero-head-group">' +
+      `        <div class="hk-hero-layer hk-hero-ear-l"><img src="${assetUrl('hero_ear_l')}" alt=""/></div>` +
+      `        <div class="hk-hero-layer hk-hero-ear-r"><img src="${assetUrl('hero_ear_r')}" alt=""/></div>` +
+      `        <div class="hk-hero-layer hk-hero-ahoge"><img src="${assetUrl('hero_ahoge')}" alt=""/></div>` +
+      `        <div class="hk-hero-layer hk-hero-head"><img src="${assetUrl('hero_head')}" alt=""/></div>` +
+      `        <div class="hk-hero-layer hk-hero-front-lock"><img src="${assetUrl('hero_front_lock')}" alt=""/></div>` +
       '      </div>' +
-      `      <img class="hk-hero-clip-body" src="${assetUrl('hero')}" alt=""/>` +
       '    </div>' +
       (SVG.HERO_FRONT_SVG || '') +
       '  </div>' +
