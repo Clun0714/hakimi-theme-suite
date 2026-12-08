@@ -428,39 +428,6 @@ def load_golden_art() -> dict:
     return json.loads(GOLDEN_ART_PATH.read_text(encoding="utf-8"))
 
 
-def _lookback_hand_fix_svg() -> str:
-    """Repair Xiaoke's incomplete lower right hand cradling the book in pure SVG."""
-    return (
-        '<g class="gh-lookback-hand-fix">'
-        '<path fill="#f7ddc3" d="M 88 450 C 96 450, 104 456, 107 472 C 109 485, 104 494, 94 496 L 87 492 Z"/>'
-        '<path fill="#9f694a" d="M 85 454 C 89 465, 90 480, 88 494 C 92 488, 93 471, 89 456 Z"/>'
-        '<path fill="#3b221b" d="M 103 456 C 110 451, 118 451, 128 453 L 149 462 L 146 474 L 106 468 Z"/>'
-        '<path fill="#3b221b" d="M 102 492 L 132 496 L 131 507 L 104 503 Z"/>'
-        '<path fill="#f7ddc3" stroke="#9f694a" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" d="'
-        'M 149 468 '
-        'C 139 460, 125 453, 115 452 '
-        'C 110 452, 107 454, 108 456 '
-        'C 112 458, 118 459, 122 461 '
-        'C 114 459, 104 459, 100 464 '
-        'C 104 467, 113 467, 120 468 '
-        'C 111 468, 101 469,  97 474 '
-        'C 102 477, 112 477, 120 478 '
-        'C 112 479, 104 480, 101 484 '
-        'C 106 487, 115 487, 122 487 '
-        'C 115 489, 110 490, 109 493 '
-        'C 114 496, 123 497, 128 500 '
-        'C 131 502, 132 504, 132 506 '
-        'L 148 498 L 153 475 Z"/>'
-        '<path fill="#f7ddc3" d="M 131 503 L 147 467 L 156 472 L 146 502 L 132 507 Z"/>'
-        '<path fill="none" stroke="#9f694a" stroke-width="1.3" stroke-linecap="round" d="M 110 456 C 117 458, 124 461, 130 465"/>'
-        '<path fill="none" stroke="#9f694a" stroke-width="1.3" stroke-linecap="round" d="M 103 465 C 112 466, 121 468, 128 471"/>'
-        '<path fill="none" stroke="#9f694a" stroke-width="1.3" stroke-linecap="round" d="M 100 475 C 110 476, 120 478, 128 480"/>'
-        '<path fill="none" stroke="#9f694a" stroke-width="1.3" stroke-linecap="round" d="M 104 485 C 112 486, 121 487, 128 489"/>'
-        '<path fill="#9f694a" d="M 149 468 C 145 478, 139 485, 133 490 C 132 496, 133 502, 134 506 C 130 500, 130 492, 131 488 C 137 483, 143 476, 149 468 Z"/>'
-        "</g>"
-    )
-
-
 def build_golden_stage_html(art: dict | None = None) -> str:
     """Build the isolated, responsive Golden Hour HTML/SVG stage layers."""
     if art is None:
@@ -643,7 +610,6 @@ def build_golden_stage_html(art: dict | None = None) -> str:
         f"{_halo(1392, 532)}"
         '<g class="gh-bodysway"><g class="gh-breath">'
         f'<g transform="translate(1151 340) scale(1.02)">{art["lookback"]["svg"]}'
-        f'  {_lookback_hand_fix_svg()}'
         f'  <g transform="translate(323 63)"><path class="gh-fglint" d="{STAR_PATH}"/></g>'
         f'  <g transform="translate(356 140) scale(.6)"><path class="gh-fglint" d="{STAR_PATH}" style="animation-delay:-2.7s"/></g>'
         f'  <g transform="translate(291 186) scale(.7)"><path class="gh-fglint" d="{STAR_PATH}" style="animation-delay:-4.4s"/></g>'
