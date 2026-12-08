@@ -979,6 +979,31 @@
     document.addEventListener('visibilitychange', syncWindowIdleState);
     window.addEventListener('blur', syncWindowIdleState);
     window.addEventListener('focus', syncWindowIdleState);
+
+    let earPerkTimer = 0;
+    const triggerHakimiEarPerk = () => {
+      if (!stageEl || !document.documentElement.classList.contains('hakimi-theme-on')) return;
+      if (document.documentElement.classList.contains('hakimi-perf-mode') || document.documentElement.classList.contains('hakimi-window-idle')) return;
+      const rig = stageEl.querySelector('.hk-hero-rig');
+      if (!rig) return;
+      rig.classList.remove('hk-hero-alert');
+      void rig.offsetWidth;
+      rig.classList.add('hk-hero-alert');
+      if (earPerkTimer) clearTimeout(earPerkTimer);
+      earPerkTimer = setTimeout(() => {
+        rig.classList.remove('hk-hero-alert');
+        earPerkTimer = 0;
+      }, 900);
+    };
+    document.addEventListener('keydown', (ev) => {
+      if (ev && ev.key === 'Enter' && !ev.shiftKey && ev.target && ev.target.closest && ev.target.closest('.ql-editor, textarea, [contenteditable="true"], [data-hk-surface="composer"]')) {
+        triggerHakimiEarPerk();
+      }
+    }, true);
+    document.addEventListener('click', (ev) => {
+      const btnEl = ev && ev.target && ev.target.closest && ev.target.closest('button[aria-label*="发送"], button[aria-label*="Send" i], button.send-button');
+      if (btnEl) triggerHakimiEarPerk();
+    }, true);
     if (document.documentElement.classList.contains('hakimi-theme-on')) {
       scanAndTagSurfaces();
     }
