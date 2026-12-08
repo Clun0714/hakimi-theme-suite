@@ -609,7 +609,9 @@ def build_golden_stage_html(art: dict | None = None) -> str:
         f"{_day_arch_sun_svg(1272, 330)}"
         f"{_halo(1392, 532)}"
         '<g class="gh-bodysway"><g class="gh-breath">'
-        f'<g transform="translate(1151 340) scale(1.02)">{art["lookback"]["svg"]}'
+        f'<g transform="translate(1151 340) scale(1.02)">'
+        f'<g class="gh-lookback-stage"><g class="gh-lookback-static">{art["lookback"]["svg"]}</g>'
+        '<image class="gh-lookback-anim" x="-24" y="-24" width="541" height="664" preserveAspectRatio="none"/></g>'
         f'  <g transform="translate(323 63)"><path class="gh-fglint" d="{STAR_PATH}"/></g>'
         f'  <g transform="translate(356 140) scale(.6)"><path class="gh-fglint" d="{STAR_PATH}" style="animation-delay:-2.7s"/></g>'
         f'  <g transform="translate(291 186) scale(.7)"><path class="gh-fglint" d="{STAR_PATH}" style="animation-delay:-4.4s"/></g>'
@@ -938,6 +940,25 @@ html.hakimi-skin-golden.hakimi-golden-dark #hakimi-stage-golden .gh-cdaisy-p { f
 @keyframes gh-bodysway { 0%,100% { transform: rotate(-.45deg); } 50% { transform: rotate(.55deg); } }
 @keyframes gh-rise { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: .85; } 80% { opacity: .5; } 100% { transform: translateY(-170px); opacity: 0; } }
 
+/* Xiaoke lookback idle WebP overlay crossfade */
+#hakimi-stage-golden .gh-lookback-static {
+  opacity: 1;
+  transition: opacity 0.26s ease 0s;
+}
+#hakimi-stage-golden .gh-lookback-anim {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.30s ease 0.06s;
+}
+#hakimi-stage-golden .gh-lookback-stage.gh-lookback-playing .gh-lookback-static {
+  opacity: 0;
+  transition: opacity 0.28s ease 0.08s;
+}
+#hakimi-stage-golden .gh-lookback-stage.gh-lookback-playing .gh-lookback-anim {
+  opacity: 1;
+  transition: opacity 0.24s ease 0s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   #hakimi-stage-golden .gh-halo-spin,
   #hakimi-stage-golden .gh-flower-spin,
@@ -975,7 +996,12 @@ html.hakimi-skin-golden.hakimi-golden-dark #hakimi-stage-golden .gh-cdaisy-p { f
   #hakimi-stage-golden .gh-fall,
   #hakimi-stage-golden .gh-mote,
   #hakimi-stage-golden .gh-tea-steam-group,
-  #hakimi-stage-golden .gh-tea-daisies { display: none !important; }
+  #hakimi-stage-golden .gh-tea-daisies,
+  #hakimi-stage-golden .gh-lookback-anim { display: none !important; }
+  #hakimi-stage-golden .gh-lookback-static {
+    opacity: 1 !important;
+    transition: none !important;
+  }
 }
 
 /* ==========================================================================

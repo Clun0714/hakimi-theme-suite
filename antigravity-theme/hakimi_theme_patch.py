@@ -991,6 +991,13 @@ html.hakimi-window-idle #hakimi-theme-stage,
 html.hakimi-window-idle #hakimi-theme-stage * {
   animation-play-state: paused !important;
 }
+html.hakimi-window-idle #hakimi-stage-golden .gh-lookback-anim {
+  display: none !important;
+}
+html.hakimi-window-idle #hakimi-stage-golden .gh-lookback-static {
+  opacity: 1 !important;
+  transition: none !important;
+}
 
 /* Performance Mode (⚡ 性能): zero animations, zero SMIL, zero real-time backdrop blur & drop-shadow filters */
 html.hakimi-perf-mode #hakimi-theme-stage,
@@ -1004,8 +1011,13 @@ html.hakimi-perf-mode #hakimi-stage-golden .gh-meteors,
 html.hakimi-perf-mode #hakimi-stage-golden .gh-fall,
 html.hakimi-perf-mode #hakimi-stage-golden .gh-mote,
 html.hakimi-perf-mode #hakimi-stage-golden .gh-tea-steam-group,
-html.hakimi-perf-mode #hakimi-stage-golden .gh-tea-daisies {
+html.hakimi-perf-mode #hakimi-stage-golden .gh-tea-daisies,
+html.hakimi-perf-mode #hakimi-stage-golden .gh-lookback-anim {
   display: none !important;
+}
+html.hakimi-perf-mode #hakimi-stage-golden .gh-lookback-static {
+  opacity: 1 !important;
+  transition: none !important;
 }
 html.hakimi-perf-mode #hakimi-stage-star .hk-prop,
 html.hakimi-perf-mode #hakimi-stage-star .hk-pendant,
@@ -1819,15 +1831,17 @@ def build_inject_js(assets: dict) -> bytes:
     ctx.restore();
   }}
 
+  function b64ToWebpBlob(b64) {{
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], {{ type: 'image/webp' }});
+  }}
+
   const assetBmpCache = new Map();
   async function getAssetBitmap(key, asset) {{
     if (assetBmpCache.has(key)) return assetBmpCache.get(key);
-    const prom = (async () => {{
-      const bin = atob(asset.b64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return createImageBitmap(new Blob([bytes], {{ type: 'image/webp' }}));
-    }})();
+    const prom = createImageBitmap(b64ToWebpBlob(asset.b64));
     assetBmpCache.set(key, prom);
     return prom;
   }}
@@ -2661,6 +2675,7 @@ def build_inject_js(assets: dict) -> bytes:
     document.documentElement.classList.toggle('hakimi-window-idle', isWindowIdle);
     syncSvgSmilAnimations();
     syncDayPetalOverlay();
+    syncXiaokeHairTuck();
   }}
 
   /* ==========================================================================
@@ -3081,6 +3096,143 @@ def build_inject_js(assets: dict) -> bytes:
     }}
   }}
 
+  /* ==========================================================================
+     Golden Hour Xiaoke Lookback Idle Hair-Tuck Animation (WebP Blob Controller)
+     Plays smoothly once every ~22s (4.5s initial delay) via fresh ObjectURL so
+     animation starts cleanly at Frame 0 and holds zero GPU memory between plays.
+     ========================================================================== */
+  let xiaokeHairTuckBlob = null;
+  let hairTuckStartTimer = 0;
+  let hairTuckEndTimer = 0;
+  let hairTuckRevokeTimer = 0;
+  let hairTuckReadyTimer = 0;
+  let hairTuckActiveUrl = '';
+  let hairTuckPlayToken = 0;
+  let hairTuckScheduled = false;
+  let hairTuckPlaying = false;
+
+  function getXiaokeHairTuckBlob() {{
+    if (!xiaokeHairTuckBlob && ASSETS && ASSETS.xiaoke_hair_tuck && ASSETS.xiaoke_hair_tuck.b64) {{
+      xiaokeHairTuckBlob = b64ToWebpBlob(ASSETS.xiaoke_hair_tuck.b64);
+    }}
+    return xiaokeHairTuckBlob;
+  }}
+
+  function canPlayXiaokeHairTuck() {{
+    return Boolean(
+      currentTheme === 'golden' &&
+      !currentPerfMode &&
+      !isWindowIdle &&
+      !(dayPetalReducedMq && dayPetalReducedMq.matches) &&
+      stageEl &&
+      ASSETS &&
+      ASSETS.xiaoke_hair_tuck &&
+      ASSETS.xiaoke_hair_tuck.b64
+    );
+  }}
+
+  function clearHairTuckTimers() {{
+    if (hairTuckStartTimer) {{ clearTimeout(hairTuckStartTimer); hairTuckStartTimer = 0; }}
+    if (hairTuckEndTimer) {{ clearTimeout(hairTuckEndTimer); hairTuckEndTimer = 0; }}
+    if (hairTuckRevokeTimer) {{ clearTimeout(hairTuckRevokeTimer); hairTuckRevokeTimer = 0; }}
+    if (hairTuckReadyTimer) {{ clearTimeout(hairTuckReadyTimer); hairTuckReadyTimer = 0; }}
+  }}
+
+  function stopXiaokeHairTuck() {{
+    hairTuckPlayToken++;
+    clearHairTuckTimers();
+    hairTuckScheduled = false;
+    hairTuckPlaying = false;
+    if (stageEl) {{
+      const stageG = stageEl.querySelector('#hakimi-stage-golden .gh-lookback-stage');
+      if (stageG) stageG.classList.remove('gh-lookback-playing');
+      const animEl = stageEl.querySelector('#hakimi-stage-golden .gh-lookback-anim');
+      if (animEl) {{
+        animEl.onload = null;
+        animEl.removeAttribute('href');
+        animEl.removeAttributeNS('http://www.w3.org/1999/xlink', 'href');
+      }}
+    }}
+    if (hairTuckActiveUrl) {{
+      try {{ URL.revokeObjectURL(hairTuckActiveUrl); }} catch (_) {{}}
+      hairTuckActiveUrl = '';
+    }}
+  }}
+
+  function scheduleXiaokeHairTuck(delayMs) {{
+    if (hairTuckPlaying || hairTuckScheduled || !canPlayXiaokeHairTuck()) return;
+    hairTuckScheduled = true;
+    hairTuckStartTimer = setTimeout(() => {{
+      hairTuckStartTimer = 0;
+      hairTuckScheduled = false;
+      playXiaokeHairTuckOnce();
+    }}, delayMs);
+  }}
+
+  function playXiaokeHairTuckOnce() {{
+    if (!canPlayXiaokeHairTuck() || !stageEl) return;
+    const stageG = stageEl.querySelector('#hakimi-stage-golden .gh-lookback-stage');
+    const animEl = stageEl.querySelector('#hakimi-stage-golden .gh-lookback-anim');
+    const blob = getXiaokeHairTuckBlob();
+    if (!stageG || !animEl || !blob) return;
+
+    if (hairTuckActiveUrl) {{
+      try {{ URL.revokeObjectURL(hairTuckActiveUrl); }} catch (_) {{}}
+      hairTuckActiveUrl = '';
+    }}
+    const blobUrl = URL.createObjectURL(blob);
+    const token = ++hairTuckPlayToken;
+    hairTuckPlaying = true;
+    hairTuckActiveUrl = blobUrl;
+
+    let started = false;
+    const onReady = () => {{
+      if (started) return;
+      started = true;
+      if (hairTuckReadyTimer) {{ clearTimeout(hairTuckReadyTimer); hairTuckReadyTimer = 0; }}
+      animEl.onload = null;
+      if (token !== hairTuckPlayToken || !canPlayXiaokeHairTuck()) {{
+        if (hairTuckActiveUrl === blobUrl) {{
+          try {{ URL.revokeObjectURL(blobUrl); }} catch (_) {{}}
+          hairTuckActiveUrl = '';
+        }}
+        hairTuckPlaying = false;
+        return;
+      }}
+      stageG.classList.add('gh-lookback-playing');
+      hairTuckEndTimer = setTimeout(() => {{
+        hairTuckEndTimer = 0;
+        if (token !== hairTuckPlayToken) return;
+        stageG.classList.remove('gh-lookback-playing');
+        hairTuckRevokeTimer = setTimeout(() => {{
+          hairTuckRevokeTimer = 0;
+          if (token !== hairTuckPlayToken) return;
+          animEl.onload = null;
+          animEl.removeAttribute('href');
+          animEl.removeAttributeNS('http://www.w3.org/1999/xlink', 'href');
+          if (hairTuckActiveUrl === blobUrl) {{
+            try {{ URL.revokeObjectURL(blobUrl); }} catch (_) {{}}
+            hairTuckActiveUrl = '';
+          }}
+          hairTuckPlaying = false;
+          scheduleXiaokeHairTuck(22000);
+        }}, 380);
+      }}, 7550);
+    }};
+
+    animEl.onload = onReady;
+    hairTuckReadyTimer = setTimeout(onReady, 250);
+    animEl.setAttribute('href', blobUrl);
+  }}
+
+  function syncXiaokeHairTuck() {{
+    if (!canPlayXiaokeHairTuck()) {{
+      stopXiaokeHairTuck();
+      return;
+    }}
+    scheduleXiaokeHairTuck(4500);
+  }}
+
   function applyPerfMode(on) {{
     currentPerfMode = Boolean(on);
     document.documentElement.classList.toggle('hakimi-perf-mode', currentPerfMode);
@@ -3096,6 +3248,7 @@ def build_inject_js(assets: dict) -> bytes:
     }}
     syncSvgSmilAnimations();
     syncDayPetalOverlay();
+    syncXiaokeHairTuck();
   }}
 
   function applyThemeState(mode, goldenVariant) {{
@@ -3131,6 +3284,7 @@ def build_inject_js(assets: dict) -> bytes:
     }}
     syncSvgSmilAnimations();
     syncDayPetalOverlay();
+    syncXiaokeHairTuck();
   }}
 
   function mount() {{
@@ -3232,7 +3386,10 @@ def build_inject_js(assets: dict) -> bytes:
     document.body.append(dayPetalCanvas);
 
     if (dayPetalReducedMq && typeof dayPetalReducedMq.addEventListener === 'function') {{
-      dayPetalReducedMq.addEventListener('change', syncDayPetalOverlay);
+      dayPetalReducedMq.addEventListener('change', () => {{
+        syncDayPetalOverlay();
+        syncXiaokeHairTuck();
+      }});
     }}
     let earPerkTimer = 0;
     const triggerHakimiEarPerk = () => {{
