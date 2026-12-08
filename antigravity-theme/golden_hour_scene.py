@@ -1015,6 +1015,12 @@ html.hakimi-skin-golden.hakimi-golden-dark {
   --shell: #1a1310 !important;
   --shell-canvas: #1a1310 !important;
   --sidebar: #1c1511 !important;
+  --sidebar-secondary: #261d18 !important;
+  --sidebar-muted: #1c1511 !important;
+  --panel: #1c1511 !important;
+  --panel-background: #1c1511 !important;
+  --surface: #1c1511 !important;
+  --popover: #241b16 !important;
   --card: #241b16 !important;
   --muted: #261d18 !important;
   --secondary: #2d221c !important;
@@ -1022,6 +1028,8 @@ html.hakimi-skin-golden.hakimi-golden-dark {
   --onyx-well: #19130f !important;
   --onyx-raised: #241b16 !important;
   --color-background: #1d1613 !important;
+  --color-sidebar: #1c1511 !important;
+  --color-popover: #241b16 !important;
   --color-card: #241b16 !important;
   --color-muted: #261d18 !important;
   --color-secondary: #2d221c !important;
@@ -1032,9 +1040,10 @@ html.hakimi-skin-golden.hakimi-golden-dark {
   --vscode-breadcrumb-background: #1c1511 !important;
 }
 html.hakimi-skin-golden.hakimi-golden-dark [data-hk-surface="pane"] {
-  background: rgba(28, 21, 17, 0.94) !important;
-  background-color: rgba(28, 21, 17, 0.94) !important;
+  background: rgba(28, 21, 17, 0.98) !important;
+  background-color: #1c1511 !important;
   border-color: rgba(217, 168, 74, 0.18) !important;
+  border-left: 1px solid rgba(217, 168, 74, 0.18) !important;
 }
 html.hakimi-skin-golden.hakimi-golden-dark .monaco-editor,
 html.hakimi-skin-golden.hakimi-golden-dark .monaco-editor-background,
@@ -1187,7 +1196,12 @@ html.hakimi-skin-golden.hakimi-golden-light {
   --sidebar: var(--gh-day-bg-deep) !important;
   --sidebar-secondary: var(--gh-day-hover) !important;
   --sidebar-muted: var(--gh-day-bg-deep) !important;
+  --panel: var(--gh-day-surface) !important;
+  --panel-background: var(--gh-day-surface) !important;
+  --surface: var(--gh-day-surface) !important;
+  --popover: var(--gh-day-card) !important;
   --card: var(--gh-day-card) !important;
+  --color-popover: var(--gh-day-card) !important;
   --card-border: var(--gh-day-border-strong) !important;
   --glass: var(--gh-day-card-glass) !important;
   --glass-border: var(--gh-day-border) !important;
@@ -1300,8 +1314,9 @@ html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="sidebar-active"] {
 }
 html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="pane"] {
   background: var(--gh-day-surface-glass) !important;
-  background-color: var(--gh-day-surface-glass) !important;
+  background-color: var(--gh-day-bg-deep) !important;
   border-color: var(--gh-day-border) !important;
+  border-left: 1px solid var(--gh-day-border) !important;
   color: var(--gh-day-ink) !important;
 }
 html.hakimi-skin-golden.hakimi-golden-light .monaco-editor,

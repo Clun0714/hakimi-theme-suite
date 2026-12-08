@@ -819,9 +819,10 @@ html.hakimi-skin-star {
   --vscode-breadcrumb-background: #13122b !important;
 }
 html.hakimi-skin-star [data-hk-surface="pane"] {
-  background: rgba(17, 16, 40, 0.94) !important;
-  background-color: rgba(17, 16, 40, 0.94) !important;
+  background: rgba(17, 16, 40, 0.98) !important;
+  background-color: rgba(17, 16, 40, 0.98) !important;
   border-color: rgba(186, 174, 240, 0.16) !important;
+  border-left: 1px solid rgba(186, 174, 240, 0.16) !important;
 }
 html.hakimi-skin-star .monaco-editor,
 html.hakimi-skin-star .monaco-editor-background,
@@ -2083,6 +2084,23 @@ def build_inject_js(assets: dict) -> bytes:
     return false;
   }}
 
+  function isNativeBrowserPunchThrough(el, st, vw, vh, minLeft) {{
+    if (!el || el.nodeType !== 1) return false;
+    const bgStr = st ? st.backgroundColor : getComputedStyle(el).backgroundColor;
+    if (parseDarkOpaqueBg(bgStr)) return false;
+    if (hasDockedRightEmbed(el, vw, vh, minLeft)) return false;
+    if (el.querySelector && el.querySelector(
+      'input[type="url"], input[placeholder*="http" i], input[placeholder*="URL" i], input[placeholder*="Search or enter" i], [aria-label*="Reload" i], [aria-label*="Refresh" i], [data-wcv], [class*="browser-view" i], [class*="webcontents" i]'
+    )) {{
+      return true;
+    }}
+    const textLen = (el.innerText || '').trim().length;
+    const hasPanelUi = Boolean(el.querySelector && el.querySelector(
+      'button, a, [role="menuitem"], [role="treeitem"], [role="tab"], .monaco-editor, .xterm, [data-hk-surface="card"]'
+    ));
+    return textLen < 16 && !hasPanelUi;
+  }}
+
   function isRightPaneCandidate(el, vw, vh) {{
     if (!el || !el.isConnected) return false;
     const sb = layoutAnchors.sidebarEl;
@@ -2325,7 +2343,12 @@ def build_inject_js(assets: dict) -> bytes:
         }}
       }}
 
-      if (rect.top <= 4 && rect.left <= 30 && rect.width >= vw * 0.72 && rect.height >= 24 && rect.height <= 80) {{
+      if (
+        rect.top <= 4 &&
+        rect.height >= 24 &&
+        rect.height <= 64 &&
+        ((rect.left <= 30 && rect.width >= vw * 0.72) || (rect.width >= 100 && (rect.left <= 30 || rect.right >= vw - 24)))
+      ) {{
         if (curSurf === 'chrome' || parseDarkOpaqueBg(st.backgroundColor)) {{
           if (curSurf !== 'chrome') el.setAttribute('data-hk-surface', 'chrome');
           if (Math.round(rect.bottom) >= topChromeBottom) {{
@@ -2356,10 +2379,12 @@ def build_inject_js(assets: dict) -> bytes:
         (sidebarRight === 0 || rect.left > sidebarRight + 40) &&
         rect.height >= vh * 0.45 &&
         rect.width >= 180 &&
-        rect.width <= vw * 0.72 &&
-        (dockedEmbed || curSurf === 'pane' || el.tagName === 'ASIDE' || el.hasAttribute('data-panel') || el.hasAttribute('data-panel-id') || parseDarkOpaqueBg(st.backgroundColor))
+        rect.width <= vw * 0.72
       ) {{
-        if (dockedEmbed) {{
+        const isWcvBrowser = isNativeBrowserPunchThrough(el, st, vw, vh, minRightLeft);
+        if (isWcvBrowser) {{
+          if (curSurf === 'pane') el.removeAttribute('data-hk-surface');
+        }} else if (dockedEmbed || curSurf === 'pane' || el.tagName === 'ASIDE' || el.hasAttribute('data-panel') || el.hasAttribute('data-panel-id') || parseDarkOpaqueBg(st.backgroundColor) || !isWcvBrowser) {{
           if (curSurf !== 'pane') el.setAttribute('data-hk-surface', 'pane');
         }}
         if (!rightPaneEls.some((p) => p === el || p.contains(el))) {{
@@ -2380,14 +2405,15 @@ def build_inject_js(assets: dict) -> bytes:
         continue;
       }}
 
-      if (rect.top <= 72 && rect.height <= 46 && rect.width <= 180 && parseDarkOpaqueBg(st.backgroundColor)) {{
+      const isActualCtrlBtn = el.tagName === 'BUTTON' || el.getAttribute('role') === 'button' || rect.width <= 52;
+      if (isActualCtrlBtn && rect.top <= 72 && rect.height <= 46 && rect.width <= 180 && parseDarkOpaqueBg(st.backgroundColor)) {{
         if (curSurf !== 'chrome-btn') el.setAttribute('data-hk-surface', 'chrome-btn');
         continue;
       }}
 
       if (!parseDarkOpaqueBg(st.backgroundColor)) continue;
 
-      if (rect.top <= 90 && rect.height >= 22 && rect.height <= 64 && rect.width >= 160) {{
+      if (rect.top <= 90 && rect.height >= 22 && rect.height <= 64 && (rect.width >= 160 || (rect.width >= 96 && rect.right >= vw - 24))) {{
         if (curSurf !== 'chrome') el.setAttribute('data-hk-surface', 'chrome');
         continue;
       }}
@@ -2481,6 +2507,16 @@ def build_inject_js(assets: dict) -> bytes:
               if (!rightPaneEls.some((p) => p === sib || p.contains(sib))) {{
                 rightPaneEls.push(sib);
               }}
+              const sibSt = getComputedStyle(sib);
+              const sibIsWcv = isNativeBrowserPunchThrough(sib, sibSt, vw, vh, minSepLeft);
+              if (sibIsWcv) {{
+                if (sib.getAttribute('data-hk-surface') === 'pane') sib.removeAttribute('data-hk-surface');
+              }} else {{
+                const ss = sib.getAttribute('data-hk-surface');
+                if (!ss || ss === 'pane') {{
+                  if (ss !== 'pane') sib.setAttribute('data-hk-surface', 'pane');
+                }}
+              }}
               foundSplitPane = true;
             }}
           }}
@@ -2493,8 +2529,34 @@ def build_inject_js(assets: dict) -> bytes:
       .filter((el) => !rightPaneEls.some((other) => other !== el && other.contains(el)))
       .map((el) => makeRightPaneEntry(el));
     for (let i = 0; i < rightPaneRoots.length; i++) {{
-      const left = getPaneVisibleLeft(rightPaneRoots[i].el, rightPaneRoots[i].clipChain, vw);
+      const entry = rightPaneRoots[i];
+      const left = getPaneVisibleLeft(entry.el, entry.clipChain, vw);
       if (left < rightPaneLeft) rightPaneLeft = left;
+      const paneSt = getComputedStyle(entry.el);
+      if (!isNativeBrowserPunchThrough(entry.el, paneSt, vw, vh, 0)) {{
+        const ps = entry.el.getAttribute('data-hk-surface');
+        if (!ps || ps === 'pane') {{
+          if (ps !== 'pane') entry.el.setAttribute('data-hk-surface', 'pane');
+        }}
+        const pr = entry.el.getBoundingClientRect();
+        const children = entry.el.querySelectorAll('div, header, section, aside, nav');
+        for (let j = 0; j < children.length; j++) {{
+          const child = children[j];
+          if (HK_OWN_IDS.has(child.id) || stageEl.contains(child) || child.tagName === 'BUTTON') continue;
+          const cs = child.getAttribute('data-hk-surface');
+          if (cs === 'card' || cs === 'bubble' || cs === 'composer' || cs === 'sidebar') continue;
+          const cr = child.getBoundingClientRect();
+          if (cr.width < 140 || cr.height < 24) continue;
+          const cst = getComputedStyle(child);
+          if (!parseDarkOpaqueBg(cst.backgroundColor)) continue;
+          if (parseFloat(cst.borderRadius) >= 8 && cr.width < pr.width * 0.96 && cr.height < vh * 0.80) continue;
+          if (cr.top <= 90 && cr.height >= 24 && cr.height <= 56 && (cr.width >= pr.width * 0.70 || cr.right >= vw - 24)) {{
+            if (cs !== 'chrome') child.setAttribute('data-hk-surface', 'chrome');
+          }} else if (cr.width >= pr.width * 0.75 || cr.height >= vh * 0.35) {{
+            if (cs !== 'pane') child.setAttribute('data-hk-surface', 'pane');
+          }}
+        }}
+      }}
     }}
 
     layoutAnchors.sidebarEl = sidebarEl;
