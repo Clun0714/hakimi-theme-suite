@@ -330,15 +330,15 @@ html.hakimi-theme-on #hakimi-theme-stage {
   display: block;
   pointer-events: none;
 }
-/* Hakimi 9-Layer Pixel-Accurate Live2D Rig (0 clothing bleed, pure-hair hidden bleeds, zero moving filters) */
+/* Hakimi 9-Layer Studio Live2D Rig (4x AA, despeckled, completed hidden anatomy, zero clothing bleed) */
 #hakimi-theme-stage .hk-hero-back-l { transform-origin: 36.41% 39.25%; animation: hk-hair-back-l 5.6s ease-in-out infinite; }
 #hakimi-theme-stage .hk-hero-back-r { transform-origin: 66.95% 30.19%; animation: hk-hair-back-r 6.0s ease-in-out -1.9s infinite; }
-#hakimi-theme-stage .hk-hero-back-r-outer { transform-origin: 70.73% 30.80%; animation: hk-hair-back-ro 4.9s ease-in-out -1.1s infinite; }
-#hakimi-theme-stage .hk-hero-head-group { transform-origin: 50.70% 37.20%; animation: hk-head-tilt 6.4s ease-in-out -0.9s infinite; }
+#hakimi-theme-stage .hk-hero-back-r-outer { transform-origin: 74.93% 33.82%; animation: hk-hair-back-ro 4.9s ease-in-out -1.1s infinite; }
+#hakimi-theme-stage .hk-hero-head-group { transform-origin: 50.14% 36.71%; animation: hk-head-tilt 6.4s ease-in-out -0.9s infinite; }
 #hakimi-theme-stage .hk-hero-ear-l { transform-origin: 37.25% 17.39%; animation: hk-ear-l-twitch 8.6s ease-in-out infinite; }
 #hakimi-theme-stage .hk-hero-ear-r { transform-origin: 61.62% 13.04%; animation: hk-ear-r-twitch 9.4s ease-in-out -3.8s infinite; }
 #hakimi-theme-stage .hk-hero-ahoge { transform-origin: 46.22% 9.18%; animation: hk-ahoge-bob 3.6s ease-in-out -0.5s infinite; }
-#hakimi-theme-stage .hk-hero-front-lock { transform-origin: 63.59% 33.09%; animation: hk-front-lock-sway 4.8s ease-in-out -1.6s infinite; }
+#hakimi-theme-stage .hk-hero-front-lock { transform-origin: 64.15% 28.02%; animation: hk-front-lock-sway 4.8s ease-in-out -1.6s infinite; }
 #hakimi-theme-stage .hk-halo-front { z-index: 3; overflow: visible; }
 
 /* Foreground bokeh orbs */

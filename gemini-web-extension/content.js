@@ -944,8 +944,8 @@
       `        <div class="hk-hero-layer hk-hero-ear-l"><img src="${assetUrl('hero_ear_l')}" alt=""/></div>` +
       `        <div class="hk-hero-layer hk-hero-ear-r"><img src="${assetUrl('hero_ear_r')}" alt=""/></div>` +
       `        <div class="hk-hero-layer hk-hero-ahoge"><img src="${assetUrl('hero_ahoge')}" alt=""/></div>` +
-      `        <div class="hk-hero-layer hk-hero-head"><img src="${assetUrl('hero_head')}" alt=""/></div>` +
       `        <div class="hk-hero-layer hk-hero-front-lock"><img src="${assetUrl('hero_front_lock')}" alt=""/></div>` +
+      `        <div class="hk-hero-layer hk-hero-head"><img src="${assetUrl('hero_head')}" alt=""/></div>` +
       '      </div>' +
       '    </div>' +
       (SVG.HERO_FRONT_SVG || '') +
