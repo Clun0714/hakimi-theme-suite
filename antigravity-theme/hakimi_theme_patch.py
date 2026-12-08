@@ -1120,6 +1120,7 @@ html.hakimi-skin-golden.hakimi-golden-light [data-testid="holiday-frost-overlay"
   z-index: 3;
   pointer-events: none;
   display: none;
+  transition: opacity 0.14s ease;
 }
 html.hakimi-skin-golden.hakimi-golden-light #hakimi-day-petal-canvas {
   display: block;
@@ -2782,6 +2783,32 @@ def build_inject_js(assets: dict) -> bytes:
     return best;
   }}
 
+  function isDayPetalOccluded(comp, r) {{
+    const vw = window.innerWidth || 1440;
+    const vh = window.innerHeight || 900;
+    const modals = document.querySelectorAll('[role="dialog"], [role="alertdialog"], [aria-modal="true"]');
+    for (let i = 0; i < modals.length; i++) {{
+      const m = modals[i];
+      if (!m.isConnected || HK_OWN_IDS.has(m.id)) continue;
+      const mr = m.getBoundingClientRect();
+      if (mr.width < 200 || mr.height < 140) continue;
+      const mst = getComputedStyle(m);
+      if (mst.display === 'none' || mst.visibility === 'hidden' || parseFloat(mst.opacity) < 0.05) continue;
+      return true;
+    }}
+    if (typeof document.elementFromPoint === 'function') {{
+      const y = Math.max(2, Math.min(vh - 2, Math.round(r.top + 6)));
+      const xs = [r.left + r.width * 0.25, r.left + r.width * 0.5, r.left + r.width * 0.75];
+      for (let i = 0; i < xs.length; i++) {{
+        const x = Math.max(2, Math.min(vw - 2, Math.round(xs[i])));
+        const hit = document.elementFromPoint(x, y);
+        if (!hit || hit === comp || comp.contains(hit)) continue;
+        if (isFullscreenModal(hit, vw, vh) || isInsideOverlay(hit)) return true;
+      }}
+    }}
+    return false;
+  }}
+
   function syncDayPetalBounds() {{
     if (!dayPetalCanvas || !isDayPetalThemeActive()) return false;
     const comp = findActiveComposerEl();
@@ -2790,6 +2817,10 @@ def build_inject_js(assets: dict) -> bytes:
       return false;
     }}
     const r = comp.getBoundingClientRect();
+    if (isDayPetalOccluded(comp, r)) {{
+      dayPetalCanvas.style.opacity = '0';
+      return false;
+    }}
     const cw = Math.round(r.width);
     const left = Math.round(r.left - DAY_PETAL_OVERFLOW_X);
     const top = Math.round(r.top - DAY_PETAL_TOP_PAD);
