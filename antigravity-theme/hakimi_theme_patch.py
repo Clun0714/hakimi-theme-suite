@@ -1862,6 +1862,14 @@ def build_inject_js(assets: dict) -> bytes:
     return false;
   }}
 
+  function parseOpaqueBg(bgStr) {{
+    if (!bgStr || bgStr === 'transparent' || bgStr === 'rgba(0, 0, 0, 0)') return false;
+    const m = bgStr.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)(?:,\\s*([\\d.]+))?\\)/);
+    if (!m) return false;
+    const a = m[4] === undefined ? 1 : +m[4];
+    return a >= 0.35;
+  }}
+
   function isDarkGradientFade(bgImg) {{
     if (!bgImg || bgImg === 'none' || !bgImg.includes('gradient')) return false;
     if (/rgb\\(\\s*[0-5]?\\d\\s*,\\s*[0-5]?\\d\\s*,\\s*[0-6]?\\d/.test(bgImg) ||
@@ -2337,6 +2345,7 @@ def build_inject_js(assets: dict) -> bytes:
 
   function scanAndLayout() {{
     if (!document.documentElement.classList.contains('hakimi-theme-on') || !stageEl) return;
+    const isGoldenLight = document.documentElement.classList.contains('hakimi-golden-light');
     const vw = window.innerWidth || 1920;
     const vh = window.innerHeight || 1080;
     markAppRoot(vw, vh);
@@ -2386,9 +2395,9 @@ def build_inject_js(assets: dict) -> bytes:
         rect.top <= 4 &&
         rect.height >= 24 &&
         rect.height <= 64 &&
-        ((rect.left <= 30 && rect.width >= vw * 0.72) || (rect.width >= 100 && (rect.left <= 30 || rect.right >= vw - 24)))
+        ((rect.left <= 30 && rect.width >= vw * 0.72) || (rect.width >= 72 && (rect.left <= 30 || rect.right >= vw - 24)))
       ) {{
-        if (curSurf === 'chrome' || parseDarkOpaqueBg(st.backgroundColor)) {{
+        if (curSurf === 'chrome' || parseDarkOpaqueBg(st.backgroundColor) || (isGoldenLight && parseOpaqueBg(st.backgroundColor))) {{
           if (curSurf !== 'chrome') el.setAttribute('data-hk-surface', 'chrome');
           if (Math.round(rect.bottom) >= topChromeBottom) {{
             topChromeBottom = Math.round(rect.bottom);
@@ -2445,7 +2454,8 @@ def build_inject_js(assets: dict) -> bytes:
       }}
 
       const isActualCtrlBtn = el.tagName === 'BUTTON' || el.getAttribute('role') === 'button' || rect.width <= 52;
-      if (isActualCtrlBtn && rect.top <= 72 && rect.height <= 46 && rect.width <= 180 && parseDarkOpaqueBg(st.backgroundColor)) {{
+      const isTopRightWinBtnLight = isGoldenLight && rect.top <= 12 && rect.bottom <= 42 && rect.right >= vw - 180 && rect.width <= 60 && parseOpaqueBg(st.backgroundColor);
+      if (isActualCtrlBtn && ((rect.top <= 72 && rect.height <= 46 && rect.width <= 180 && parseDarkOpaqueBg(st.backgroundColor)) || isTopRightWinBtnLight)) {{
         if (curSurf !== 'chrome-btn') el.setAttribute('data-hk-surface', 'chrome-btn');
         continue;
       }}

@@ -419,11 +419,11 @@ def build_golden_stage_html(art: dict | None = None) -> str:
         '<svg class="gh-frame-svg" xmlns="http://www.w3.org/2000/svg">'
         '<rect class="gh-frame" x="12" y="12" width="calc(100% - 24px)" height="calc(100% - 24px)" rx="10"/>'
         '<rect class="gh-frame gh-in" x="19" y="19" width="calc(100% - 38px)" height="calc(100% - 38px)" rx="7"/>'
-        f'<svg x="0" y="0" width="32" height="32" viewBox="0 0 32 32">{daisy_inner}</svg>'
-        f'<svg x="calc(100% - 32px)" y="0" width="32" height="32" viewBox="0 0 32 32">{daisy_inner}</svg>'
-        f'<svg x="0" y="calc(100% - 32px)" width="32" height="32" viewBox="0 0 32 32">{daisy_inner}</svg>'
-        f'<svg x="calc(100% - 32px)" y="calc(100% - 32px)" width="32" height="32" viewBox="0 0 32 32">{daisy_inner}</svg>'
         "</svg>"
+    )
+    corner_daisies = "".join(
+        f'<svg class="gh-cdaisy-corner gh-cd-{pos}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">{daisy_inner}</svg>'
+        for pos in ("tl", "tr", "bl", "br")
     )
 
     return (
@@ -439,6 +439,7 @@ def build_golden_stage_html(art: dict | None = None) -> str:
         + "</div>"
         + '<div class="gh-reading-veil"></div>'
         + frame_svg
+        + corner_daisies
     )
 
 
@@ -571,6 +572,18 @@ html.hakimi-skin-golden.hakimi-golden-light #hakimi-stage-golden .gh-reading-vei
   );
 }
 #hakimi-stage-golden .gh-frame-svg { z-index: 4; }
+#hakimi-stage-golden .gh-cdaisy-corner {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  z-index: 5;
+  pointer-events: none;
+  display: block;
+}
+#hakimi-stage-golden .gh-cd-tl { top: 0; left: 0; }
+#hakimi-stage-golden .gh-cd-tr { top: 0; right: 0; }
+#hakimi-stage-golden .gh-cd-bl { bottom: 0; left: 0; }
+#hakimi-stage-golden .gh-cd-br { bottom: 0; right: 0; }
 
 /* Golden Hour SVG Palette — Daylight Defaults */
 html.hakimi-skin-golden.hakimi-golden-light #hakimi-stage-golden .gh-night-only { display: none; }
@@ -1114,10 +1127,14 @@ html.hakimi-skin-golden.hakimi-golden-light body {
 
 /* 3. 白昼表面与容器（全部引用 --gh-day-* 变量） */
 html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="chrome"] {
-  background: var(--gh-day-surface-glass) !important;
-  background-color: var(--gh-day-surface-glass) !important;
+  background: var(--gh-day-bg) !important;
+  background-color: var(--gh-day-bg) !important;
   border-color: var(--gh-day-border) !important;
   color: var(--gh-day-ink) !important;
+}
+html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="chrome"] [data-hk-surface="chrome"] {
+  background: transparent !important;
+  background-color: transparent !important;
 }
 html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="chrome-btn"] {
   background: transparent !important;
@@ -1147,8 +1164,8 @@ html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="sidebar-active"] {
   color: var(--gh-day-ink) !important;
 }
 html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="pane"] {
-  background: var(--gh-day-surface-glass) !important;
-  background-color: var(--gh-day-bg-deep) !important;
+  background: var(--gh-day-bg) !important;
+  background-color: var(--gh-day-bg) !important;
   border-color: var(--gh-day-border) !important;
   border-left: 1px solid var(--gh-day-border) !important;
   color: var(--gh-day-ink) !important;
