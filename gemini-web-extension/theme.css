@@ -929,6 +929,13 @@ html:not(.hakimi-theme-on) #hakimi-theme-toggle {
   color: rgba(240, 240, 245, 0.88);
 }
 
+/* Temporarily hide top-right theme pills in fullscreen document / Canvas / card views */
+html.hakimi-hide-top-controls #hakimi-theme-toggle,
+html.hakimi-hide-top-controls #hakimi-perf-toggle {
+  display: none !important;
+  pointer-events: none !important;
+}
+
 /* Window blur / hidden auto-pause (background 0% GPU) */
 html.hakimi-window-idle #hakimi-theme-stage,
 html.hakimi-window-idle #hakimi-theme-stage * {

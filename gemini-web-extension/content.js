@@ -283,6 +283,114 @@
     return false;
   }
 
+  function isVisibleRect(el) {
+    if (!el || el.nodeType !== 1 || !el.isConnected) return null;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return null;
+    const st = getComputedStyle(el);
+    if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) < 0.05) return null;
+    return r;
+  }
+
+  function isFullscreenDocumentOrCardActive() {
+    if (document.fullscreenElement || document.webkitFullscreenElement) return true;
+    if (!document.body) return false;
+
+    const vw = window.innerWidth || 1440;
+    const vh = window.innerHeight || 900;
+    let sidebarRight = 0;
+    const sideCands = document.querySelectorAll('bard-sidenav, mat-sidenav, [data-test-id="side-nav"], side-navigation-content');
+    for (const el of sideCands) {
+      const r = isVisibleRect(el);
+      if (r && r.width >= 48 && r.width <= vw * 0.42 && r.height >= vh * 0.5 && r.left <= 16 && r.right > 40) {
+        sidebarRight = Math.max(sidebarRight, Math.round(r.right));
+      }
+    }
+    const availW = Math.max(320, vw - sidebarRight);
+
+    // Signal 1: Fullscreen Immersive / Canvas / Document / Artifact Panel
+    const immSel = 'immersive-panel, code-immersive-panel, extended-response-panel, deep-research-immersive-panel, canvas-panel, artifact-panel, response-canvas, [data-test-id*="immersive"], [data-test-id*="canvas-panel"], [class*="immersive-panel" i]';
+    const immNodes = document.querySelectorAll(immSel);
+    for (const el of immNodes) {
+      const r = isVisibleRect(el);
+      if (r && r.width >= Math.max(vw * 0.58, availW * 0.68) && r.height >= vh * 0.55) {
+        return true;
+      }
+    }
+
+    // Signal 2: Fullscreen / Expanded Card, Dialog, or Lightbox Overlay
+    const dlgSel = '[role="dialog"], [role="alertdialog"], [aria-modal="true"], mat-dialog-container, .mat-mdc-dialog-container, .cdk-overlay-pane';
+    const dlgNodes = document.querySelectorAll(dlgSel);
+    for (const el of dlgNodes) {
+      const r = isVisibleRect(el);
+      if (r && r.width >= vw * 0.52 && r.height >= vh * 0.52) {
+        return true;
+      }
+    }
+
+    // Signal 3: Tag-agnostic fallback when no main composer is visible (skip Settings/Gem routes)
+    if (/\/(settings|saved-info|extensions|apps|scheduled|updates|public-links|usage|gem|personal)/i.test(location.pathname || '')) {
+      return false;
+    }
+    let hasMainComposer = false;
+    const composers = document.querySelectorAll('rich-textarea, [contenteditable="true"][role="textbox"], [data-hk-surface="composer"]');
+    for (const cp of composers) {
+      const r = isVisibleRect(cp);
+      if (r && r.width >= 120 && r.height >= 20) {
+        hasMainComposer = true;
+        break;
+      }
+    }
+    if (!hasMainComposer) {
+      let hasDocSurface = false;
+      const docCands = document.querySelectorAll('iframe, [data-test-id*="canvas"], [data-test-id*="artifact"], [data-test-id*="document"], [class*="canvas" i], [class*="artifact" i], [class*="card-view" i], [class*="document" i], section, main, article');
+      for (const el of docCands) {
+        if (OWN_IDS.has(el.id) || (stageEl && stageEl.contains(el))) continue;
+        const r = isVisibleRect(el);
+        if (!r) continue;
+        const isSectionTag = el.tagName === 'SECTION' || el.tagName === 'MAIN' || el.tagName === 'ARTICLE';
+        if (isSectionTag) {
+          if (r.width >= availW * 0.68 && r.height >= vh * 0.58 && r.top <= 96) {
+            hasDocSurface = true;
+            break;
+          }
+        } else if (r.width >= availW * 0.52 && r.height >= vh * 0.45) {
+          hasDocSurface = true;
+          break;
+        }
+      }
+      if (hasDocSurface) {
+        let topBtnCount = 0;
+        let hasDocToolbarAction = false;
+        const btns = document.body.querySelectorAll('button, a, [role="button"]');
+        for (const b of btns) {
+          if (OWN_IDS.has(b.id) || (stageEl && stageEl.contains(b))) continue;
+          const r = isVisibleRect(b);
+          if (!r) continue;
+          if (r.top <= 76 && r.right >= vw - 480 && r.width >= 20 && r.width <= 180 && r.height >= 20 && r.height <= 52) {
+            topBtnCount++;
+            const label = `${b.getAttribute('aria-label') || ''} ${b.getAttribute('title') || ''} ${b.textContent || ''}`;
+            if (/导出|export|退出全屏|exit full|关闭|close|分享|share|代码|预览|preview/i.test(label)) {
+              hasDocToolbarAction = true;
+              break;
+            }
+          }
+        }
+        if (hasDocToolbarAction || topBtnCount >= 3) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function syncFullscreenControlsVisibility() {
+    if (!document.documentElement) return false;
+    const hide = isFullscreenDocumentOrCardActive();
+    document.documentElement.classList.toggle('hakimi-hide-top-controls', hide);
+    return hide;
+  }
+
   function measureGeminiStageBounds() {
     const vw = window.innerWidth || 1440;
     const vh = window.innerHeight || 900;
@@ -302,11 +410,13 @@
     }
 
     // 2. Right immersive/Canvas/artifact pane
-    const paneCands = document.querySelectorAll('immersive-panel, code-immersive-panel, extended-response-panel, [data-test-id*="immersive"]');
+    const paneCands = document.querySelectorAll('immersive-panel, code-immersive-panel, extended-response-panel, deep-research-immersive-panel, canvas-panel, artifact-panel, [data-test-id*="immersive"]');
     for (const el of paneCands) {
       const r = el.getBoundingClientRect();
-      if (r.width >= 200 && r.height >= vh * 0.45 && r.left > sidebarRight + 180 && r.left < vw - 100) {
-        rightPaneLeft = Math.min(rightPaneLeft, Math.round(r.left));
+      if (r.width >= 200 && r.height >= vh * 0.45) {
+        if (r.left > sidebarRight + 180 && r.left < vw - 100) {
+          rightPaneLeft = Math.min(rightPaneLeft, Math.round(r.left));
+        }
         observed.push(el);
       }
     }
@@ -356,6 +466,7 @@
   }
 
   function syncStageGeometry(runStarfield) {
+    syncFullscreenControlsVisibility();
     if (!stageEl || !document.documentElement.classList.contains('hakimi-theme-on')) return;
     const b = measureGeminiStageBounds();
     const changed = (
@@ -395,6 +506,7 @@
   }
 
   function scanAndTagSurfaces() {
+    syncFullscreenControlsVisibility();
     if (!document.documentElement.classList.contains('hakimi-theme-on') || !stageEl || !document.body) return;
     const vw = window.innerWidth || 1440;
     const vh = window.innerHeight || 900;
@@ -720,6 +832,7 @@
 
   // Lightweight overlay-only pass for Angular CDK menus, popovers & compact account popups (never scans main page / zero flicker)
   function tagOverlayPopups() {
+    syncFullscreenControlsVisibility();
     if (!document.documentElement.classList.contains('hakimi-theme-on') || !document.body) return;
     const vw = window.innerWidth || 1440;
     const vh = window.innerHeight || 900;
@@ -975,8 +1088,11 @@
 
     setEnabled(readSavedEnabled(), true);
     setPerfMode(readSavedPerfMode(), true);
+    syncFullscreenControlsVisibility();
     syncWindowIdleState();
     document.addEventListener('visibilitychange', syncWindowIdleState);
+    document.addEventListener('fullscreenchange', syncFullscreenControlsVisibility);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenControlsVisibility);
     window.addEventListener('blur', syncWindowIdleState);
     window.addEventListener('focus', syncWindowIdleState);
 
@@ -996,6 +1112,10 @@
       }, 900);
     };
     document.addEventListener('keydown', (ev) => {
+      if (ev && ev.key === 'Escape') {
+        requestAnimationFrame(syncFullscreenControlsVisibility);
+        setTimeout(syncFullscreenControlsVisibility, 180);
+      }
       if (ev && ev.key === 'Enter' && !ev.shiftKey && ev.target && ev.target.closest && ev.target.closest('.ql-editor, textarea, [contenteditable="true"], [data-hk-surface="composer"]')) {
         triggerHakimiEarPerk();
       }
@@ -1073,20 +1193,30 @@
       let needMainScan = false;
       let needImmediatePrePaint = false;
       let needOverlayTag = false;
+      let needFullscreenSync = false;
       const routeChanged = location.pathname !== lastPathname;
       if (routeChanged) {
         lastPathname = location.pathname;
         lastRouteChangeTs = performance.now();
         needImmediatePrePaint = true;
+        needFullscreenSync = true;
       }
       for (let i = 0; i < records.length; i++) {
         const rec = records[i];
         if (rec.type !== 'childList' || isOwnNode(rec.target)) continue;
+        for (let j = 0; j < rec.removedNodes.length; j++) {
+          const r = rec.removedNodes[j];
+          if (r.nodeType === 1 && !isOwnNode(r)) {
+            needFullscreenSync = true;
+            break;
+          }
+        }
         if (isOverlayMutation(rec.target)) {
           for (let j = 0; j < rec.addedNodes.length; j++) {
             const a = rec.addedNodes[j];
             if (a.nodeType === 1 && !(a.classList && (a.classList.contains('mat-ripple-element') || a.classList.contains('mat-mdc-button-ripple')))) {
               needOverlayTag = true;
+              needFullscreenSync = true;
               break;
             }
           }
@@ -1100,13 +1230,19 @@
           if (a.nodeType === 1 && !isOwnNode(a)) {
             if (a.classList && (a.classList.contains('cdk-overlay-container') || a.classList.contains('cdk-overlay-pane'))) {
               needOverlayTag = true;
+              needFullscreenSync = true;
             } else if (!isTransientUiMutation(a)) {
               needMainScan = true;
+              needFullscreenSync = true;
               if (!inStreamingProse) needImmediatePrePaint = true;
               break;
             }
           }
         }
+      }
+      if (needFullscreenSync) {
+        syncFullscreenControlsVisibility();
+        requestAnimationFrame(syncFullscreenControlsVisibility);
       }
       // Execute BEFORE browser paint (MutationObserver microtask) so newly routed pages/cards/menus have ZERO black flash!
       if (needOverlayTag) runPrePaintOverlayTag();
@@ -1118,18 +1254,24 @@
       subtree: true,
     });
 
-    window.addEventListener('popstate', () => runPrePaintScan(true), { passive: true });
+    window.addEventListener('popstate', () => {
+      syncFullscreenControlsVisibility();
+      runPrePaintScan(true);
+    }, { passive: true });
 
     document.addEventListener('click', (ev) => {
       if (ev.target && isOwnNode(ev.target)) return;
       // Only track geometry if clicking sidebar toggle/panel controls, and schedule one clean scan after SPA navigation
       if (ev.target && ev.target.closest && ev.target.closest('button, a, [role="button"], [role="tab"]')) {
+        requestAnimationFrame(syncFullscreenControlsVisibility);
+        setTimeout(syncFullscreenControlsVisibility, 180);
         startGeometryTrack(380);
         scheduleScan();
       }
     }, { passive: true, capture: true });
 
     window.addEventListener('resize', () => {
+      syncFullscreenControlsVisibility();
       syncStageGeometry(false);
       startGeometryTrack(260);
       scheduleScan();
