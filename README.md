@@ -1,4 +1,4 @@
-# ✦ Hakimi Theme Suite（星轨 & 金色黄昏主题全家桶）
+# ✦ Hakimi Theme Suite（星轨 · 金色黄昏 · 海盐信笺主题全家桶）
 
 面向 **Google Antigravity 2.0 Desktop** 与 **Google Gemini（网页版 & Chrome/Edge PWA 独立窗口）** 的二次开发美化主题集合。
 
@@ -8,17 +8,17 @@
 
 | 目录 | 适用端 | 核心特性 |
 | :--- | :--- | :--- |
-| [`antigravity-theme/`](antigravity-theme/) | **Google Antigravity 2.0 Desktop** | 三态独立切换（**`✦ 星轨皮肤` / `☀ 金色黄昏` / `✧ 原版`**）+ 昼夜原生总开关（`🌙 暖夜` / `🌤 白昼`），白昼专属太阳挂件、浅杏拱窗、书堆热茶与飘落雏菊，零依赖无损 ASAR 补丁 + 100% 逐字节卸载 |
+| [`antigravity-theme/`](antigravity-theme/) | **Google Antigravity 2.0 Desktop** | 四态独立切换（**`✦ 星轨皮肤` / `☀ 金色黄昏` / `🌊 海盐信笺` / `✧ 原版`**）+ 昼夜原生总开关（`🌙 暖夜` / `🌤 白昼`），海盐信笺含 12 部件立绘骨架、蒲公英与轻羽动效、双金线火漆信笺输入框与手写钢笔签名；支持 P1/P2 零滤镜降 GPU 优化、发送瞬间微交互及右侧分栏平滑让位（`--hk-right-open-p`），零依赖无损 ASAR 补丁 + 100% 逐字节卸载 |
 | [`gemini-web-extension/`](gemini-web-extension/) | **Google Gemini 网页版 & Edge/Chrome PWA** | Manifest V3 浏览器扩展，完整移植紫色猫猫星轨动态主题（2,600 颗 HiDPI 星尘、猫猫星座、星盘立绘、圆润星云紫金输入框、设置页磨砂卡片、代码块星云玻璃、账号切换弹窗适配、PWA 标题栏同色同步） |
 
 ---
 
 ## 🚀 快速使用
 
-### 1. Antigravity 2.0 双主题补丁（`antigravity-theme/`）
+### 1. Antigravity 2.0 多主题补丁（`antigravity-theme/`）
 1. **完全退出 Antigravity**（含右下角系统托盘）；
 2. 双击 [`antigravity-theme/install.bat`](antigravity-theme/install.bat)（或 [`一键全部安装.bat`](antigravity-theme/%E4%B8%80%E9%94%AE%E5%85%A8%E9%83%A8%E5%AE%89%E8%A3%85.bat) 连同表情包插件一起安装）；
-3. 重新打开 Antigravity，点右上角胶囊一键切换 **`✦ 星轨皮肤` / `☀ 金色黄昏`（含 `🌙 暖夜 · 🌤 白昼` 总开关） / `✧ 原版`**。
+3. 重新打开 Antigravity，点右上角胶囊一键切换 **`✦ 星轨皮肤` / `☀ 金色黄昏`（含 `🌙 暖夜 · 🌤 白昼` 总开关）/ `🌊 海盐信笺` / `✧ 原版`**。
 
 > 详细说明见 [`antigravity-theme/README.md`](antigravity-theme/README.md)。
 

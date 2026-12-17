@@ -344,7 +344,7 @@ def build_golden_stage_html(art: dict | None = None) -> str:
         '  <radialGradient id="gh-glow"><stop offset="0" class="gh-glow0" stop-opacity=".55"/><stop offset="1" class="gh-glow0" stop-opacity="0"/></radialGradient>'
         '  <radialGradient id="gh-glow2"><stop offset="0" stop-color="#ffd08a" stop-opacity=".6"/><stop offset="1" stop-color="#ffb060" stop-opacity="0"/></radialGradient>'
         "</defs>"
-        '<g>'
+        '<g class="gh-candle-halo-group">'
         '  <circle class="gh-glow" cx="425" cy="642" r="82" fill="url(#gh-glow)"/>'
         '  <circle class="gh-flick" cx="425" cy="630" r="44" fill="url(#gh-glow2)"/>'
         "</g>"
@@ -527,17 +527,17 @@ html.hakimi-skin-golden.hakimi-golden-light #hakimi-theme-stage {
 }
 #hakimi-stage-golden .gh-right-hero-svg {
   position: absolute;
-  right: 0;
+  right: calc(0px - var(--hk-right-open-p, 0) * 0.5cqw);
   bottom: 0;
-  height: min(82cqh, 58cqw);
+  height: calc(min(82cqh, 58cqw) * (1 - var(--hk-right-open-p, 0) * 0.14));
   width: auto;
   display: block;
   z-index: 2;
 }
 #hakimi-stage-golden .gh-day-hero-svg {
-  right: 0.8cqw;
+  right: calc(0.8cqw - var(--hk-right-open-p, 0) * 0.5cqw);
   bottom: 0;
-  height: min(86cqh, 60cqw);
+  height: calc(min(86cqh, 60cqw) * (1 - var(--hk-right-open-p, 0) * 0.14));
 }
 #hakimi-stage-golden .gh-reading-veil {
   position: absolute;
@@ -676,6 +676,7 @@ html.hakimi-skin-golden.hakimi-golden-dark #hakimi-stage-golden .gh-cdaisy-p { f
 #hakimi-stage-golden .gh-spark { animation: gh-shimmer 4.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 #hakimi-stage-golden .gh-glow { animation: gh-flame 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 #hakimi-stage-golden .gh-flick { animation: gh-flick 1.7s linear infinite; transform-box: fill-box; transform-origin: 50% 70%; }
+#hakimi-stage-golden .gh-candle-halo-group.gh-candle-jump { transform-origin: 425px 636px; animation: gh-candle-send-jump 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1; }
 #hakimi-stage-golden .gh-meteor { opacity: 0; animation: gh-meteor 9s linear infinite; }
 #hakimi-stage-golden .gh-meteor.gh-m2 { animation-duration: 14s; animation-delay: -6s; }
 #hakimi-stage-golden .gh-breath { animation: gh-breath2 5.5s ease-in-out infinite; transform-origin: 1402px 1000px; }
@@ -685,6 +686,7 @@ html.hakimi-skin-golden.hakimi-golden-dark #hakimi-stage-golden .gh-cdaisy-p { f
 #hakimi-stage-golden .gh-hang { animation: gh-swing 7s ease-in-out infinite; transform-origin: 1436px 36px; }
 #hakimi-stage-golden .gh-hang2 { animation: gh-swing 8.5s ease-in-out infinite; animation-delay: -3s; transform-origin: 374px 34px; }
 #hakimi-stage-golden .gh-day-halo-spin { animation: gh-spin 180s linear infinite; transform-origin: 380px 380px; }
+#hakimi-stage-golden .gh-day-wreath { animation: gh-wreath-breathe 9.3s ease-in-out -1.8s infinite; transform-origin: 380px 380px; }
 #hakimi-stage-golden .gh-breath-day { animation: gh-breath2 5.5s ease-in-out infinite; transform-origin: 380px 956px; }
 #hakimi-stage-golden .gh-bodysway-day { animation: gh-bodysway 12s ease-in-out infinite; transform-origin: 380px 956px; }
 #hakimi-stage-golden .gh-hang-day { animation: gh-swing 8s ease-in-out -2.5s infinite; transform-origin: 145px 4px; }
@@ -711,6 +713,13 @@ html.hakimi-skin-golden.hakimi-golden-dark #hakimi-stage-golden .gh-cdaisy-p { f
 @keyframes gh-tassel-ear { 0%, 100% { transform: rotate(-2.8deg); } 50% { transform: rotate(3.4deg); } }
 @keyframes gh-tassel-wl { 0%, 100% { transform: rotate(-2.4deg); } 50% { transform: rotate(3.2deg); } }
 @keyframes gh-tassel-wr { 0%, 100% { transform: rotate(-2.6deg); } 50% { transform: rotate(3.0deg); } }
+@keyframes gh-wreath-breathe { 0%, 100% { transform: rotate(-1.4deg) scale(1); } 50% { transform: rotate(1.6deg) scale(1.016); } }
+@keyframes gh-candle-send-jump {
+  0% { transform: scale(1); opacity: 1; }
+  28% { transform: scale(1.22, 1.28); opacity: 1; }
+  64% { transform: scale(0.94, 0.96); opacity: 0.88; }
+  100% { transform: scale(1); opacity: 1; }
+}
 
 @keyframes gh-tea-aura-breathe {
   0%, 100% { opacity: 0.72; transform: scale(0.97); }
@@ -785,6 +794,7 @@ html.hakimi-skin-golden.hakimi-golden-dark #hakimi-stage-golden .gh-cdaisy-p { f
   #hakimi-stage-golden .gh-astar,
   #hakimi-stage-golden .gh-glow,
   #hakimi-stage-golden .gh-flick,
+  #hakimi-stage-golden .gh-candle-halo-group,
   #hakimi-stage-golden .gh-breath,
   #hakimi-stage-golden .gh-bodysway,
   #hakimi-stage-golden .gh-fglint,
@@ -792,6 +802,7 @@ html.hakimi-skin-golden.hakimi-golden-dark #hakimi-stage-golden .gh-cdaisy-p { f
   #hakimi-stage-golden .gh-hang,
   #hakimi-stage-golden .gh-hang2,
   #hakimi-stage-golden .gh-day-halo-spin,
+  #hakimi-stage-golden .gh-day-wreath,
   #hakimi-stage-golden .gh-breath-day,
   #hakimi-stage-golden .gh-bodysway-day,
   #hakimi-stage-golden .gh-hang-day,
@@ -965,7 +976,7 @@ html.hakimi-skin-golden.hakimi-golden-dark #hakimi-file-toast {
 /* ==========================================================================
    Golden Hour UI Surfaces — Warm Daylight Paper (🌤 白昼 · 全量原生浅色变量体系)
    ========================================================================== */
-html.hakimi-skin-golden.hakimi-golden-light {
+html.hakimi-light-ui {
   color-scheme: light !important;
 
   /* 1. 统一白昼语义色板（单一真相来源，禁止下游写死颜色） */
@@ -1083,7 +1094,7 @@ html.hakimi-skin-golden.hakimi-golden-light {
   --color-sidebar: var(--gh-day-bg-deep) !important;
   --color-muted: var(--gh-day-surface) !important;
   --color-secondary: var(--gh-day-hover) !important;
-  --destructive-foreground: #fffaf3 !important;
+  --destructive-foreground: var(--gh-day-accent-fg) !important;
   --color-border: var(--gh-day-border) !important;
   --color-primary: var(--gh-day-accent) !important;
   --color-primary-foreground: var(--gh-day-accent-fg) !important;
@@ -1093,12 +1104,12 @@ html.hakimi-skin-golden.hakimi-golden-light {
   --color-muted-foreground: var(--gh-day-ink-muted) !important;
   --color-accent: var(--gh-day-accent-soft) !important;
   --color-accent-foreground: var(--gh-day-ink) !important;
-  --color-destructive-foreground: #fffaf3 !important;
+  --color-destructive-foreground: var(--gh-day-accent-fg) !important;
 }
 
 /* 同步覆盖 Antigravity 内联写在 document.body.style 上的 Prism 深色语法令牌 */
-html.hakimi-skin-golden.hakimi-golden-light,
-html.hakimi-skin-golden.hakimi-golden-light body {
+html.hakimi-light-ui,
+html.hakimi-light-ui body {
   --syntax-default-fg: var(--gh-day-syntax-fg) !important;
   --syntax-comment: var(--gh-day-syntax-comment) !important;
   --syntax-punctuation: var(--gh-day-syntax-punctuation) !important;
@@ -1120,81 +1131,81 @@ html.hakimi-skin-golden.hakimi-golden-light body {
   --syntax-regex: var(--gh-day-syntax-regex) !important;
 }
 
-html.hakimi-skin-golden.hakimi-golden-light body {
+html.hakimi-light-ui body {
   color-scheme: light !important;
   color: var(--gh-day-ink) !important;
 }
 
 /* 3. 白昼表面与容器（全部引用 --gh-day-* 变量） */
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="chrome"] {
+html.hakimi-light-ui [data-hk-surface="chrome"] {
   background: var(--gh-day-bg) !important;
   background-color: var(--gh-day-bg) !important;
   border-color: var(--gh-day-border) !important;
   color: var(--gh-day-ink) !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="chrome"] [data-hk-surface="chrome"] {
+html.hakimi-light-ui [data-hk-surface="chrome"] [data-hk-surface="chrome"] {
   background: transparent !important;
   background-color: transparent !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="chrome-btn"] {
+html.hakimi-light-ui [data-hk-surface="chrome-btn"] {
   background: transparent !important;
   background-color: transparent !important;
   color: var(--gh-day-ink-2) !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="chrome-btn"]:hover {
+html.hakimi-light-ui [data-hk-surface="chrome-btn"]:hover {
   background: var(--gh-day-accent-soft) !important;
   color: var(--gh-day-ink) !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="sidebar"] {
+html.hakimi-light-ui [data-hk-surface="sidebar"] {
   background: linear-gradient(180deg, var(--gh-day-bg-deep) 0%, var(--gh-day-surface) 100%) !important;
   background-color: var(--gh-day-bg-deep) !important;
   border-right: 1px solid var(--gh-day-border) !important;
   color: var(--gh-day-ink) !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="sidebar-row"] {
+html.hakimi-light-ui [data-hk-surface="sidebar-row"] {
   background: var(--gh-day-hover) !important;
   background-color: var(--gh-day-hover) !important;
   color: var(--gh-day-ink) !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="sidebar-active"] {
+html.hakimi-light-ui [data-hk-surface="sidebar-active"] {
   background: linear-gradient(90deg, var(--gh-day-accent-soft-2), var(--gh-day-accent-soft)) !important;
   background-color: var(--gh-day-accent-soft) !important;
   border: 1px solid var(--gh-day-border-strong) !important;
   box-shadow: inset 3px 0 0 var(--gh-day-accent), 0 3px 10px var(--gh-day-shadow) !important;
   color: var(--gh-day-ink) !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="pane"] {
+html.hakimi-light-ui [data-hk-surface="pane"] {
   background: var(--gh-day-bg) !important;
   background-color: var(--gh-day-bg) !important;
   border-color: var(--gh-day-border) !important;
   border-left: 1px solid var(--gh-day-border) !important;
   color: var(--gh-day-ink) !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light .monaco-editor,
-html.hakimi-skin-golden.hakimi-golden-light .monaco-editor-background,
-html.hakimi-skin-golden.hakimi-golden-light .monaco-editor .inputarea.ime-input,
-html.hakimi-skin-golden.hakimi-golden-light :has(> .monaco-editor) {
+html.hakimi-light-ui .monaco-editor,
+html.hakimi-light-ui .monaco-editor-background,
+html.hakimi-light-ui .monaco-editor .inputarea.ime-input,
+html.hakimi-light-ui :has(> .monaco-editor) {
   background: var(--gh-day-card) !important;
   background-color: var(--gh-day-card) !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light .monaco-editor .margin {
+html.hakimi-light-ui .monaco-editor .margin {
   background: var(--gh-day-surface) !important;
   background-color: var(--gh-day-surface) !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light .monaco-editor .view-overlays .current-line {
+html.hakimi-light-ui .monaco-editor .view-overlays .current-line {
   background-color: var(--gh-day-accent-soft) !important;
   border-color: var(--gh-day-border-subtle) !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light .monaco-editor .line-numbers {
+html.hakimi-light-ui .monaco-editor .line-numbers {
   color: var(--gh-day-ink-muted) !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light .monaco-editor .line-numbers.active-line-number {
+html.hakimi-light-ui .monaco-editor .line-numbers.active-line-number {
   color: var(--gh-day-accent) !important;
 }
 
 /* 输入框整体（含原生 .surface-composer / .surface-composer-card 与外圈柔光） */
-html.hakimi-skin-golden.hakimi-golden-light .surface-composer,
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="composer"] {
+html.hakimi-light-ui .surface-composer,
+html.hakimi-light-ui [data-hk-surface="composer"] {
   background: linear-gradient(155deg, var(--gh-day-card-glass), var(--gh-day-surface-glass)) !important;
   background-color: var(--gh-day-card-glass) !important;
   backdrop-filter: blur(10px);
@@ -1207,26 +1218,26 @@ html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="composer"] {
     inset 0 1px 0 var(--gh-day-highlight) !important;
   transition: border-color 0.22s ease, box-shadow 0.22s ease;
 }
-html.hakimi-skin-golden.hakimi-golden-light .surface-composer:focus-within,
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="composer"]:focus-within {
+html.hakimi-light-ui .surface-composer:focus-within,
+html.hakimi-light-ui [data-hk-surface="composer"]:focus-within {
   border-color: var(--gh-day-accent) !important;
   box-shadow:
     0 0 0 2px var(--gh-day-focus-ring),
     0 8px 26px var(--gh-day-shadow-strong) !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light .surface-composer-card {
+html.hakimi-light-ui .surface-composer-card {
   background: transparent !important;
   border-color: var(--gh-day-border-subtle) !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="composer"] :is(div, form) {
+html.hakimi-light-ui [data-hk-surface="composer"] :is(div, form) {
   border-color: var(--gh-day-border-subtle);
 }
 
 /* 卡片、弹出菜单、下拉栏、对话气泡 */
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="card"],
-html.hakimi-skin-golden.hakimi-golden-light [role="menu"],
-html.hakimi-skin-golden.hakimi-golden-light [role="listbox"],
-html.hakimi-skin-golden.hakimi-golden-light [data-radix-popper-content-wrapper] > div {
+html.hakimi-light-ui [data-hk-surface="card"],
+html.hakimi-light-ui [role="menu"],
+html.hakimi-light-ui [role="listbox"],
+html.hakimi-light-ui [data-radix-popper-content-wrapper] > div {
   background: var(--gh-day-card-glass) !important;
   background-color: var(--gh-day-card-glass) !important;
   border: 1px solid var(--gh-day-border) !important;
@@ -1234,15 +1245,15 @@ html.hakimi-skin-golden.hakimi-golden-light [data-radix-popper-content-wrapper] 
   backdrop-filter: blur(12px);
   box-shadow: 0 10px 28px var(--gh-day-shadow-strong) !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light [role="menuitem"]:hover,
-html.hakimi-skin-golden.hakimi-golden-light [role="menuitem"][data-highlighted],
-html.hakimi-skin-golden.hakimi-golden-light [role="option"]:hover,
-html.hakimi-skin-golden.hakimi-golden-light [role="option"][data-highlighted],
-html.hakimi-skin-golden.hakimi-golden-light [role="option"][aria-selected="true"] {
+html.hakimi-light-ui [role="menuitem"]:hover,
+html.hakimi-light-ui [role="menuitem"][data-highlighted],
+html.hakimi-light-ui [role="option"]:hover,
+html.hakimi-light-ui [role="option"][data-highlighted],
+html.hakimi-light-ui [role="option"][aria-selected="true"] {
   background: var(--gh-day-hover) !important;
   color: var(--gh-day-ink) !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="bubble"] {
+html.hakimi-light-ui [data-hk-surface="bubble"] {
   background: var(--gh-day-bubble) !important;
   background-color: var(--gh-day-bubble) !important;
   border: 1px solid var(--gh-day-border-strong) !important;
@@ -1251,72 +1262,76 @@ html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="bubble"] {
 }
 
 /* 4. 输入框、工具栏（路径/分支/模型选择/Default）、下拉栏、图标、发送按钮、悬停与聚焦 */
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] {
+html.hakimi-light-ui [data-hk-app-root="1"] {
   color: var(--gh-day-ink);
 }
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] a:not([role="button"]):not([class*="bg-"]):not([class*="btn" i]):not([class*="button" i]):not([class*="badge" i]):not([class*="pill" i]) {
+html.hakimi-light-ui [data-hk-app-root="1"] a:not([role="button"]):not([class*="bg-"]):not([class*="btn" i]):not([class*="button" i]):not([class*="badge" i]):not([class*="pill" i]) {
   color: var(--gh-day-accent);
 }
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :is(a, button)[class*="bg-primary"],
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :is(a, button)[class*="bg-cta"],
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :is(a, button)[class*="bg-destructive"],
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :is(a, button)[class*="text-primary-foreground"],
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :is(a, button)[class*="text-cta-foreground"],
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-cta-fg="light"] {
+html.hakimi-light-ui body :is(a, button)[class*="bg-primary"],
+html.hakimi-light-ui body :is(a, button)[class*="bg-cta"],
+html.hakimi-light-ui body :is(a, button)[class*="bg-destructive"],
+html.hakimi-light-ui body :is(a, button)[class*="text-primary-foreground"],
+html.hakimi-light-ui body :is(a, button)[class*="text-cta-foreground"],
+html.hakimi-light-ui [data-hk-cta-fg="light"] {
   color: var(--gh-day-accent-fg) !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :is(a, button)[class*="bg-primary"] *,
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :is(a, button)[class*="bg-cta"] *,
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :is(a, button)[class*="bg-destructive"] *,
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-cta-fg="light"] * {
+html.hakimi-light-ui body :is(a, button)[class*="bg-primary"] *,
+html.hakimi-light-ui body :is(a, button)[class*="bg-cta"] *,
+html.hakimi-light-ui body :is(a, button)[class*="bg-destructive"] *,
+html.hakimi-light-ui [data-hk-cta-fg="light"] * {
   color: var(--gh-day-accent-fg) !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :is(textarea, input) {
+html.hakimi-light-ui [data-hk-cta-fg="dark"],
+html.hakimi-light-ui [data-hk-cta-fg="dark"] * {
+  color: var(--gh-day-ink) !important;
+}
+html.hakimi-light-ui :is([data-hk-app-root="1"], [role="dialog"], [data-radix-portal]) :is(textarea, input) {
   color: var(--gh-day-ink) !important;
   caret-color: var(--gh-day-accent) !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :is(textarea, input)::placeholder {
+html.hakimi-light-ui :is([data-hk-app-root="1"], [role="dialog"], [data-radix-portal]) :is(textarea, input)::placeholder {
   color: var(--gh-day-ink-muted) !important;
 }
 /* 交互控件（下拉按钮、工具栏按钮、图标）统一浅色悬停与聚焦 */
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :is(button, [role="combobox"], [role="tab"]):focus-visible,
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :is(input, textarea, select):focus-visible {
+html.hakimi-light-ui [data-hk-app-root="1"] :is(button, [role="combobox"], [role="tab"]):focus-visible,
+html.hakimi-light-ui [data-hk-app-root="1"] :is(input, textarea, select):focus-visible {
   outline: 2px solid var(--gh-day-focus-ring) !important;
   outline-offset: 1px;
 }
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="composer"] button:not([disabled]):hover,
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="composer"] [role="combobox"]:hover {
+html.hakimi-light-ui [data-hk-surface="composer"] button:not([disabled]):hover,
+html.hakimi-light-ui [data-hk-surface="composer"] [role="combobox"]:hover {
   background-color: var(--gh-day-hover);
   color: var(--gh-day-ink);
 }
 /* 发送按钮 / 主强调按钮：焦橙背景 + 亮奶油文字与图标 */
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="composer"] button[type="submit"]:not([disabled]),
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="composer"] button[aria-label*="Send" i]:not([disabled]),
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="composer"] button[aria-label*="发送"]:not([disabled]) {
+html.hakimi-light-ui [data-hk-surface="composer"] button[type="submit"]:not([disabled]),
+html.hakimi-light-ui [data-hk-surface="composer"] button[aria-label*="Send" i]:not([disabled]),
+html.hakimi-light-ui [data-hk-surface="composer"] button[aria-label*="发送"]:not([disabled]) {
   background-color: var(--gh-day-accent) !important;
   color: var(--gh-day-accent-fg) !important;
   border-color: var(--gh-day-accent) !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="composer"] button[type="submit"]:not([disabled]):hover,
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="composer"] button[aria-label*="Send" i]:not([disabled]):hover,
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="composer"] button[aria-label*="发送"]:not([disabled]):hover {
+html.hakimi-light-ui [data-hk-surface="composer"] button[type="submit"]:not([disabled]):hover,
+html.hakimi-light-ui [data-hk-surface="composer"] button[aria-label*="Send" i]:not([disabled]):hover,
+html.hakimi-light-ui [data-hk-surface="composer"] button[aria-label*="发送"]:not([disabled]):hover {
   background-color: var(--gh-day-accent-hover) !important;
   color: var(--gh-day-accent-fg) !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="composer"] button[type="submit"] svg,
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="composer"] button[aria-label*="Send" i] svg,
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-surface="composer"] button[aria-label*="发送"] svg {
+html.hakimi-light-ui [data-hk-surface="composer"] button[type="submit"] svg,
+html.hakimi-light-ui [data-hk-surface="composer"] button[aria-label*="Send" i] svg,
+html.hakimi-light-ui [data-hk-surface="composer"] button[aria-label*="发送"] svg {
   color: var(--gh-day-accent-fg) !important;
 }
 
 /* 行内代码与代码块（统一暖羊皮纸浅色体系，避免外层 <pre> 包装器漏出深底） */
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :not(pre) > code {
+html.hakimi-light-ui [data-hk-app-root="1"] :not(pre) > code {
   background: var(--gh-day-code-inline-bg) !important;
   color: var(--gh-day-code-inline-fg) !important;
   border: 1px solid var(--gh-day-border);
 }
 /* Markdown / Tool arguments 的外层 <pre> 包裹内层代码卡片时保持透明无边框 */
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] pre:has(> div) {
+html.hakimi-light-ui [data-hk-app-root="1"] pre:has(> div) {
   background: transparent !important;
   background-color: transparent !important;
   border: none !important;
@@ -1324,58 +1339,58 @@ html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] pre:has(> div
   color: var(--gh-day-code-fg) !important;
 }
 /* 直接承载代码的纯 <pre> 与顶层 Prism pre[class*="language-"] 使用暖奶油纸面 */
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] pre:not(:has(> div)):not(pre pre),
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] pre[class*="language-"]:not(:has(> div)):not(pre pre) {
+html.hakimi-light-ui [data-hk-app-root="1"] pre:not(:has(> div)):not(pre pre),
+html.hakimi-light-ui [data-hk-app-root="1"] pre[class*="language-"]:not(:has(> div)):not(pre pre) {
   background: var(--gh-day-code-bg) !important;
   background-color: var(--gh-day-code-bg) !important;
   border: 1px solid var(--gh-day-border) !important;
   color: var(--gh-day-code-fg) !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] pre > code,
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] pre code[class*="language-"] {
+html.hakimi-light-ui [data-hk-app-root="1"] pre > code,
+html.hakimi-light-ui [data-hk-app-root="1"] pre code[class*="language-"] {
   background: transparent !important;
   border: none !important;
   text-shadow: none !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light [data-hk-app-root="1"] :is(code, pre)[class*="language-"] {
+html.hakimi-light-ui [data-hk-app-root="1"] :is(code, pre)[class*="language-"] {
   text-shadow: none !important;
 }
 
 /* 5. 浅色暖棕滚动条 */
-html.hakimi-skin-golden.hakimi-golden-light,
-html.hakimi-skin-golden.hakimi-golden-light * {
+html.hakimi-light-ui,
+html.hakimi-light-ui * {
   scrollbar-color: var(--gh-day-scroll-thumb) var(--gh-day-scroll-track);
 }
-html.hakimi-skin-golden.hakimi-golden-light ::-webkit-scrollbar-track {
+html.hakimi-light-ui ::-webkit-scrollbar-track {
   background: var(--gh-day-scroll-track) !important;
 }
-html.hakimi-skin-golden.hakimi-golden-light ::-webkit-scrollbar-thumb {
+html.hakimi-light-ui ::-webkit-scrollbar-thumb {
   background-color: var(--gh-day-scroll-thumb) !important;
   border-radius: 999px;
 }
-html.hakimi-skin-golden.hakimi-golden-light ::-webkit-scrollbar-thumb:hover {
+html.hakimi-light-ui ::-webkit-scrollbar-thumb:hover {
   background-color: var(--gh-day-scroll-thumb-hover) !important;
 }
 
 /* 6. 右键菜单与 Toast（全部使用 --gh-day-* 变量） */
-html.hakimi-skin-golden.hakimi-golden-light #hakimi-file-ctxmenu {
+html.hakimi-light-ui #hakimi-file-ctxmenu {
   background: var(--gh-day-card-glass);
   border-color: var(--gh-day-border-strong);
   box-shadow: 0 12px 30px var(--gh-day-shadow-strong), 0 0 0 1px var(--gh-day-accent-soft);
   color: var(--gh-day-ink);
 }
-html.hakimi-skin-golden.hakimi-golden-light #hakimi-file-ctxmenu .hk-ctx-header {
+html.hakimi-light-ui #hakimi-file-ctxmenu .hk-ctx-header {
   border-bottom-color: var(--gh-day-border);
   color: var(--gh-day-accent);
 }
-html.hakimi-skin-golden.hakimi-golden-light #hakimi-file-ctxmenu .hk-ctx-item {
+html.hakimi-light-ui #hakimi-file-ctxmenu .hk-ctx-item {
   color: var(--gh-day-ink);
 }
-html.hakimi-skin-golden.hakimi-golden-light #hakimi-file-ctxmenu .hk-ctx-item:hover {
+html.hakimi-light-ui #hakimi-file-ctxmenu .hk-ctx-item:hover {
   background: var(--gh-day-hover);
   color: var(--gh-day-ink);
 }
-html.hakimi-skin-golden.hakimi-golden-light #hakimi-file-toast {
+html.hakimi-light-ui #hakimi-file-toast {
   background: var(--gh-day-card-glass);
   border-color: var(--gh-day-border-strong);
   box-shadow: 0 8px 22px var(--gh-day-shadow-strong);

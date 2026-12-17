@@ -7,3 +7,5 @@ Thumbs.db
 *.log
 .vscode/
 .idea/
+antigravity-theme/backup_*/
+antigravity-theme/backups/

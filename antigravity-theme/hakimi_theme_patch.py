@@ -22,6 +22,7 @@ import tempfile
 from pathlib import Path
 
 from golden_hour_scene import build_golden_css, build_golden_stage_html, load_golden_art
+from seasalt_scene import build_seasalt_composer_assets, build_seasalt_css, build_seasalt_drift_assets, build_seasalt_stage_html, load_seasalt_art
 
 BEGIN = b"\n// === HAKIMI_THEME_SKIN_START ===\n"
 END = b"\n// === HAKIMI_THEME_SKIN_END ===\n"
@@ -352,12 +353,15 @@ html.hakimi-skin-star #hakimi-stage-star {
   pointer-events: none;
 }
 
-/* Top-left ribbon */
+/* Top-left ribbon + gentle breeze sway */
 #hakimi-theme-stage .hk-ribbon {
   left: 1.2cqw;
   top: 1.4cqh;
   height: min(19cqh, 13.5cqw);
   width: auto;
+  transform-origin: 18% 12%;
+  animation: hk-ribbon-sway 7.9s ease-in-out -1.4s infinite;
+  will-change: transform;
   filter: drop-shadow(0 0 8px rgba(146, 144, 236, 0.24));
 }
 
@@ -367,7 +371,7 @@ html.hakimi-skin-star #hakimi-stage-star {
   right: 1.8cqw;
   top: 1.2cqh;
   transform-origin: 50% 0%;
-  animation: hk-pendant-sway 6.8s ease-in-out infinite;
+  animation: hk-pendant-sway 7.3s ease-in-out infinite;
   will-change: transform;
 }
 #hakimi-theme-stage .hk-pendant-cord {
@@ -436,8 +440,7 @@ html.hakimi-skin-star #hakimi-stage-star {
   height: 82%;
   width: auto;
   transform: translate(-50%, -50%);
-  animation: hk-hg-float 6.2s ease-in-out infinite;
-  filter: drop-shadow(0 0 7px rgba(232, 150, 220, 0.20));
+  animation: hk-hg-float 6.7s ease-in-out infinite;
   will-change: transform;
 }
 
@@ -455,7 +458,7 @@ html.hakimi-skin-star #hakimi-stage-star {
   height: min(18.2cqh, 12.0cqw);
   width: auto;
   transform-origin: 50% 85%;
-  animation: hk-cat-breathe 5.6s ease-in-out infinite;
+  animation: hk-cat-breathe 5.9s ease-in-out infinite;
   filter: drop-shadow(0 0 8px rgba(156, 140, 224, 0.20));
   will-change: transform;
 }
@@ -479,20 +482,19 @@ html.hakimi-skin-star #hakimi-stage-star {
   position: relative;
   height: min(14.2cqh, 9.4cqw);
   width: auto;
-  filter: drop-shadow(0 0 7px rgba(244, 216, 156, 0.24));
 }
 
 /* Unified Hero Unit (L4): Hero + Back Astrolabe Halo + 3D Prism Satellite Rings share EXACT 714x828 viewBox */
 #hakimi-theme-stage .hk-hero-unit {
   position: absolute;
-  right: -0.6cqw;
-  bottom: 0;
-  height: min(66cqh, 44cqw);
+  right: calc(-0.6cqw - var(--hk-right-open-p, 0) * 0.6cqw);
+  bottom: -4px;
+  height: calc(min(66cqh, 44cqw) * (1 - var(--hk-right-open-p, 0) * 0.12));
   aspect-ratio: 714 / 828;
   z-index: 3;
   overflow: visible;
   transform-origin: 60% 90%;
-  animation: hk-hero-float 6.8s ease-in-out infinite;
+  animation: hk-hero-float 7.1s ease-in-out infinite;
   will-change: transform;
 }
 #hakimi-theme-stage .hk-hero-unit > svg,
@@ -507,7 +509,7 @@ html.hakimi-skin-star #hakimi-stage-star {
 #hakimi-theme-stage .hk-halo-back { z-index: 1; overflow: visible; }
 #hakimi-theme-stage .hk-hero {
   z-index: 2;
-  filter: saturate(1.09) contrast(1.04) drop-shadow(0 0 10px rgba(232, 150, 220, 0.24));
+  filter: none;
 }
 #hakimi-theme-stage .hk-hero-rig .hk-hero-layer,
 #hakimi-theme-stage .hk-hero-rig canvas {
@@ -518,24 +520,24 @@ html.hakimi-skin-star #hakimi-stage-star {
   display: block;
   pointer-events: none;
 }
-/* Hakimi 8-Layer Studio Live2D Rig (4x AA, despeckled, completed hidden anatomy, zero clothing bleed) */
-#hakimi-theme-stage .hk-hero-back-l { transform-origin: 36.41% 39.25%; animation: hk-hair-back-l 5.6s ease-in-out infinite; }
-#hakimi-theme-stage .hk-hero-back-r { transform-origin: 66.95% 30.19%; animation: hk-hair-back-r 6.0s ease-in-out -1.9s infinite; }
-#hakimi-theme-stage .hk-hero-head-group { transform-origin: 50.14% 36.71%; animation: hk-head-tilt 6.4s ease-in-out -0.9s infinite; }
-#hakimi-theme-stage .hk-hero-ear-l { transform-origin: 38.38% 17.87%; animation: hk-ear-l-twitch 7.2s ease-in-out infinite; }
-#hakimi-theme-stage .hk-hero-ear-r { transform-origin: 59.38% 11.59%; animation: hk-ear-r-twitch 8.6s ease-in-out -1.9s infinite; }
+/* Hakimi 8-Layer Studio Live2D Rig (4x AA, despeckled, completed hidden anatomy, coprime periods) */
+#hakimi-theme-stage .hk-hero-back-l { transform-origin: 36.41% 39.25%; animation: hk-hair-back-l 6.7s ease-in-out -1.6s infinite; }
+#hakimi-theme-stage .hk-hero-back-r { transform-origin: 66.95% 30.19%; animation: hk-hair-back-r 7.3s ease-in-out -2.4s infinite; }
+#hakimi-theme-stage .hk-hero-head-group { transform-origin: 50.14% 36.71%; animation: hk-head-tilt 5.9s ease-in-out -0.9s infinite; }
+#hakimi-theme-stage .hk-hero-ear-l { transform-origin: 38.38% 17.87%; animation: hk-ear-l-twitch 7.9s ease-in-out -0.4s infinite; }
+#hakimi-theme-stage .hk-hero-ear-r { transform-origin: 59.38% 11.59%; animation: hk-ear-r-twitch 8.9s ease-in-out -2.3s infinite; }
 #hakimi-theme-stage .hk-hero-rig.hk-hero-alert .hk-hero-ear-l { animation: hk-ear-l-alert 0.82s cubic-bezier(0.22, 1, 0.36, 1) 1; }
 #hakimi-theme-stage .hk-hero-rig.hk-hero-alert .hk-hero-ear-r { animation: hk-ear-r-alert 0.82s cubic-bezier(0.22, 1, 0.36, 1) 0.04s 1; }
 #hakimi-theme-stage .hk-hero-rig.hk-hero-alert .hk-hero-ahoge { animation: hk-ahoge-alert 0.78s cubic-bezier(0.22, 1, 0.36, 1) 1; }
-#hakimi-theme-stage .hk-hero-ahoge { transform-origin: 46.22% 9.18%; animation: hk-ahoge-bob 3.6s ease-in-out -0.5s infinite; }
-#hakimi-theme-stage .hk-hero-front-lock { transform-origin: 64.15% 28.02%; animation: hk-front-lock-sway 4.8s ease-in-out -1.6s infinite; }
+#hakimi-theme-stage .hk-hero-ahoge { transform-origin: 46.22% 9.18%; animation: hk-ahoge-bob 3.7s ease-in-out -0.5s infinite; }
+#hakimi-theme-stage .hk-hero-front-lock { transform-origin: 64.15% 28.02%; animation: hk-front-lock-sway 5.3s ease-in-out -1.7s infinite; }
 #hakimi-theme-stage .hk-halo-front { z-index: 3; overflow: visible; }
 
-/* Foreground depth bokeh orbs (very subtle, clean) */
+/* Foreground depth bokeh orbs (zero-blur feathered radial gradient) */
 #hakimi-theme-stage .hk-bokeh {
   position: absolute;
   border-radius: 50%;
-  filter: blur(6px);
+  filter: none;
   animation: hk-bokeh-drift var(--dur, 12s) ease-in-out var(--delay, 0s) infinite;
   will-change: transform, opacity;
 }
@@ -595,7 +597,7 @@ html.hakimi-skin-star #hakimi-stage-star {
 @keyframes hk-rot-ccw { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
 @keyframes hk-hero-float {
   0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
-  50% { transform: translate3d(0, -6px, 0) rotate(-0.45deg); }
+  50% { transform: translate3d(0, -4px, 0) rotate(-0.42deg); }
 }
 @keyframes hk-hair-back-l {
   0%, 100% { transform: rotate(-2.1deg); }
@@ -697,6 +699,10 @@ html.hakimi-skin-star #hakimi-stage-star {
   0%, 100% { opacity: 0.86; }
   50% { opacity: 1.0; }
 }
+@keyframes hk-ribbon-sway {
+  0%, 100% { transform: rotate(-1.6deg) translate3d(0, 0, 0); }
+  50% { transform: rotate(2.1deg) translate3d(1.5px, 1px, 0); }
+}
 @keyframes hk-bokeh-drift {
   0%, 100% { transform: translate3d(0, 0px, 0) scale(1); opacity: 0.55; }
   50% { transform: translate3d(6px, -14px, 0) scale(1.06); opacity: 0.90; }
@@ -732,6 +738,7 @@ html.hakimi-skin-star #hakimi-stage-star {
   #hakimi-theme-stage .hk-hourglass,
   #hakimi-theme-stage .hk-hg-glow,
   #hakimi-theme-stage .hk-cat,
+  #hakimi-theme-stage .hk-ribbon,
   #hakimi-theme-stage .hk-pendant-wrap,
   #hakimi-theme-stage .hk-lantern-glow,
   #hakimi-theme-stage .hk-twinkle,
@@ -964,24 +971,24 @@ html.hakimi-skin-golden.hakimi-golden-dark.hakimi-perf-mode #hakimi-perf-toggle 
   border-color: rgba(229, 115, 58, 0.78);
   color: #ffe8cf;
 }
-/* Golden Day pill styling (100% driven by --gh-day-* variables) */
-html.hakimi-skin-golden.hakimi-golden-light #hakimi-theme-toggle,
-html.hakimi-skin-golden.hakimi-golden-light #hakimi-golden-mode-toggle,
-html.hakimi-skin-golden.hakimi-golden-light #hakimi-perf-toggle {
+/* Light UI pill styling (shared by Golden Day & Seasalt, driven by --gh-day-* variables) */
+html.hakimi-light-ui #hakimi-theme-toggle,
+html.hakimi-light-ui #hakimi-golden-mode-toggle,
+html.hakimi-light-ui #hakimi-perf-toggle {
   border-color: var(--gh-day-border-strong);
   background: var(--gh-day-card-glass);
   color: var(--gh-day-ink-2);
   opacity: 0.78;
 }
-html.hakimi-skin-golden.hakimi-golden-light #hakimi-theme-toggle:hover,
-html.hakimi-skin-golden.hakimi-golden-light #hakimi-golden-mode-toggle:hover,
-html.hakimi-skin-golden.hakimi-golden-light #hakimi-perf-toggle:hover {
+html.hakimi-light-ui #hakimi-theme-toggle:hover,
+html.hakimi-light-ui #hakimi-golden-mode-toggle:hover,
+html.hakimi-light-ui #hakimi-perf-toggle:hover {
   opacity: 1;
   background: var(--gh-day-card);
   border-color: var(--gh-day-accent);
   color: var(--gh-day-ink);
 }
-html.hakimi-skin-golden.hakimi-golden-light.hakimi-perf-mode #hakimi-perf-toggle {
+html.hakimi-light-ui.hakimi-perf-mode #hakimi-perf-toggle {
   border-color: var(--gh-day-accent);
   color: var(--gh-day-accent);
   background: var(--gh-day-card);
@@ -1051,6 +1058,19 @@ html.hakimi-perf-mode.hakimi-skin-golden.hakimi-golden-dark [data-hk-surface="ca
 html.hakimi-perf-mode.hakimi-skin-golden.hakimi-golden-dark [data-hk-surface="bubble"] {
   background: rgba(60, 36, 26, 0.92) !important;
   background-color: rgba(60, 36, 26, 0.92) !important;
+}
+html.hakimi-perf-mode.hakimi-light-ui .surface-composer,
+html.hakimi-perf-mode.hakimi-light-ui [data-hk-surface="composer"],
+html.hakimi-perf-mode.hakimi-light-ui [data-hk-surface="card"],
+html.hakimi-perf-mode.hakimi-light-ui [role="menu"],
+html.hakimi-perf-mode.hakimi-light-ui [role="listbox"],
+html.hakimi-perf-mode.hakimi-light-ui [data-radix-popper-content-wrapper] > div {
+  background: var(--gh-day-card) !important;
+  background-color: var(--gh-day-card) !important;
+}
+html.hakimi-perf-mode.hakimi-light-ui [data-hk-surface="bubble"] {
+  background: var(--gh-day-hover) !important;
+  background-color: var(--gh-day-hover) !important;
 }
 
 /* Star-Orbit File Context Menu & Toast (always available regardless of theme toggle) */
@@ -1161,9 +1181,9 @@ html.hakimi-skin-golden.hakimi-golden-dark [data-testid="holiday-frost-overlay"]
   filter: sepia(0.55) saturate(1.3) brightness(1.02);
   opacity: 0.88;
 }
-/* ☀ 金色黄昏 · 白昼：隐藏冬日雪花与冰霜，改用专属白昼小雏菊与花瓣飘落/顶边落花 */
-html.hakimi-skin-golden.hakimi-golden-light [data-testid="holiday-snow-overlay"],
-html.hakimi-skin-golden.hakimi-golden-light [data-testid="holiday-frost-overlay"] {
+/* 浅色皮肤（白昼 & 海盐信笺）：隐藏冬日雪花与冰霜 */
+html.hakimi-light-ui [data-testid="holiday-snow-overlay"],
+html.hakimi-light-ui [data-testid="holiday-frost-overlay"] {
   display: none !important;
 }
 #hakimi-day-petal-canvas {
@@ -1180,13 +1200,17 @@ html.hakimi-skin-golden.hakimi-golden-light #hakimi-day-petal-canvas {
 html.hakimi-perf-mode [data-testid="holiday-frost-overlay"] canvas {
   filter: none !important;
 }
-""" + build_golden_css()
+""" + build_golden_css() + build_seasalt_css()
 
 
 def build_inject_js(assets: dict) -> bytes:
     css = build_theme_css()
     golden_art = load_golden_art()
     golden_stage_html = build_golden_stage_html(golden_art)
+    seasalt_art = load_seasalt_art()
+    seasalt_stage_html = build_seasalt_stage_html(seasalt_art)
+    seasalt_drift_assets = build_seasalt_drift_assets()
+    seasalt_composer_assets = build_seasalt_composer_assets()
     chart_svg = build_celestial_chart_svg()
     astrolabe_svg = build_astrolabe_svg_inner()
 
@@ -1231,8 +1255,8 @@ def build_inject_js(assets: dict) -> bytes:
         '<svg class="hk-halo-back" viewBox="0 0 714 828" overflow="visible">'
         '<defs>'
         '  <radialGradient id="hk-hero-pink-glow" cx="50%" cy="50%" r="50%">'
-        '    <stop offset="0%" stop-color="#e896dc" stop-opacity="0.52"/>'
-        '    <stop offset="46%" stop-color="#e896dc" stop-opacity="0.22"/>'
+        '    <stop offset="0%" stop-color="#e896dc" stop-opacity="0.58"/>'
+        '    <stop offset="46%" stop-color="#e896dc" stop-opacity="0.26"/>'
         '    <stop offset="100%" stop-color="#100f25" stop-opacity="0"/>'
         '  </radialGradient>'
         '  <linearGradient id="hk-prism-orbit" x1="0%" y1="0%" x2="100%" y2="0%">'
@@ -1279,11 +1303,11 @@ def build_inject_js(assets: dict) -> bytes:
 
     bokeh_html = (
         '<div class="hk-bokeh-layer">'
-        '  <div class="hk-bokeh" style="left:4.5cqw;top:40cqh;width:3.8cqh;height:3.8cqh;background:rgba(143,139,232,0.10);--dur:13s;--delay:0s"></div>'
-        '  <div class="hk-bokeh" style="left:62cqw;top:6cqh;width:3.4cqh;height:3.4cqh;background:rgba(143,139,232,0.09);--dur:15s;--delay:2.2s"></div>'
-        '  <div class="hk-bokeh" style="left:35cqw;top:92cqh;width:3.0cqh;height:3.0cqh;background:rgba(237,213,162,0.09);--dur:11s;--delay:1.1s"></div>'
-        '  <div class="hk-bokeh" style="right:2.5cqw;top:49cqh;width:4.4cqh;height:4.4cqh;background:rgba(232,150,220,0.10);--dur:14s;--delay:3.4s"></div>'
-        '  <div class="hk-bokeh" style="right:8cqw;bottom:6cqh;width:4.0cqh;height:4.0cqh;background:rgba(237,213,162,0.09);--dur:12.5s;--delay:0.7s"></div>'
+        '  <div class="hk-bokeh" style="left:4.5cqw;top:40cqh;width:5.2cqh;height:5.2cqh;background:radial-gradient(circle, rgba(143,139,232,0.16) 0%, rgba(143,139,232,0.06) 42%, transparent 72%);--dur:13s;--delay:0s"></div>'
+        '  <div class="hk-bokeh" style="left:62cqw;top:6cqh;width:4.8cqh;height:4.8cqh;background:radial-gradient(circle, rgba(143,139,232,0.15) 0%, rgba(143,139,232,0.05) 42%, transparent 72%);--dur:15s;--delay:2.2s"></div>'
+        '  <div class="hk-bokeh" style="left:35cqw;top:92cqh;width:4.4cqh;height:4.4cqh;background:radial-gradient(circle, rgba(237,213,162,0.15) 0%, rgba(237,213,162,0.05) 42%, transparent 72%);--dur:11s;--delay:1.1s"></div>'
+        '  <div class="hk-bokeh" style="right:2.5cqw;top:49cqh;width:5.8cqh;height:5.8cqh;background:radial-gradient(circle, rgba(232,150,220,0.16) 0%, rgba(232,150,220,0.06) 42%, transparent 72%);--dur:14s;--delay:3.4s"></div>'
+        '  <div class="hk-bokeh" style="right:8cqw;bottom:6cqh;width:5.4cqh;height:5.4cqh;background:radial-gradient(circle, rgba(237,213,162,0.15) 0%, rgba(237,213,162,0.05) 42%, transparent 72%);--dur:12.5s;--delay:0.7s"></div>'
         '</div>'
     )
 
@@ -1536,13 +1560,19 @@ def build_inject_js(assets: dict) -> bytes:
   const BOKEH_HTML = {json.dumps(bokeh_html, ensure_ascii=False)};
   const FRAME_SVG = {json.dumps(frame_svg_markup, ensure_ascii=False)};
   const GOLDEN_STAGE_HTML = {json.dumps(golden_stage_html, ensure_ascii=False)};
+  const SEASALT_STAGE_HTML = {json.dumps(seasalt_stage_html, ensure_ascii=False)};
+  const SEASALT_DRIFT_ASSETS = {json.dumps(seasalt_drift_assets, ensure_ascii=False)};
+  const SEASALT_COMPOSER_ASSETS = {json.dumps(seasalt_composer_assets, ensure_ascii=False)};
 
   const SKIP_ROLES = new Set(['dialog','alertdialog','menu','menubar','listbox','tooltip','combobox']);
   const HK_OWN_IDS = new Set([
     'hakimi-theme-stage',
     'hakimi-stage-star',
     'hakimi-stage-golden',
+    'hakimi-stage-seasalt',
     'hakimi-day-petal-canvas',
+    'hakimi-ss-composer-badge',
+    'hakimi-ss-composer-sig',
     'hakimi-theme-controls',
     'hakimi-theme-toggle',
     'hakimi-golden-mode-toggle',
@@ -1550,6 +1580,13 @@ def build_inject_js(assets: dict) -> bytes:
     'hakimi-file-ctxmenu',
     'hakimi-file-toast',
   ]);
+  let ssComposerBadgeEl = null;
+  let ssComposerSigEl = null;
+  let ssComposerRo = null;
+  let ssComposerRoTarget = null;
+  let ssStampBtnTimer = 0;
+  let ssStampSigTimer = 0;
+  let ssLastSendBreezeTs = 0;
   let stageEl = null;
   let controlsEl = null;
   let starsCanvasEl = null;
@@ -1582,7 +1619,7 @@ def build_inject_js(assets: dict) -> bytes:
       goldenVariant = 'dark';
     }}
     return {{
-      mode: ['star', 'golden', 'off'].includes(mode) ? mode : 'star',
+      mode: ['star', 'golden', 'seasalt', 'off'].includes(mode) ? mode : 'star',
       goldenVariant: goldenVariant === 'light' ? 'light' : 'dark',
     }};
   }}
@@ -1598,26 +1635,39 @@ def build_inject_js(assets: dict) -> bytes:
     }}
   }}
 
-  // Pre-paint anti-flash boot: apply saved Daylight theme & color-scheme BEFORE main.js paints frame 1
+  // Pre-paint anti-flash boot: apply saved Light UI (Daylight / Seasalt) BEFORE main.js paints frame 1
   function prebootAntiFlash() {{
     const saved = readSavedThemeState();
     currentTheme = saved.mode;
     currentGoldenVariant = saved.goldenVariant;
-    if (saved.mode !== 'golden' || saved.goldenVariant !== 'light') return;
+    const isGoldenDay = saved.mode === 'golden' && saved.goldenVariant === 'light';
+    const isSeasalt = saved.mode === 'seasalt';
+    if (!isGoldenDay && !isSeasalt) return;
     prebootedDaylight = true;
-    pushElectronThemeSurface('#F7EFE3', {{ color: '#F0E6D6', symbolColor: '#4E3F32' }});
+    const bootBg = isSeasalt ? '#EAF2F5' : '#F7EFE3';
+    const bootInk = isSeasalt ? '#242C33' : '#2B2118';
+    pushElectronThemeSurface(
+      bootBg,
+      isSeasalt ? {{ color: '#EAF2F5', symbolColor: '#46545F' }} : {{ color: '#F7EFE3', symbolColor: '#4E3F32' }}
+    );
 
     const applyEarlyDom = () => {{
       const root = document.documentElement;
       if (!root) return false;
-      root.classList.add('hakimi-theme-on', 'hakimi-skin-golden', 'hakimi-golden-light');
+      root.classList.add('hakimi-theme-on', 'hakimi-light-ui', isSeasalt ? 'hakimi-skin-seasalt' : 'hakimi-skin-golden');
+      if (isGoldenDay) root.classList.add('hakimi-golden-light');
       root.classList.remove('hakimi-skin-star', 'hakimi-golden-dark');
+      if (isSeasalt) {{
+        root.classList.remove('hakimi-skin-golden', 'hakimi-golden-light');
+      }} else {{
+        root.classList.remove('hakimi-skin-seasalt');
+      }}
       root.style.colorScheme = 'light';
       root.setAttribute('data-theme', 'light');
       if (!document.getElementById('hakimi-boot-light')) {{
         const bootStyle = document.createElement('style');
         bootStyle.id = 'hakimi-boot-light';
-        bootStyle.textContent = 'html,body{{background:#f7efe3!important;color:#2b2118!important;color-scheme:light!important;}}';
+        bootStyle.textContent = `html,body{{background:${{bootBg}}!important;color:${{bootInk}}!important;color-scheme:light!important;}}`;
         (document.head || root).appendChild(bootStyle);
       }}
       if (document.body) {{
@@ -1635,7 +1685,7 @@ def build_inject_js(assets: dict) -> bytes:
     }}
   }}
   prebootAntiFlash();
-  const lastStageLayout = {{ left: -1, top: -1, width: -1, height: -1 }};
+  const lastStageLayout = {{ left: -1, top: -1, width: -1, height: -1, rightOpenP: -1 }};
   const layoutAnchors = {{
     sidebarEl: null,
     topChromeEl: null,
@@ -1857,8 +1907,8 @@ def build_inject_js(assets: dict) -> bytes:
     if (a <= 0.72) return false;
     if (r < 58 && g < 58 && b < 68 && (b - r < 14)) return true;
     if (currentTheme === 'star' && r < 48 && g < 48 && b < 80 && b >= r) return true;
-    const acceptLight = isNativeLightApp || (currentTheme === 'golden' && currentGoldenVariant === 'light');
-    if (acceptLight && r >= 220 && g >= 210 && b >= 195) return true;
+    const acceptLight = isNativeLightApp || isLightUiActive();
+    if (acceptLight && r >= 198 && g >= 202 && b >= 190 && (Math.max(r, g, b) - Math.min(r, g, b)) <= 42) return true;
     return false;
   }}
 
@@ -1876,8 +1926,8 @@ def build_inject_js(assets: dict) -> bytes:
         /rgba\\(\\s*[0-5]?\\d\\s*,\\s*[0-5]?\\d\\s*,\\s*[0-6]?\\d/.test(bgImg)) {{
       return true;
     }}
-    const acceptLight = isNativeLightApp || (currentTheme === 'golden' && currentGoldenVariant === 'light');
-    if (acceptLight && /rgba?\\(\\s*2[2-5]\\d\\s*,\\s*2[1-5]\\d\\s*,\\s*(?:19\\d|2[0-5]\\d)/.test(bgImg)) {{
+    const acceptLight = isNativeLightApp || isLightUiActive();
+    if (acceptLight && /rgba?\\(\\s*(?:19[89]|2[0-5]\\d)\\s*,\\s*2[0-5]\\d\\s*,\\s*(?:19\\d|2[0-5]\\d)/.test(bgImg)) {{
       return true;
     }}
     return false;
@@ -1954,6 +2004,8 @@ def build_inject_js(assets: dict) -> bytes:
 
   function isPanelLikeElement(el) {{
     if (!el || el.nodeType !== 1) return false;
+    if (el.getAttribute && el.getAttribute('role') === 'tabpanel') return false;
+    if (el.closest && el.closest('article, .prose, [class*="markdown" i], pre, code, [data-hk-surface="bubble"], [data-hk-surface="card"]')) return false;
     if (el.tagName === 'ASIDE') return true;
     if (el.hasAttribute('data-panel') || el.hasAttribute('data-panel-id')) return true;
     const surf = el.getAttribute('data-hk-surface');
@@ -2042,12 +2094,14 @@ def build_inject_js(assets: dict) -> bytes:
     }}
     if (!mainComp || !mainComp.isConnected) return null;
     const maxRight = rightPaneLeft < vw - 1 ? rightPaneLeft + 64 : vw;
+    const maxAllowedW = sidebarRight <= 40 ? vw * 0.96 : vw * 0.90;
     let cur = mainComp;
     let best = null;
-    for (let depth = 0; depth < 8 && cur && cur !== document.body; depth++, cur = cur.parentElement) {{
+    for (let depth = 0; depth < 16 && cur && cur !== document.body && cur !== document.documentElement; depth++, cur = cur.parentElement) {{
       if (HK_OWN_IDS.has(cur.id) || (stageEl && stageEl.contains(cur))) break;
+      if (cur.getAttribute && cur.getAttribute('data-hk-app-root') === '1') break;
       const r = cur.getBoundingClientRect();
-      if (r.width > vw * 0.9) break;
+      if (r.width > maxAllowedW) break;
       if (r.height >= vh * 0.45 && r.width >= 240 && r.left >= sidebarRight - 24 && r.right <= maxRight + 64) {{
         best = cur;
       }}
@@ -2055,10 +2109,60 @@ def build_inject_js(assets: dict) -> bytes:
     return best;
   }}
 
+  const LAYOUT_TRANSITION_PROPS = new Set([
+    'width', 'min-width', 'max-width', 'flex-basis', 'left', 'right',
+    'transform', 'translate', 'margin-left', 'margin-right', 'grid-template-columns',
+  ]);
+
+  function hasLayoutTransition(st) {{
+    if (!st) return false;
+    const propRaw = st.transitionProperty || '';
+    if (!propRaw || propRaw === 'none') return false;
+    const durRaw = st.transitionDuration || '';
+    if (!durRaw || durRaw === '0s') return false;
+    const props = propRaw.split(',');
+    const durs = durRaw.split(',');
+    for (let i = 0; i < durs.length; i++) {{
+      const dur = parseFloat(durs[i]);
+      if (!Number.isFinite(dur) || dur <= 0.02) continue;
+      const p = (props[i % props.length] || '').trim().toLowerCase();
+      if (!p || p === 'all' || LAYOUT_TRANSITION_PROPS.has(p)) return true;
+    }}
+    return false;
+  }}
+
+  function hasLayoutAnimation(st) {{
+    if (!st) return false;
+    const nameRaw = st.animationName || '';
+    if (!nameRaw || nameRaw === 'none') return false;
+    const durRaw = st.animationDuration || '';
+    if (!durRaw || durRaw === '0s') return false;
+    const durs = durRaw.split(',');
+    for (let i = 0; i < durs.length; i++) {{
+      const v = parseFloat(durs[i]);
+      if (Number.isFinite(v) && v > 0.02) return true;
+    }}
+    return false;
+  }}
+
+  function hasLayoutMotion(st) {{
+    return hasLayoutTransition(st) || hasLayoutAnimation(st);
+  }}
+
+  function computeRightOpenProgress(vw, rightPaneLeft) {{
+    if (rightPaneLeft >= vw - 1) return 0;
+    const openW = Math.max(0, vw - rightPaneLeft);
+    const refW = Math.min(460, Math.max(260, vw * 0.22));
+    return Math.round(Math.min(1, openW / refW) * 1000) / 1000;
+  }}
+
   function isLargeLayoutMutationTarget(el, vh) {{
     if (!el || el.nodeType !== 1) return false;
+    if (el.closest && el.closest('article, .prose, [class*="markdown" i], pre, code')) return false;
     const r = el.getBoundingClientRect();
     if (r.height >= vh * 0.35 && r.width >= 80) return true;
+    const vw = window.innerWidth || 1920;
+    if (r.height >= vh * 0.35 && r.right >= vw - 36 && r.left >= vw * 0.25) return true;
     if (isPanelLikeElement(el) && r.height >= vh * 0.18) return true;
     if (r.height >= vh * 0.30 && r.width >= 40) {{
       let p = el.parentElement;
@@ -2071,8 +2175,11 @@ def build_inject_js(assets: dict) -> bytes:
 
   function isLayoutSizedTransitionTarget(el, vh) {{
     if (!el || el.nodeType !== 1) return false;
+    if (el.closest && el.closest('article, .prose, [class*="markdown" i], pre, code')) return false;
     const r = el.getBoundingClientRect();
     if (r.height >= vh * 0.30 || r.width >= 120) return true;
+    const vw = window.innerWidth || 1920;
+    if (r.height >= vh * 0.35 && r.right >= vw - 36 && r.left >= vw * 0.25) return true;
     return isPanelLikeElement(el) && (r.height >= vh * 0.18 || r.width >= 160);
   }}
 
@@ -2109,8 +2216,17 @@ def build_inject_js(assets: dict) -> bytes:
     return textLen < 16 && !hasPanelUi;
   }}
 
+  function getActiveComposerRect() {{
+    const c = typeof findActiveComposerEl === 'function' ? findActiveComposerEl() : null;
+    if (!c || !c.isConnected) return null;
+    const r = c.getBoundingClientRect();
+    return (r.width >= 200 && r.height >= 40) ? r : null;
+  }}
+
   function isRightPaneCandidate(el, vw, vh) {{
     if (!el || !el.isConnected) return false;
+    if (el.getAttribute && el.getAttribute('role') === 'tabpanel') return false;
+    if (el.closest && el.closest('article, .prose, [class*="markdown" i], pre, code')) return false;
     const sb = layoutAnchors.sidebarEl;
     if (sb && (el === sb || sb.contains(el))) return false;
     const mc = layoutAnchors.mainChatColEl;
@@ -2121,14 +2237,16 @@ def build_inject_js(assets: dict) -> bytes:
     if (!panelLike && el.querySelector && el.querySelector('[data-hk-surface="composer"], [data-hk-surface="bubble"], [data-hk-surface="card"], textarea:not(.xterm-helper-textarea)')) return false;
     const r = el.getBoundingClientRect();
     if (r.height < vh * 0.35) return false;
+    if (r.right < vw - 36) return false;
+    const compR = getActiveComposerRect();
+    if (compR && r.left < compR.right - 24) return false;
     const sbRight = (sb && sb.isConnected) ? Math.round(sb.getBoundingClientRect().right) : (lastStageLayout.left > 0 ? lastStageLayout.left : 0);
     const minRightLeft = Math.max(vw * 0.28, sbRight + 220);
     if (r.left < minRightLeft) return false;
     if (r.width < 80) {{
-      return panelLike && r.right >= vw - 40;
+      return r.right >= vw - 36 && (panelLike || hasLayoutMotion(getComputedStyle(el)) || (el.parentElement && hasLayoutMotion(getComputedStyle(el.parentElement))));
     }}
-    if (r.right < vw - 24 && !panelLike) return false;
-    return panelLike || surf === 'pane' || hasDockedRightEmbed(el, vw, vh, minRightLeft) || (r.right >= vw - 24 && r.width <= vw * 0.62);
+    return panelLike || surf === 'pane' || hasDockedRightEmbed(el, vw, vh, minRightLeft) || (r.right >= vw - 36 && r.width <= vw * 0.62);
   }}
 
   function registerGeometryCandidate(el) {{
@@ -2146,6 +2264,53 @@ def build_inject_js(assets: dict) -> bytes:
     }}
     if (list.length >= 3) list.shift();
     list.push(makeRightPaneEntry(el));
+  }}
+
+  function discoverSlidingRightPaneFromChatCol(vw, vh) {{
+    if (!document.documentElement.classList.contains('hakimi-theme-on') || !stageEl) return false;
+    if (layoutAnchors.rightPanes.length > 0 || layoutAnchors.dynamicRightPanes.length > 0) return false;
+    const sbEl = layoutAnchors.sidebarEl;
+    const chatCol = layoutAnchors.mainChatColEl;
+    if (!chatCol || !chatCol.isConnected || !chatCol.parentElement) return false;
+    const seen = new Set();
+    const candidates = [];
+    const pushCand = (el) => {{
+      if (!el || el.nodeType !== 1 || !el.isConnected || seen.has(el)) return;
+      if (HK_OWN_IDS.has(el.id) || stageEl.contains(el)) return;
+      if (sbEl && (el === sbEl || sbEl.contains(el))) return;
+      if (el === chatCol || el.contains(chatCol) || chatCol.contains(el)) return;
+      if (el.getAttribute && el.getAttribute('role') === 'tabpanel') return;
+      if (el.closest && el.closest('article, .prose, [class*="markdown" i], pre, code')) return;
+      const surf = el.getAttribute && el.getAttribute('data-hk-surface');
+      if (surf === 'stage' || surf === 'sidebar' || surf === 'chrome' || surf === 'composer' || surf === 'bubble' || surf === 'card') return;
+      if (el.querySelector && el.querySelector('[data-hk-surface="composer"], [data-hk-surface="bubble"], [data-hk-surface="card"], textarea:not(.xterm-helper-textarea)')) return;
+      seen.add(el);
+      candidates.push(el);
+    }};
+    const kids = chatCol.parentElement.children;
+    for (let i = 0; i < kids.length; i++) pushCand(kids[i]);
+    if (chatCol.parentElement.parentElement && chatCol.parentElement.parentElement !== document.body) {{
+      const gkids = chatCol.parentElement.parentElement.children;
+      for (let i = 0; i < gkids.length; i++) pushCand(gkids[i]);
+    }}
+    let found = false;
+    const compR = getActiveComposerRect();
+    const sbRight = (sbEl && sbEl.isConnected) ? Math.round(sbEl.getBoundingClientRect().right) : (lastStageLayout.left > 0 ? lastStageLayout.left : 0);
+    const minRightLeft = Math.max(vw * 0.25, sbRight + 220);
+    for (let i = 0; i < candidates.length; i++) {{
+      const c = candidates[i];
+      const r = c.getBoundingClientRect();
+      if (compR && r.left < compR.right - 24) continue;
+      if (r.height >= vh * 0.35 && r.right >= vw - 36 && r.left >= minRightLeft) {{
+        const list = layoutAnchors.dynamicRightPanes;
+        if (!list.some((item) => item.el === c)) {{
+          if (list.length >= 3) list.shift();
+          list.push(makeRightPaneEntry(c));
+        }}
+        found = true;
+      }}
+    }}
+    return found;
   }}
 
   function syncStageGeometry(runStarfield) {{
@@ -2168,12 +2333,15 @@ def build_inject_js(assets: dict) -> bytes:
       if (tr.height >= 20 && tr.bottom <= 90) stageTop = Math.max(24, Math.round(tr.bottom));
     }}
 
+    const compR = getActiveComposerRect();
     let rightPaneLeft = vw;
     const roots = layoutAnchors.rightPanes;
     for (let i = 0; i < roots.length; i++) {{
       const entry = roots[i];
       if (!entry || !entry.el || !entry.el.isConnected) continue;
+      if (entry.el.getBoundingClientRect().right < vw - 36) continue;
       const left = getPaneVisibleLeft(entry.el, entry.clipChain, vw);
+      if (compR && left < compR.right - 24) continue;
       if (left < rightPaneLeft) rightPaneLeft = left;
     }}
     const dynamicRoots = layoutAnchors.dynamicRightPanes;
@@ -2181,8 +2349,10 @@ def build_inject_js(assets: dict) -> bytes:
     for (let i = 0; i < dynamicRoots.length; i++) {{
       const entry = dynamicRoots[i];
       if (!entry || !entry.el || !entry.el.isConnected) continue;
-      dynamicRoots[dynWrite++] = entry;
+      if (entry.el.getBoundingClientRect().right < vw - 36) continue;
       const left = getPaneVisibleLeft(entry.el, entry.clipChain, vw);
+      if (compR && left < compR.right - 24) continue;
+      dynamicRoots[dynWrite++] = entry;
       if (left < rightPaneLeft) rightPaneLeft = left;
     }}
     dynamicRoots.length = dynWrite;
@@ -2192,6 +2362,7 @@ def build_inject_js(assets: dict) -> bytes:
       const sep = seps[i];
       if (!sep || !sep.isConnected) continue;
       const sr = sep.getBoundingClientRect();
+      if (compR && sr.left < compR.right - 24) continue;
       if (sr.width >= 1 && sr.width <= 20 && sr.height >= vh * 0.40 && sr.left < rightPaneLeft) {{
         rightPaneLeft = sr.left;
       }}
@@ -2200,21 +2371,27 @@ def build_inject_js(assets: dict) -> bytes:
 
     const stageW = Math.max(300, rightPaneLeft - stageLeft);
     const stageH = Math.max(300, vh - stageTop);
+    const rightOpen = rightPaneLeft < vw - 1;
+    const rightOpenP = computeRightOpenProgress(vw, rightPaneLeft);
     const changed = (
       stageLeft !== lastStageLayout.left ||
       stageTop !== lastStageLayout.top ||
       stageW !== lastStageLayout.width ||
-      stageH !== lastStageLayout.height
+      stageH !== lastStageLayout.height ||
+      rightOpenP !== lastStageLayout.rightOpenP
     );
     if (changed) {{
       stageEl.style.left = stageLeft + 'px';
       stageEl.style.top = stageTop + 'px';
       stageEl.style.width = stageW + 'px';
       stageEl.style.height = stageH + 'px';
+      stageEl.style.setProperty('--hk-right-open-p', String(rightOpenP));
+      stageEl.setAttribute('data-hk-right-open', rightOpen ? '1' : '0');
       lastStageLayout.left = stageLeft;
       lastStageLayout.top = stageTop;
       lastStageLayout.width = stageW;
       lastStageLayout.height = stageH;
+      lastStageLayout.rightOpenP = rightOpenP;
     }}
     if (runStarfield) {{
       renderCrispStarfield(stageW, stageH);
@@ -2222,6 +2399,7 @@ def build_inject_js(assets: dict) -> bytes:
     }} else {{
       syncDayPetalBounds();
     }}
+    syncSeasaltComposerDecor();
     return changed;
   }}
 
@@ -2234,21 +2412,21 @@ def build_inject_js(assets: dict) -> bytes:
     }}
     const token = ++geoTrackToken;
     const startedAt = performance.now();
-    const duration = Math.min(600, Math.max(120, Number(durationMs) || 500));
+    const duration = Math.min(600, Math.max(120, Number(durationMs) || 520));
     const deadline = startedAt + duration;
     let stableFrames = 0;
     let lastKey = '';
     const step = () => {{
       if (token !== geoTrackToken) return;
       syncStageGeometry(false);
-      const key = lastStageLayout.left + ':' + lastStageLayout.top + ':' + lastStageLayout.width + ':' + lastStageLayout.height;
+      const key = lastStageLayout.left + ':' + lastStageLayout.top + ':' + lastStageLayout.width + ':' + lastStageLayout.height + ':' + lastStageLayout.rightOpenP;
       if (key === lastKey) stableFrames++;
       else {{
         stableFrames = 0;
         lastKey = key;
       }}
       const now = performance.now();
-      if (now >= deadline || (stableFrames >= 8 && now - startedAt >= 220)) {{
+      if (now >= deadline || (stableFrames >= 8 && now - startedAt >= 200)) {{
         syncStageGeometry(true);
         scheduleScan();
         return;
@@ -2276,8 +2454,29 @@ def build_inject_js(assets: dict) -> bytes:
     }}
   }}
 
+  function isLightUiActive() {{
+    return currentTheme === 'seasalt' || (currentTheme === 'golden' && currentGoldenVariant === 'light');
+  }}
+
+  function hasContrastIssue(el, fg, checkDarkText) {{
+    if (fg && (fg.a === undefined || fg.a >= 0.35)) {{
+      if (checkDarkText ? fg.lum < 185 : fg.lum >= 215) return true;
+    }}
+    const children = el.querySelectorAll('span, p, div, strong, em, svg');
+    const limit = Math.min(children.length, 16);
+    for (let i = 0; i < limit; i++) {{
+      const ch = children[i];
+      if (!ch || (ch.tagName !== 'SVG' && !ch.textContent)) continue;
+      const cfg = parseRgbAlpha(getComputedStyle(ch).color);
+      if (cfg && (cfg.a === undefined || cfg.a >= 0.35)) {{
+        if (checkDarkText ? cfg.lum < 185 : cfg.lum >= 215) return true;
+      }}
+    }}
+    return false;
+  }}
+
   function syncDayButtonContrast() {{
-    if (!(currentTheme === 'golden' && currentGoldenVariant === 'light')) {{
+    if (!isLightUiActive()) {{
       clearDayButtonContrast();
       return;
     }}
@@ -2289,11 +2488,18 @@ def build_inject_js(assets: dict) -> bytes:
       const cs = getComputedStyle(el);
       const bg = parseRgbAlpha(cs.backgroundColor);
       const fg = parseRgbAlpha(cs.color);
+      const curAttr = el.getAttribute('data-hk-cta-fg');
       if (bg && bg.a >= 0.80 && bg.lum < 158) {{
-        if (fg && fg.lum < 185) {{
-          if (el.getAttribute('data-hk-cta-fg') !== 'light') el.setAttribute('data-hk-cta-fg', 'light');
+        if (curAttr === 'dark') el.removeAttribute('data-hk-cta-fg');
+        if (hasContrastIssue(el, fg, true)) {{
+          if (curAttr !== 'light') el.setAttribute('data-hk-cta-fg', 'light');
         }}
-      }} else if (el.hasAttribute('data-hk-cta-fg') && (!bg || bg.a < 0.80 || bg.lum >= 175)) {{
+      }} else if (bg && bg.a >= 0.80 && bg.lum >= 200) {{
+        if (curAttr === 'light') el.removeAttribute('data-hk-cta-fg');
+        if (hasContrastIssue(el, fg, false)) {{
+          if (curAttr !== 'dark') el.setAttribute('data-hk-cta-fg', 'dark');
+        }}
+      }} else if (curAttr && (!bg || bg.a < 0.80 || (curAttr === 'light' && bg.lum >= 175) || (curAttr === 'dark' && bg.lum < 185))) {{
         el.removeAttribute('data-hk-cta-fg');
       }}
     }}
@@ -2320,8 +2526,9 @@ def build_inject_js(assets: dict) -> bytes:
           }}
         }}
         if (dirty) {{
+          discoverSlidingRightPaneFromChatCol(window.innerWidth || 1920, window.innerHeight || 1080);
           syncStageGeometry(false);
-          startGeometryTrack(450);
+          startGeometryTrack(520);
           scheduleScan();
         }}
       }});
@@ -2345,7 +2552,7 @@ def build_inject_js(assets: dict) -> bytes:
 
   function scanAndLayout() {{
     if (!document.documentElement.classList.contains('hakimi-theme-on') || !stageEl) return;
-    const isGoldenLight = document.documentElement.classList.contains('hakimi-golden-light');
+    const isLightUi = document.documentElement.classList.contains('hakimi-light-ui');
     const vw = window.innerWidth || 1920;
     const vh = window.innerHeight || 1080;
     markAppRoot(vw, vh);
@@ -2359,6 +2566,7 @@ def build_inject_js(assets: dict) -> bytes:
     const separatorEls = [];
 
     const preMainChatCol = resolveMainChatCol(0, vw, vw, vh);
+    const compR = getActiveComposerRect();
     const nodes = document.body ? document.body.querySelectorAll('div, main, section, aside, nav, header, footer, article, button, form') : [];
     const maxSidebarWidth = Math.min(vw * 0.48, Math.max(540, vw * 0.45));
     for (let i = 0; i < nodes.length; i++) {{
@@ -2397,7 +2605,7 @@ def build_inject_js(assets: dict) -> bytes:
         rect.height <= 64 &&
         ((rect.left <= 30 && rect.width >= vw * 0.72) || (rect.width >= 72 && (rect.left <= 30 || rect.right >= vw - 24)))
       ) {{
-        if (curSurf === 'chrome' || parseDarkOpaqueBg(st.backgroundColor) || (isGoldenLight && parseOpaqueBg(st.backgroundColor))) {{
+        if (curSurf === 'chrome' || parseDarkOpaqueBg(st.backgroundColor) || (isLightUi && parseOpaqueBg(st.backgroundColor))) {{
           if (curSurf !== 'chrome') el.setAttribute('data-hk-surface', 'chrome');
           if (Math.round(rect.bottom) >= topChromeBottom) {{
             topChromeBottom = Math.round(rect.bottom);
@@ -2410,20 +2618,24 @@ def build_inject_js(assets: dict) -> bytes:
       const minRightLeft = Math.max(vw * 0.25, sidebarRight + 220);
       const hasChatContent = Boolean(el.querySelector('[data-hk-surface="composer"], textarea:not(.xterm-helper-textarea), [data-hk-surface="bubble"]'));
       const inMainChat = Boolean(preMainChatCol && (el === preMainChatCol || el.contains(preMainChatCol) || preMainChatCol.contains(el)));
-      if (curSurf === 'pane' && (hasChatContent || inMainChat || rect.right < vw - 24)) {{
+      const overlapsComposer = Boolean(compR && rect.left < compR.right - 24);
+      const inChatCardOrMd = Boolean(el.closest && el.closest('article, .prose, [class*="markdown" i], [role="tabpanel"]'));
+      if (curSurf === 'pane' && (hasChatContent || inMainChat || overlapsComposer || inChatCardOrMd || rect.right < vw - 36)) {{
         el.removeAttribute('data-hk-surface');
       }}
-      const dockedEmbed = !hasChatContent && !inMainChat && rect.right >= vw - 24 && hasDockedRightEmbed(el, vw, vh, minRightLeft);
+      const dockedEmbed = !hasChatContent && !inMainChat && !overlapsComposer && !inChatCardOrMd && rect.right >= vw - 36 && hasDockedRightEmbed(el, vw, vh, minRightLeft);
       if (
         !hasChatContent &&
         !inMainChat &&
+        !overlapsComposer &&
+        !inChatCardOrMd &&
         curSurf !== 'stage' &&
         curSurf !== 'bubble' &&
         curSurf !== 'card' &&
         curSurf !== 'composer' &&
         curSurf !== 'sidebar' &&
         rect.left >= minRightLeft &&
-        rect.right >= vw - 24 &&
+        rect.right >= vw - 36 &&
         (sidebarRight === 0 || rect.left > sidebarRight + 40) &&
         rect.height >= vh * 0.45 &&
         rect.width >= 180 &&
@@ -2454,15 +2666,16 @@ def build_inject_js(assets: dict) -> bytes:
       }}
 
       const isActualCtrlBtn = el.tagName === 'BUTTON' || el.getAttribute('role') === 'button' || rect.width <= 52;
-      const isTopRightWinBtnLight = isGoldenLight && rect.top <= 12 && rect.bottom <= 42 && rect.right >= vw - 180 && rect.width <= 60 && parseOpaqueBg(st.backgroundColor);
+      const isTopRightWinBtnLight = isLightUi && rect.top <= 12 && rect.bottom <= 42 && rect.right >= vw - 180 && rect.width <= 60 && parseOpaqueBg(st.backgroundColor);
       if (isActualCtrlBtn && ((rect.top <= 72 && rect.height <= 46 && rect.width <= 180 && parseDarkOpaqueBg(st.backgroundColor)) || isTopRightWinBtnLight)) {{
         if (curSurf !== 'chrome-btn') el.setAttribute('data-hk-surface', 'chrome-btn');
         continue;
       }}
 
       if (!parseDarkOpaqueBg(st.backgroundColor)) continue;
+      if (sidebarEl && sidebarEl.contains(el)) continue;
 
-      if (rect.top <= 90 && rect.height >= 22 && rect.height <= 64 && (rect.width >= 160 || (rect.width >= 96 && rect.right >= vw - 24))) {{
+      if (rect.top <= 90 && rect.height >= 22 && rect.height <= 64 && (parseFloat(st.borderRadius) <= 4 || rect.width >= vw * 0.55) && (rect.width >= 160 || (rect.width >= 96 && rect.right >= vw - 24))) {{
         if (curSurf !== 'chrome') el.setAttribute('data-hk-surface', 'chrome');
         continue;
       }}
@@ -2508,7 +2721,7 @@ def build_inject_js(assets: dict) -> bytes:
         const hasBorder = parseFloat(sst.borderTopWidth) > 0 && sst.borderTopColor !== 'rgba(0, 0, 0, 0)';
         const bgM = sst.backgroundColor && sst.backgroundColor.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)(?:,\\s*([\\d.]+))?\\)/);
         const bgAlpha = bgM ? (bgM[4] === undefined ? 1 : +bgM[4]) : 0;
-        const isNeutralBg = bgM && bgAlpha > 0.04 && Math.abs(+bgM[3] - +bgM[1]) < 16;
+        const isNeutralBg = bgM && bgAlpha > 0.04 && Math.abs(+bgM[3] - +bgM[1]) < (isLightUi ? 36 : 16);
         const isActiveHint = se.getAttribute('aria-selected') === 'true' || se.getAttribute('aria-current') === 'page' || (rad >= 6 && hasBorder && isNeutralBg);
         if (isActiveHint) {{
           if (se.getAttribute('data-hk-surface') !== 'sidebar-active') se.setAttribute('data-hk-surface', 'sidebar-active');
@@ -2527,6 +2740,7 @@ def build_inject_js(assets: dict) -> bytes:
       if (HK_OWN_IDS.has(sep.id) || stageEl.contains(sep)) continue;
       const sr = sep.getBoundingClientRect();
       if (sr.left <= sidebarRight + 40) continue;
+      if (compR && sr.left < compR.right - 24) continue;
       if (sr.height >= vh * 0.40 && sr.width >= 1 && sr.width <= 20 && sr.left >= minSepLeft && sr.right < vw - 160) {{
         separatorEls.push(sep);
         rightPaneLeft = Math.min(rightPaneLeft, Math.round(sr.left));
@@ -2547,6 +2761,7 @@ def build_inject_js(assets: dict) -> bytes:
             if (
               sr.left >= minSepLeft &&
               sr.left >= cr.right - 8 &&
+              (!compR || sr.left >= compR.right - 24) &&
               sr.right >= vw - 24 &&
               sr.height >= vh * 0.45 &&
               sr.width >= 180 &&
@@ -2649,10 +2864,11 @@ def build_inject_js(assets: dict) -> bytes:
     }}, 150);
   }}
 
-  const THEME_ORDER = ['star', 'golden', 'off'];
+  const THEME_ORDER = ['star', 'golden', 'seasalt', 'off'];
   const THEME_LABELS = {{
     star: '✦ 星轨皮肤',
     golden: '☀ 金色黄昏',
+    seasalt: '🌊 海盐信笺',
     off: '✧ 原版',
   }};
 
@@ -2678,7 +2894,7 @@ def build_inject_js(assets: dict) -> bytes:
     try {{
       const root = document.documentElement;
       const body = document.body;
-      const wantLight = (mode === 'golden' && goldenVariant === 'light') || (mode === 'off' && isNativeLightApp);
+      const wantLight = mode === 'seasalt' || (mode === 'golden' && goldenVariant === 'light') || (mode === 'off' && isNativeLightApp);
       const bootEl = document.getElementById('hakimi-boot-light');
       if (!wantLight && bootEl) bootEl.remove();
 
@@ -2697,8 +2913,10 @@ def build_inject_js(assets: dict) -> bytes:
         }}
       }}
 
-      if (mode === 'golden' && goldenVariant === 'light') {{
-        pushElectronThemeSurface('#F7EFE3', {{ color: '#F0E6D6', symbolColor: '#4E3F32' }});
+      if (mode === 'seasalt') {{
+        pushElectronThemeSurface('#EAF2F5', {{ color: '#EAF2F5', symbolColor: '#46545F' }});
+      }} else if (mode === 'golden' && goldenVariant === 'light') {{
+        pushElectronThemeSurface('#F7EFE3', {{ color: '#F7EFE3', symbolColor: '#4E3F32' }});
       }} else if (mode === 'golden') {{
         pushElectronThemeSurface('#1D1613', {{ color: '#1C1511', symbolColor: '#F4EBE1' }});
       }} else if (mode === 'star') {{
@@ -2719,7 +2937,7 @@ def build_inject_js(assets: dict) -> bytes:
     nativeThemeGuardInstalled = true;
     const enforceIfDaylight = () => {{
       if (isSyncingNativeTheme) return;
-      if (currentTheme !== 'golden' || currentGoldenVariant !== 'light') return;
+      if (!(currentTheme === 'seasalt' || (currentTheme === 'golden' && currentGoldenVariant === 'light'))) return;
       const root = document.documentElement;
       const body = document.body;
       const needsFix = (
@@ -2773,6 +2991,8 @@ def build_inject_js(assets: dict) -> bytes:
     document.documentElement.classList.toggle('hakimi-window-idle', isWindowIdle);
     syncSvgSmilAnimations();
     syncDayPetalOverlay();
+    syncSeasaltDandelionDrift();
+    syncSeasaltComposerDecor();
   }}
 
   /* ==========================================================================
@@ -3193,6 +3413,447 @@ def build_inject_js(assets: dict) -> bytes:
     }}
   }}
 
+  /* ==========================================================================
+     Seasalt Pure-Dandelion Drift & Corner Burst Controller (🌊 海盐蒲公英主轴动效)
+     ========================================================================== */
+  const SEASALT_DRIFT_TRACKS = [
+    // 4 complete/wispy/cluster puff styles + 8 single/twin seed styles = 12 full-canvas gossamer sweeps
+    {{ kind: 'puff_full',    cls: 'ss-drift-puff', w: 72, h: 72, left: '5cqw',   bottom: '12cqh', dx: '26cqw', dy: '-76cqh', arc: '-4cqw',  dur: '21.7s', delay: '-5.8s',  op: 0.94, rot0: '-12deg', rot1: '22deg',  swayAnim: 'ss-puff-spin', swayX: '16px', swayR: '20deg', swayDur: '4.8s', swayDelay: '-1.2s', riseAnim: 'ss-dand-rise-a' }},
+    {{ kind: 'seed_fan',     cls: 'ss-drift-seed', w: 48, h: 57, left: '14cqw',  bottom: '18cqh', dx: '22cqw', dy: '-70cqh', arc: '3.5cqw', dur: '16.3s', delay: '-9.4s',  op: 0.92, rot0: '-8deg',  rot1: '20deg',  swayAnim: 'ss-dand-sway', swayX: '18px', swayR: '24deg', swayDur: '3.7s', swayDelay: '-1.9s', riseAnim: 'ss-dand-rise-b' }},
+    {{ kind: 'seed_orange',  cls: 'ss-drift-seed ss-drift-orange', w: 46, h: 55, left: '21cqw', bottom: '10cqh', dx: '24cqw', dy: '-74cqh', arc: '-3.2cqw', dur: '21.1s', delay: '-14.2s', op: 0.95, rot0: '-6deg', rot1: '24deg', swayAnim: 'ss-dand-sway', swayX: '18px', swayR: '22deg', swayDur: '4.1s', swayDelay: '-0.6s', riseAnim: 'ss-dand-rise-a' }},
+    {{ kind: 'seed_breeze',  cls: 'ss-drift-seed', w: 42, h: 50, left: '4cqw',   bottom: '34cqh', dx: '20cqw', dy: '-58cqh', arc: '3.0cqw', dur: '18.9s', delay: '-3.1s',  op: 0.88, rot0: '6deg',   rot1: '-18deg', swayAnim: 'ss-dand-sway', swayX: '15px', swayR: '20deg', swayDur: '4.3s', swayDelay: '-2.5s', riseAnim: 'ss-dand-rise-b' }},
+    {{ kind: 'puff_wispy',   cls: 'ss-drift-puff', w: 62, h: 62, left: '27cqw',  bottom: '16cqh', dx: '28cqw', dy: '-72cqh', arc: '4.0cqw', dur: '24.3s', delay: '-11.6s', op: 0.92, rot0: '8deg',   rot1: '-18deg', swayAnim: 'ss-puff-spin', swayX: '15px', swayR: '22deg', swayDur: '5.2s', swayDelay: '-2.1s', riseAnim: 'ss-dand-rise-b' }},
+    {{ kind: 'seed_twin',    cls: 'ss-drift-seed', w: 50, h: 54, left: '36cqw',  bottom: '22cqh', dx: '22cqw', dy: '-64cqh', arc: '-2.8cqw',dur: '22.9s', delay: '-16.7s', op: 0.86, rot0: '-10deg', rot1: '16deg',  swayAnim: 'ss-dand-sway', swayX: '14px', swayR: '18deg', swayDur: '4.7s', swayDelay: '-0.9s', riseAnim: 'ss-dand-rise-a' }},
+    {{ kind: 'puff_cluster', cls: 'ss-drift-puff', w: 56, h: 56, left: '46cqw',  bottom: '30cqh', dx: '24cqw', dy: '-58cqh', arc: '3.5cqw', dur: '20.7s', delay: '-7.8s',  op: 0.90, rot0: '8deg',   rot1: '-18deg', swayAnim: 'ss-puff-spin', swayX: '14px', swayR: '20deg', swayDur: '4.9s', swayDelay: '-3.0s', riseAnim: 'ss-dand-rise-a' }},
+    {{ kind: 'seed_fan',     cls: 'ss-drift-seed', w: 44, h: 52, left: '61cqw',  bottom: '38cqh', dx: '18cqw', dy: '-50cqh', arc: '-2.6cqw',dur: '15.7s', delay: '-4.9s',  op: 0.90, rot0: '4deg',   rot1: '22deg',  swayAnim: 'ss-dand-sway', swayX: '16px', swayR: '24deg', swayDur: '3.5s', swayDelay: '-1.1s', riseAnim: 'ss-dand-rise-b' }},
+    {{ kind: 'seed_breeze',  cls: 'ss-drift-seed', w: 40, h: 48, left: '74cqw',  bottom: '44cqh', dx: '14cqw', dy: '-44cqh', arc: '2.2cqw', dur: '17.3s', delay: '-10.5s', op: 0.88, rot0: '-8deg',  rot1: '18deg',  swayAnim: 'ss-dand-sway', swayX: '14px', swayR: '22deg', swayDur: '3.9s', swayDelay: '-2.2s', riseAnim: 'ss-dand-rise-a' }},
+    {{ kind: 'puff_full',    cls: 'ss-drift-puff', w: 50, h: 50, left: '82cqw',  bottom: '48cqh', dx: '10cqw', dy: '-40cqh', arc: '-2.0cqw',dur: '26.3s', delay: '-15.4s', op: 0.84, rot0: '-10deg', rot1: '20deg',  swayAnim: 'ss-puff-spin', swayX: '12px', swayR: '18deg', swayDur: '5.1s', swayDelay: '-1.6s', riseAnim: 'ss-dand-rise-b' }},
+    {{ kind: 'seed_tiny',    cls: 'ss-drift-seed', w: 34, h: 40, left: '54cqw',  bottom: '16cqh', dx: '22cqw', dy: '-66cqh', arc: '3.0cqw', dur: '19.7s', delay: '-12.8s', op: 0.82, rot0: '10deg',  rot1: '-14deg', swayAnim: 'ss-dand-sway', swayX: '14px', swayR: '18deg', swayDur: '4.5s', swayDelay: '-2.8s', riseAnim: 'ss-dand-rise-a' }},
+    {{ kind: 'seed_orange',  cls: 'ss-drift-seed ss-drift-orange', w: 48, h: 57, left: '49cqw', bottom: '20cqh', dx: '24cqw', dy: '-66cqh', arc: '-3.0cqw', dur: '29.7s', delay: '-8.3s', op: 0.94, rot0: '-6deg', rot1: '24deg', swayAnim: 'ss-dand-sway', swayX: '16px', swayR: '24deg', swayDur: '3.8s', swayDelay: '-0.7s', riseAnim: 'ss-dand-rise-b' }},
+    // 4 translucent, weightless downward falling feathers (3 white shapes + 1 rare ~1/min orange feather)
+    {{ kind: 'feather_long',   cls: 'ss-drift-feather', w: 48, h: 21, left: '16cqw', top: '4cqh', dx: '-6cqw', dy: '82cqh', arc: '3.2cqw',  dur: '20.3s', delay: '-6.4s',  op: 0.66, rot0: '-12deg', rot1: '14deg',  swayAnim: 'ss-feather-sway', swayX: '24px', swayR: '22deg', swayDur: '4.9s', swayDelay: '-1.3s', riseAnim: 'ss-feather-fall' }},
+    {{ kind: 'feather_curl',   cls: 'ss-drift-feather', w: 42, h: 23, left: '64cqw', top: '3cqh', dx: '-8cqw', dy: '76cqh', arc: '-2.6cqw', dur: '23.7s', delay: '-13.1s', op: 0.60, rot0: '10deg',  rot1: '-16deg', swayAnim: 'ss-feather-sway', swayX: '22px', swayR: '24deg', swayDur: '5.4s', swayDelay: '-2.7s', riseAnim: 'ss-feather-fall' }},
+    {{ kind: 'feather_short',  cls: 'ss-drift-feather', w: 32, h: 17, left: '84cqw', top: '6cqh', dx: '-5cqw', dy: '68cqh', arc: '2.0cqw',  dur: '18.9s', delay: '-2.8s',  op: 0.48, rot0: '-8deg',  rot1: '18deg',  swayAnim: 'ss-feather-sway', swayX: '18px', swayR: '20deg', swayDur: '4.3s', swayDelay: '-0.9s', riseAnim: 'ss-feather-fall' }},
+    {{ kind: 'feather_orange', cls: 'ss-drift-feather ss-drift-feather-orange', w: 44, h: 20, left: '34cqw', top: '4cqh', dx: '-7cqw', dy: '80cqh', arc: '2.8cqw', dur: '56.0s', delay: '-9.5s', op: 0.72, rot0: '-8deg', rot1: '14deg', swayAnim: 'ss-feather-sway', swayX: '22px', swayR: '22deg', swayDur: '5.1s', swayDelay: '-1.8s', riseAnim: 'ss-feather-fall-rare' }},
+  ];
+  let ssBurstTimer = 0;
+  let ssNeedWelcomeBurst = true;
+
+  function clearSeasaltBurstTimer() {{
+    if (ssBurstTimer) {{
+      clearTimeout(ssBurstTimer);
+      ssBurstTimer = 0;
+    }}
+  }}
+
+  function clearSeasaltBurstNodes() {{
+    if (!stageEl) return;
+    const origin = stageEl.querySelector('#hakimi-stage-seasalt .ss-dandelion-burst-origin');
+    if (origin) origin.innerHTML = '';
+  }}
+
+  function isSeasaltMotionAllowed() {{
+    const reduced = Boolean(dayPetalReducedMq && dayPetalReducedMq.matches);
+    return currentTheme === 'seasalt' && !currentPerfMode && !reduced;
+  }}
+
+  function triggerSeasaltBurst(forceManual, customCount) {{
+    if (!stageEl || !isSeasaltMotionAllowed()) return 0;
+    if (!forceManual && isWindowIdle) return 0;
+    if (document.documentElement.classList.contains('ss-no-dandelion-burst')) return 0;
+    const origin = stageEl.querySelector('#hakimi-stage-seasalt .ss-dandelion-burst-origin');
+    if (!origin) return 0;
+
+    // Rustle corner stems & top-left hanging quill + letters briefly on breeze gust
+    const swayEl = stageEl.querySelector('#hakimi-stage-seasalt .ss-corner-dandelion-sway');
+    if (swayEl) {{
+      swayEl.classList.remove('ss-gust');
+      void swayEl.offsetWidth;
+      swayEl.classList.add('ss-gust');
+      setTimeout(() => swayEl.classList.remove('ss-gust'), 1400);
+    }}
+    const quillGustEl = stageEl.querySelector('#hakimi-stage-seasalt .ss-quill-gust-layer');
+    if (quillGustEl) {{
+      quillGustEl.classList.remove('ss-gust');
+      void quillGustEl.offsetWidth;
+      quillGustEl.classList.add('ss-gust');
+      setTimeout(() => quillGustEl.classList.remove('ss-gust'), 1650);
+    }}
+    const letterGustEls = stageEl.querySelectorAll('#hakimi-stage-seasalt .ss-letter-gust-layer');
+    for (let i = 0; i < letterGustEls.length; i++) {{
+      const lg = letterGustEls[i];
+      lg.classList.remove('ss-gust');
+      void lg.offsetWidth;
+      lg.classList.add('ss-gust');
+      setTimeout(() => lg.classList.remove('ss-gust'), 1720);
+    }}
+
+    const count = Number.isFinite(customCount) && customCount > 0 ? Math.min(4, Math.round(customCount)) : (Math.random() < 0.55 ? 4 : 3);
+    const kinds = ['seed_breeze', 'seed_orange', 'seed_fan', 'seed_twin'];
+    for (let i = 0; i < count; i++) {{
+      if (origin.children.length >= 8) break;
+      const k = kinds[i % kinds.length];
+      const svg = SEASALT_DRIFT_ASSETS[k] || SEASALT_DRIFT_ASSETS.seed_fan;
+      if (!svg) continue;
+      const seed = document.createElement('div');
+      seed.className = 'ss-burst-seed';
+      const sizeW = k === 'seed_twin' ? 46 : (k === 'seed_orange' ? 42 : 38);
+      const sizeH = Math.round(sizeW * (k === 'seed_twin' ? 1.08 : 1.19));
+      const durSec = 11.2 + Math.random() * 3.4;
+      const delayMs = i * 240 + Math.round(Math.random() * 140);
+      const bx1 = 68 + i * 30 + Math.round(Math.random() * 30);
+      const by1 = -(115 + i * 26 + Math.round(Math.random() * 34));
+      const bx2 = 200 + i * 48 + Math.round(Math.random() * 52);
+      const by2 = -(320 + i * 38 + Math.round(Math.random() * 64));
+      const br = 22 + Math.round(Math.random() * 24);
+      seed.style.width = sizeW + 'px';
+      seed.style.height = sizeH + 'px';
+      seed.style.setProperty('--ss-bdur', durSec.toFixed(1) + 's');
+      seed.style.setProperty('--ss-bdelay', delayMs + 'ms');
+      seed.style.setProperty('--ss-bx1', bx1 + 'px');
+      seed.style.setProperty('--ss-by1', by1 + 'px');
+      seed.style.setProperty('--ss-bx2', bx2 + 'px');
+      seed.style.setProperty('--ss-by2', by2 + 'px');
+      seed.style.setProperty('--ss-br', br + 'deg');
+      seed.style.setProperty('--ss-bop', (0.92 - i * 0.05).toFixed(2));
+      seed.style.setProperty('--ss-bsway-dur', (3.5 + i * 0.5).toFixed(1) + 's');
+      seed.innerHTML = `<div class="ss-burst-inner">${{svg}}</div>`;
+      const cleanup = () => {{
+        if (seed.parentNode) seed.parentNode.removeChild(seed);
+      }};
+      seed.addEventListener('animationend', cleanup, {{ once: true }});
+      setTimeout(cleanup, Math.ceil((durSec + 1.2) * 1000) + delayMs);
+      origin.appendChild(seed);
+    }}
+    return count;
+  }}
+
+  function scheduleSeasaltBurst() {{
+    clearSeasaltBurstTimer();
+    if (!isSeasaltMotionAllowed() || isWindowIdle) return;
+    if (document.documentElement.classList.contains('ss-no-dandelion-burst')) return;
+    const waitMs = ssNeedWelcomeBurst ? 1800 : Math.round(22000 + Math.random() * 14000);
+    ssNeedWelcomeBurst = false;
+    ssBurstTimer = setTimeout(() => {{
+      ssBurstTimer = 0;
+      triggerSeasaltBurst(false);
+      scheduleSeasaltBurst();
+    }}, waitMs);
+  }}
+
+  function syncSeasaltDandelionDrift() {{
+    if (!stageEl) return;
+    const host = stageEl.querySelector('#hakimi-stage-seasalt .ss-ambient-drift');
+    const reduced = Boolean(dayPetalReducedMq && dayPetalReducedMq.matches);
+    if (reduced) {{
+      // Reduced motion: do not load ambient drift nodes into DOM at all
+      if (host && host.children.length > 0) {{
+        host.innerHTML = '';
+        delete host.dataset.mounted;
+      }}
+      clearSeasaltBurstTimer();
+      clearSeasaltBurstNodes();
+      return;
+    }}
+    if (currentTheme !== 'seasalt' || currentPerfMode) {{
+      if (currentTheme !== 'seasalt') ssNeedWelcomeBurst = true;
+      clearSeasaltBurstTimer();
+      clearSeasaltBurstNodes();
+      return;
+    }}
+    if (host && host.dataset.mounted !== '1') {{
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < SEASALT_DRIFT_TRACKS.length; i++) {{
+        const t = SEASALT_DRIFT_TRACKS[i];
+        const svg = SEASALT_DRIFT_ASSETS[t.kind];
+        if (!svg) continue;
+        const item = document.createElement('div');
+        item.className = 'ss-drift-item ' + t.cls;
+        item.style.width = t.w + 'px';
+        item.style.height = t.h + 'px';
+        item.style.left = t.left;
+        if (t.top) {{
+          item.style.top = t.top;
+        }} else {{
+          item.style.bottom = t.bottom;
+        }}
+        item.style.setProperty('--ss-dx', t.dx);
+        item.style.setProperty('--ss-dy', t.dy);
+        item.style.setProperty('--ss-arc', t.arc);
+        item.style.setProperty('--ss-dur', t.dur);
+        item.style.setProperty('--ss-delay', t.delay);
+        item.style.setProperty('--ss-op', String(t.op));
+        item.style.setProperty('--ss-rot0', t.rot0);
+        item.style.setProperty('--ss-rot1', t.rot1);
+        item.style.setProperty('--ss-sway-anim', t.swayAnim);
+        item.style.setProperty('--ss-sway-x', t.swayX);
+        item.style.setProperty('--ss-sway-r', t.swayR);
+        item.style.setProperty('--ss-sway-dur', t.swayDur);
+        item.style.setProperty('--ss-sway-delay', t.swayDelay);
+        item.style.setProperty('--ss-rise-anim', t.riseAnim);
+        item.innerHTML = `<div class="ss-drift-inner">${{svg}}</div>`;
+        frag.appendChild(item);
+      }}
+      host.appendChild(frag);
+      host.dataset.mounted = '1';
+    }}
+    if (isWindowIdle) {{
+      clearSeasaltBurstTimer();
+    }} else {{
+      scheduleSeasaltBurst();
+    }}
+  }}
+
+  window.__seasaltDrift = {{
+    set(opts) {{
+      const o = opts || {{}};
+      const root = document.documentElement;
+      if (typeof o.puffs === 'boolean') root.classList.toggle('ss-no-puffs', !o.puffs);
+      if (typeof o.seeds === 'boolean') root.classList.toggle('ss-no-seeds', !o.seeds);
+      if (typeof o.feathers === 'boolean') root.classList.toggle('ss-no-feathers', !o.feathers);
+      if (typeof o.burst === 'boolean') root.classList.toggle('ss-no-dandelion-burst', !o.burst);
+      syncSeasaltDandelionDrift();
+      return window.__seasaltDrift.status();
+    }},
+    triggerBurst() {{
+      return triggerSeasaltBurst(true);
+    }},
+    status() {{
+      const root = document.documentElement;
+      const host = stageEl ? stageEl.querySelector('#hakimi-stage-seasalt .ss-ambient-drift') : null;
+      const origin = stageEl ? stageEl.querySelector('#hakimi-stage-seasalt .ss-dandelion-burst-origin') : null;
+      return {{
+        active: isSeasaltMotionAllowed(),
+        perfMode: currentPerfMode,
+        reducedMotion: Boolean(dayPetalReducedMq && dayPetalReducedMq.matches),
+        idle: isWindowIdle,
+        mountedCount: host ? host.children.length : 0,
+        activeBurstCount: origin ? origin.children.length : 0,
+        puffsEnabled: !root.classList.contains('ss-no-puffs'),
+        seedsEnabled: !root.classList.contains('ss-no-seeds'),
+        feathersEnabled: !root.classList.contains('ss-no-feathers'),
+        burstEnabled: !root.classList.contains('ss-no-dandelion-burst'),
+      }};
+    }},
+  }};
+
+  function findSeasaltSendBtn(comp) {{
+    if (!comp || !comp.querySelectorAll) return null;
+    const btns = comp.querySelectorAll('button[type="submit"], button[aria-label*="Send" i], button[aria-label*="发送"]');
+    for (let i = 0; i < btns.length; i++) {{
+      const b = btns[i];
+      const lbl = (b.getAttribute('aria-label') || '') + ' ' + (b.title || '');
+      if (/stop|停止/i.test(lbl)) continue;
+      const br = b.getBoundingClientRect();
+      if (br.width > 0 && br.height > 0) return b;
+    }}
+    return null;
+  }}
+
+  function findSeasaltRightAnchorBtn(comp) {{
+    const sendBtn = findSeasaltSendBtn(comp);
+    if (sendBtn) return sendBtn;
+    if (!comp || !comp.querySelectorAll) return null;
+    const r = comp.getBoundingClientRect();
+    const btns = comp.querySelectorAll('button, [role="button"]');
+    let best = null;
+    let bestRight = -Infinity;
+    for (let i = 0; i < btns.length; i++) {{
+      const b = btns[i];
+      const br = b.getBoundingClientRect();
+      if (br.width < 20 || br.height < 20) continue;
+      if (br.bottom < r.bottom - 56) continue;
+      if (br.right > bestRight) {{
+        bestRight = br.right;
+        best = b;
+      }}
+    }}
+    return best;
+  }}
+
+  function composerHasText(comp) {{
+    if (!comp) return false;
+    let hasText = false;
+    const fields = comp.querySelectorAll('textarea, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [contenteditable="true"]');
+    for (let i = 0; i < fields.length; i++) {{
+      const f = fields[i];
+      const v = typeof f.value === 'string' ? f.value : (f.textContent || '');
+      if (v.trim().length > 0) {{
+        hasText = true;
+        break;
+      }}
+    }}
+    comp.setAttribute('data-hk-ss-has-text', hasText ? '1' : '0');
+    return hasText;
+  }}
+
+  function hideSeasaltComposerDecor() {{
+    if (ssComposerBadgeEl) {{
+      ssComposerBadgeEl.style.visibility = 'hidden';
+      ssComposerBadgeEl.style.opacity = '0';
+      ssComposerBadgeEl.classList.remove('is-focused');
+    }}
+    if (ssComposerSigEl) {{
+      ssComposerSigEl.style.visibility = 'hidden';
+      ssComposerSigEl.classList.remove('is-visible', 'is-focused', 'ss-sig-stamping');
+    }}
+  }}
+
+  function syncSeasaltComposerDecor() {{
+    if (!ssComposerBadgeEl || !ssComposerSigEl) return;
+    if (currentTheme !== 'seasalt') {{
+      hideSeasaltComposerDecor();
+      return;
+    }}
+    const comp = findActiveComposerEl();
+    if (!comp) {{
+      hideSeasaltComposerDecor();
+      return;
+    }}
+    const r = comp.getBoundingClientRect();
+    if (isDayPetalOccluded(comp, r)) {{
+      hideSeasaltComposerDecor();
+      return;
+    }}
+    if (typeof ResizeObserver === 'function') {{
+      if (!ssComposerRo) {{
+        ssComposerRo = new ResizeObserver(() => {{
+          if (currentTheme === 'seasalt') syncSeasaltComposerDecor();
+        }});
+      }}
+      if (ssComposerRoTarget !== comp) {{
+        ssComposerRo.disconnect();
+        ssComposerRo.observe(comp);
+        ssComposerRoTarget = comp;
+      }}
+    }}
+
+    const isFocused = Boolean(comp.matches && comp.matches(':focus-within'));
+    composerHasText(comp);
+
+    ssComposerBadgeEl.style.left = Math.round(r.right - 44) + 'px';
+    ssComposerBadgeEl.style.top = Math.round(r.top - 11) + 'px';
+    ssComposerBadgeEl.style.visibility = 'visible';
+    ssComposerBadgeEl.style.opacity = '1';
+    ssComposerBadgeEl.classList.toggle('is-focused', isFocused);
+
+    const anchorBtn = findSeasaltRightAnchorBtn(comp);
+    if (anchorBtn) {{
+      const br = anchorBtn.getBoundingClientRect();
+      const sendMidY = (br.top + br.bottom) * 0.5;
+      const minX = r.left + 14;
+      const maxX = br.left - 8;
+      if (r.width >= 440 && maxX - minX >= 144) {{
+        const occupied = [];
+        const rowNodes = comp.querySelectorAll('button, [role="button"], [role="combobox"], a, span, svg');
+        for (let i = 0; i < rowNodes.length; i++) {{
+          const el = rowNodes[i];
+          if (el === anchorBtn || anchorBtn.contains(el)) continue;
+          const tag = (el.tagName || '').toUpperCase();
+          const role = el.getAttribute('role') || '';
+          if (el.children.length > 0 && tag !== 'BUTTON' && tag !== 'SVG' && tag !== 'A' && role !== 'button' && role !== 'combobox') continue;
+          const er = el.getBoundingClientRect();
+          if (er.width <= 0 || er.height <= 0 || er.width >= r.width * 0.55) continue;
+          if (Math.abs((er.top + er.bottom) * 0.5 - sendMidY) > 22) continue;
+          const a = Math.max(minX, er.left);
+          const b = Math.min(maxX, er.right);
+          if (b > a) occupied.push([a, b]);
+        }}
+        occupied.sort((u, v) => u[0] - v[0]);
+        const merged = [];
+        for (let i = 0; i < occupied.length; i++) {{
+          const iv = occupied[i];
+          if (!merged.length || iv[0] > merged[merged.length - 1][1] + 2) {{
+            merged.push([iv[0], iv[1]]);
+          }} else if (iv[1] > merged[merged.length - 1][1]) {{
+            merged[merged.length - 1][1] = iv[1];
+          }}
+        }}
+        let cursor = minX;
+        let gapStart = minX;
+        let gapEnd = minX;
+        for (let i = 0; i < merged.length; i++) {{
+          if (merged[i][0] - cursor > gapEnd - gapStart) {{
+            gapStart = cursor;
+            gapEnd = merged[i][0];
+          }}
+          if (merged[i][1] > cursor) cursor = merged[i][1];
+        }}
+        if (maxX - cursor > gapEnd - gapStart) {{
+          gapStart = cursor;
+          gapEnd = maxX;
+        }}
+        if (gapEnd - gapStart >= 144) {{
+          const idealLeft = r.left + (r.width - 128) * 0.5;
+          const sigLeft = Math.round(Math.max(gapStart + 8, Math.min(gapEnd - 128 - 8, idealLeft)));
+          ssComposerSigEl.style.left = sigLeft + 'px';
+          ssComposerSigEl.style.top = Math.round(br.top + (br.height - 22) * 0.5) + 'px';
+          ssComposerSigEl.style.visibility = 'visible';
+          ssComposerSigEl.classList.add('is-visible');
+          ssComposerSigEl.classList.toggle('is-focused', isFocused);
+          return;
+        }}
+      }}
+    }}
+    ssComposerSigEl.style.visibility = 'hidden';
+    ssComposerSigEl.classList.remove('is-visible', 'is-focused');
+  }}
+
+  function triggerSeasaltWaxStamp(comp) {{
+    if (currentTheme !== 'seasalt' || currentPerfMode || isWindowIdle) return false;
+    if (dayPetalReducedMq && dayPetalReducedMq.matches) return false;
+    const targetComp = comp || findActiveComposerEl();
+    if (!targetComp) return false;
+    const sendBtn = findSeasaltSendBtn(targetComp);
+    if (!sendBtn || sendBtn.disabled || sendBtn.getAttribute('aria-disabled') === 'true') return false;
+
+    sendBtn.classList.remove('ss-wax-stamping');
+    void sendBtn.offsetWidth;
+    sendBtn.classList.add('ss-wax-stamping');
+    if (ssStampBtnTimer) clearTimeout(ssStampBtnTimer);
+    ssStampBtnTimer = setTimeout(() => {{
+      sendBtn.classList.remove('ss-wax-stamping');
+      ssStampBtnTimer = 0;
+    }}, 340);
+
+    if (ssComposerSigEl && ssComposerSigEl.classList.contains('is-visible')) {{
+      ssComposerSigEl.classList.remove('ss-sig-stamping');
+      void ssComposerSigEl.offsetWidth;
+      ssComposerSigEl.classList.add('ss-sig-stamping');
+      if (ssStampSigTimer) clearTimeout(ssStampSigTimer);
+      ssStampSigTimer = setTimeout(() => {{
+        if (ssComposerSigEl) ssComposerSigEl.classList.remove('ss-sig-stamping');
+        ssStampSigTimer = 0;
+      }}, 360);
+    }}
+    const nowTs = Date.now();
+    if (nowTs - ssLastSendBreezeTs >= 1400) {{
+      ssLastSendBreezeTs = nowTs;
+      triggerSeasaltBurst(false, 2);
+    }}
+    return true;
+  }}
+
+  window.__seasaltComposer = {{
+    sync: syncSeasaltComposerDecor,
+    triggerStamp() {{
+      return triggerSeasaltWaxStamp(findActiveComposerEl());
+    }},
+    status() {{
+      const comp = findActiveComposerEl();
+      return {{
+        active: currentTheme === 'seasalt',
+        perfMode: currentPerfMode,
+        reducedMotion: Boolean(dayPetalReducedMq && dayPetalReducedMq.matches),
+        idle: isWindowIdle,
+        hasText: Boolean(comp && comp.getAttribute('data-hk-ss-has-text') === '1'),
+        focused: Boolean(comp && comp.matches && comp.matches(':focus-within')),
+        badgeVisible: Boolean(ssComposerBadgeEl && ssComposerBadgeEl.style.visibility === 'visible'),
+        sigVisible: Boolean(ssComposerSigEl && ssComposerSigEl.classList.contains('is-visible')),
+      }};
+    }},
+  }};
+
   function applyPerfMode(on) {{
     currentPerfMode = Boolean(on);
     document.documentElement.classList.toggle('hakimi-perf-mode', currentPerfMode);
@@ -3208,6 +3869,8 @@ def build_inject_js(assets: dict) -> bytes:
     }}
     syncSvgSmilAnimations();
     syncDayPetalOverlay();
+    syncSeasaltDandelionDrift();
+    syncSeasaltComposerDecor();
   }}
 
   function applyThemeState(mode, goldenVariant) {{
@@ -3216,12 +3879,15 @@ def build_inject_js(assets: dict) -> bytes:
     currentTheme = nextMode;
     currentGoldenVariant = nextVariant;
 
+    const wantLightUi = nextMode === 'seasalt' || (nextMode === 'golden' && nextVariant === 'light');
     const root = document.documentElement;
     root.classList.toggle('hakimi-theme-on', nextMode !== 'off');
     root.classList.toggle('hakimi-skin-star', nextMode === 'star');
     root.classList.toggle('hakimi-skin-golden', nextMode === 'golden');
+    root.classList.toggle('hakimi-skin-seasalt', nextMode === 'seasalt');
     root.classList.toggle('hakimi-golden-dark', nextMode === 'golden' && nextVariant === 'dark');
     root.classList.toggle('hakimi-golden-light', nextMode === 'golden' && nextVariant === 'light');
+    root.classList.toggle('hakimi-light-ui', wantLightUi);
     syncNativeTheme(nextMode, nextVariant);
 
     try {{
@@ -3236,7 +3902,7 @@ def build_inject_js(assets: dict) -> bytes:
       gBtn.textContent = nextVariant === 'light' ? '🌤 白昼' : '🌙 暖夜';
       gBtn.title = nextVariant === 'light' ? '当前：金色黄昏·白昼（已同步原生浅色，点击切暖夜）' : '当前：金色黄昏·暖夜（点击同步切白昼）';
     }}
-    if (!(nextMode === 'golden' && nextVariant === 'light')) {{
+    if (!wantLightUi) {{
       clearDayButtonContrast();
     }}
     if (nextMode !== 'off') {{
@@ -3246,6 +3912,8 @@ def build_inject_js(assets: dict) -> bytes:
     }}
     syncSvgSmilAnimations();
     syncDayPetalOverlay();
+    syncSeasaltDandelionDrift();
+    syncSeasaltComposerDecor();
   }}
 
   function mount() {{
@@ -3302,6 +3970,9 @@ def build_inject_js(assets: dict) -> bytes:
       '</div>' +
       '<div id="hakimi-stage-golden">' +
          GOLDEN_STAGE_HTML +
+      '</div>' +
+      '<div id="hakimi-stage-seasalt">' +
+         SEASALT_STAGE_HTML +
       '</div>';
     document.body.prepend(stageEl);
     starsCanvasEl = stageEl.querySelector('.hk-stars-canvas');
@@ -3331,7 +4002,7 @@ def build_inject_js(assets: dict) -> bytes:
     const btn = document.createElement('button');
     btn.id = 'hakimi-theme-toggle';
     btn.type = 'button';
-    btn.title = '循环切换独立主题：✦ 星轨皮肤 → ☀ 金色黄昏 → ✧ 原版';
+    btn.title = '循环切换独立主题：✦ 星轨皮肤 → ☀ 金色黄昏 → 🌊 海盐信笺 → ✧ 原版';
     btn.addEventListener('click', () => {{
       const idx = THEME_ORDER.indexOf(currentTheme);
       const next = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
@@ -3346,8 +4017,24 @@ def build_inject_js(assets: dict) -> bytes:
     dayPetalCanvas.setAttribute('aria-hidden', 'true');
     document.body.append(dayPetalCanvas);
 
+    ssComposerBadgeEl = document.createElement('div');
+    ssComposerBadgeEl.id = 'hakimi-ss-composer-badge';
+    ssComposerBadgeEl.setAttribute('aria-hidden', 'true');
+    ssComposerBadgeEl.innerHTML = SEASALT_COMPOSER_ASSETS.corner_badge_svg || '';
+    document.body.append(ssComposerBadgeEl);
+
+    ssComposerSigEl = document.createElement('div');
+    ssComposerSigEl.id = 'hakimi-ss-composer-sig';
+    ssComposerSigEl.setAttribute('aria-hidden', 'true');
+    ssComposerSigEl.innerHTML = SEASALT_COMPOSER_ASSETS.sig_dreams_svg || '';
+    document.body.append(ssComposerSigEl);
+
     if (dayPetalReducedMq && typeof dayPetalReducedMq.addEventListener === 'function') {{
-      dayPetalReducedMq.addEventListener('change', syncDayPetalOverlay);
+      dayPetalReducedMq.addEventListener('change', () => {{
+        syncDayPetalOverlay();
+        syncSeasaltDandelionDrift();
+        syncSeasaltComposerDecor();
+      }});
     }}
     let earPerkTimer = 0;
     const triggerHakimiEarPerk = () => {{
@@ -3363,16 +4050,49 @@ def build_inject_js(assets: dict) -> bytes:
         earPerkTimer = 0;
       }}, 900);
     }};
+    let candleJumpTimer = 0;
+    const triggerGoldenNightCandleJump = () => {{
+      if (currentTheme !== 'golden' || currentGoldenVariant !== 'dark' || currentPerfMode || isWindowIdle || !stageEl) return;
+      if (dayPetalReducedMq && dayPetalReducedMq.matches) return;
+      const halo = stageEl.querySelector('#hakimi-stage-golden .gh-candle-halo-group');
+      if (!halo) return;
+      halo.classList.remove('gh-candle-jump');
+      void halo.offsetWidth;
+      halo.classList.add('gh-candle-jump');
+      if (candleJumpTimer) clearTimeout(candleJumpTimer);
+      candleJumpTimer = setTimeout(() => {{
+        halo.classList.remove('gh-candle-jump');
+        candleJumpTimer = 0;
+      }}, 700);
+    }};
     document.addEventListener('input', (ev) => {{
       const t = ev.target;
-      if (t && t.closest && t.closest('[data-hk-surface="composer"], .surface-composer')) {{
+      const comp = t && t.closest && t.closest('[data-hk-surface="composer"], .surface-composer');
+      if (comp) {{
         puffDayPetals(2);
+        syncSeasaltComposerDecor();
+      }}
+    }}, true);
+    document.addEventListener('focusin', (ev) => {{
+      const t = ev.target;
+      if (currentTheme === 'seasalt' || (t && t.closest && t.closest('[data-hk-surface="composer"], .surface-composer'))) {{
+        syncSeasaltComposerDecor();
+      }}
+    }}, true);
+    document.addEventListener('focusout', (ev) => {{
+      if (currentTheme === 'seasalt') {{
+        syncSeasaltComposerDecor();
+        requestAnimationFrame(syncSeasaltComposerDecor);
       }}
     }}, true);
     document.addEventListener('keydown', (ev) => {{
-      if (ev && ev.key === 'Enter' && !ev.shiftKey && ev.target && ev.target.closest && ev.target.closest('[data-hk-surface="composer"], .surface-composer')) {{
+      const comp = ev && ev.target && ev.target.closest && ev.target.closest('[data-hk-surface="composer"], .surface-composer');
+      if (ev && ev.key === 'Enter' && !ev.shiftKey && comp) {{
         puffDayPetals(9);
         triggerHakimiEarPerk();
+        triggerGoldenNightCandleJump();
+        if (composerHasText(comp)) triggerSeasaltWaxStamp(comp);
+        syncSeasaltComposerDecor();
       }}
     }}, true);
 
@@ -3381,6 +4101,8 @@ def build_inject_js(assets: dict) -> bytes:
     applyPerfMode(readSavedPerfMode());
     syncWindowIdleState();
     syncDayPetalOverlay();
+    syncSeasaltDandelionDrift();
+    syncSeasaltComposerDecor();
     document.addEventListener('visibilitychange', syncWindowIdleState);
     window.addEventListener('blur', syncWindowIdleState);
     window.addEventListener('focus', syncWindowIdleState);
@@ -3401,14 +4123,22 @@ def build_inject_js(assets: dict) -> bytes:
     document.addEventListener('keydown', (ev) => {{
       if (!ev || ev.repeat || isOwnNode(ev.target)) return;
       if (ev.ctrlKey || ev.metaKey || ev.altKey) {{
-        startGeometryTrack(450);
+        startGeometryTrack(520);
         scheduleScan();
       }}
     }}, true);
 
     document.addEventListener('click', (ev) => {{
       if (ev.target && isOwnNode(ev.target)) return;
-      startGeometryTrack(450);
+      const comp = ev.target && ev.target.closest && ev.target.closest('[data-hk-surface="composer"], .surface-composer');
+      if (comp) {{
+        const sendBtn = findSeasaltSendBtn(comp);
+        if (sendBtn && (sendBtn === ev.target || sendBtn.contains(ev.target)) && composerHasText(comp)) {{
+          if (currentTheme === 'seasalt') triggerSeasaltWaxStamp(comp);
+          else if (currentTheme === 'golden' && currentGoldenVariant === 'dark') triggerGoldenNightCandleJump();
+        }}
+      }}
+      startGeometryTrack(520);
       scheduleScan();
     }}, {{ passive: true, capture: true }});
 
@@ -3416,15 +4146,16 @@ def build_inject_js(assets: dict) -> bytes:
       const target = ev.target;
       if (!target || target.nodeType !== 1 || isOwnNode(target)) return;
       const now = performance.now();
-      if (ev.type === 'transitionrun' && now - lastGeoEventTs < 40) return;
+      if ((ev.type === 'transitionrun' || ev.type === 'animationstart') && now - lastGeoEventTs < 40) return;
       lastGeoEventTs = now;
       const vh = window.innerHeight || 1080;
       if (!isLayoutSizedTransitionTarget(target, vh)) return;
       registerGeometryCandidate(target);
       syncStageGeometry(false);
-      startGeometryTrack(450);
+      startGeometryTrack(520);
     }};
     document.addEventListener('transitionrun', handleLayoutTransition, true);
+    document.addEventListener('animationstart', handleLayoutTransition, true);
     document.addEventListener('transitionend', handleLayoutTransition, true);
     document.addEventListener('animationend', handleLayoutTransition, true);
 
@@ -3442,8 +4173,14 @@ def build_inject_js(assets: dict) -> bytes:
             const added = rec.addedNodes[j];
             if (isOwnNode(added)) continue;
             hasExternal = true;
-            if (added.nodeType === 1 && (isPanelLikeElement(added) || isRightPaneCandidate(added, vw, vh))) {{
-              layoutDirty = true;
+            if (added.nodeType === 1) {{
+              if (isPanelLikeElement(added) || isRightPaneCandidate(added, vw, vh)) {{
+                registerGeometryCandidate(added);
+                layoutDirty = true;
+              }} else if (added.parentElement && isRightPaneCandidate(added.parentElement, vw, vh)) {{
+                registerGeometryCandidate(added.parentElement);
+                layoutDirty = true;
+              }}
             }}
           }}
           if (!hasExternal) {{
@@ -3460,12 +4197,16 @@ def build_inject_js(assets: dict) -> bytes:
           if (layoutMutationAttrs.has(attr) && !isLargeLayoutMutationTarget(rec.target, vh)) continue;
           needScan = true;
           if (isLargeLayoutMutationTarget(rec.target, vh) || isPanelLikeElement(rec.target)) {{
+            registerGeometryCandidate(rec.target);
             layoutDirty = true;
           }}
         }}
       }}
       if (needScan) {{
-        if (layoutDirty) startGeometryTrack(450);
+        if (layoutDirty) {{
+          syncStageGeometry(false);
+          startGeometryTrack(520);
+        }}
         scheduleScan();
       }}
     }});
@@ -3693,7 +4434,7 @@ def main():
     if action in ("install", "dry-run"):
         assets = load_assets()
         inject_js = build_inject_js(assets)
-        print(f"双皮肤独立切换注入包已就绪（✦ 星轨 + ☀ 金色黄昏）：{len(inject_js) / 1024:.1f} KB")
+        print(f"三皮肤独立切换注入包已就绪（✦ 星轨 + ☀ 金色黄昏 + 🌊 海盐信笺）：{len(inject_js) / 1024:.1f} KB")
 
     if action == "dry-run":
         installed = transform_asar(before, "install", inject_js=inject_js)
@@ -3730,7 +4471,7 @@ def main():
         tmp.unlink(missing_ok=True)
 
     if action == "install":
-        print("✨ 三态主题皮肤（✦ 星轨皮肤 / ☀ 金色黄昏[暖夜·白昼] / ✧ 原版）安装完成！重新打开 Antigravity 即可生效。")
+        print("✨ 四态主题切换（✦ 星轨皮肤 / ☀ 金色黄昏[暖夜·白昼] / 🌊 海盐信笺 / ✧ 原版）安装完成！重新打开 Antigravity 即可生效。")
     else:
         print("✨ 已 100% 无损卸载皮肤！重新打开 Antigravity 即可恢复原版。")
 
