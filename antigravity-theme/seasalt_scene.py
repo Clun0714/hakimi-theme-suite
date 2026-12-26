@@ -1547,7 +1547,7 @@ html.hakimi-skin-seasalt.hakimi-light-ui .surface-composer :is(textarea, [conten
 }
 
 /* 36x36px Daisy Wax Seal Send Button (excludes Stop button) */
-html.hakimi-skin-seasalt.hakimi-light-ui :is([data-hk-surface="composer"], .surface-composer) :is(button[type="submit"], button[aria-label*="Send" i], button[aria-label*="发送"]):not([aria-label*="Stop" i]):not([aria-label*="停止"]) {
+html.hakimi-skin-seasalt.hakimi-light-ui :is([data-hk-surface="composer"], .surface-composer) button[data-hk-send-btn="1"] {
   min-width: 36px !important;
   min-height: 36px !important;
   width: 36px !important;
@@ -1563,24 +1563,24 @@ html.hakimi-skin-seasalt.hakimi-light-ui :is([data-hk-surface="composer"], .surf
   opacity: 1 !important;
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
-html.hakimi-skin-seasalt.hakimi-light-ui :is([data-hk-surface="composer"], .surface-composer) :is(button[type="submit"], button[aria-label*="Send" i], button[aria-label*="发送"]):not([aria-label*="Stop" i]):not([aria-label*="停止"]):is(:hover, :active, :not([disabled]):hover) {
+html.hakimi-skin-seasalt.hakimi-light-ui :is([data-hk-surface="composer"], .surface-composer) button[data-hk-send-btn="1"]:is(:hover, :active, :not([disabled]):hover) {
   background-color: transparent !important;
   border-color: transparent !important;
 }
-html.hakimi-skin-seasalt.hakimi-light-ui :is([data-hk-surface="composer"], .surface-composer)[data-hk-ss-has-text="1"] :is(button[type="submit"], button[aria-label*="Send" i], button[aria-label*="发送"]):not([aria-label*="Stop" i]):not([aria-label*="停止"]):not([disabled]):not([aria-disabled="true"]) {
+html.hakimi-skin-seasalt.hakimi-light-ui :is([data-hk-surface="composer"], .surface-composer)[data-hk-ss-has-text="1"] button[data-hk-send-btn="1"]:not([disabled]):not([aria-disabled="true"]) {
   background-color: transparent !important;
   background-image: url("__WAX_ACTIVE__") !important;
 }
-html.hakimi-skin-seasalt.hakimi-light-ui :is([data-hk-surface="composer"], .surface-composer)[data-hk-ss-has-text="1"] :is(button[type="submit"], button[aria-label*="Send" i], button[aria-label*="发送"]):not([aria-label*="Stop" i]):not([aria-label*="停止"]):not([disabled]):not([aria-disabled="true"]):hover {
+html.hakimi-skin-seasalt.hakimi-light-ui :is([data-hk-surface="composer"], .surface-composer)[data-hk-ss-has-text="1"] button[data-hk-send-btn="1"]:not([disabled]):not([aria-disabled="true"]):hover {
   background-color: transparent !important;
   transform: scale(1.04);
 }
-html.hakimi-skin-seasalt.hakimi-light-ui :is([data-hk-surface="composer"], .surface-composer) :is(button[type="submit"], button[aria-label*="Send" i], button[aria-label*="发送"]):not([aria-label*="Stop" i]):not([aria-label*="停止"]) > svg,
-html.hakimi-skin-seasalt.hakimi-light-ui :is([data-hk-surface="composer"], .surface-composer) :is(button[type="submit"], button[aria-label*="Send" i], button[aria-label*="发送"]):not([aria-label*="Stop" i]):not([aria-label*="停止"]) svg {
+html.hakimi-skin-seasalt.hakimi-light-ui :is([data-hk-surface="composer"], .surface-composer) button[data-hk-send-btn="1"] > svg,
+html.hakimi-skin-seasalt.hakimi-light-ui :is([data-hk-surface="composer"], .surface-composer) button[data-hk-send-btn="1"] svg {
   opacity: 0 !important;
   pointer-events: none !important;
 }
-html.hakimi-skin-seasalt.hakimi-light-ui :is([data-hk-surface="composer"], .surface-composer) :is(button[type="submit"], button[aria-label*="Send" i], button[aria-label*="发送"]):not([aria-label*="Stop" i]):not([aria-label*="停止"]):focus-visible {
+html.hakimi-skin-seasalt.hakimi-light-ui :is([data-hk-surface="composer"], .surface-composer) button[data-hk-send-btn="1"]:focus-visible {
   outline: none !important;
   box-shadow: 0 0 0 2.5px #fdfbf7, 0 0 0 4.5px #d96b38 !important;
 }
@@ -1664,7 +1664,7 @@ html.hakimi-perf-mode.hakimi-skin-seasalt .surface-composer,
 html.hakimi-perf-mode.hakimi-skin-seasalt [data-hk-surface="composer"],
 html.hakimi-perf-mode.hakimi-skin-seasalt #hakimi-ss-composer-badge,
 html.hakimi-perf-mode.hakimi-skin-seasalt #hakimi-ss-composer-sig,
-html.hakimi-perf-mode.hakimi-skin-seasalt :is([data-hk-surface="composer"], .surface-composer) :is(button[type="submit"], button[aria-label*="Send" i], button[aria-label*="发送"]) {
+html.hakimi-perf-mode.hakimi-skin-seasalt :is([data-hk-surface="composer"], .surface-composer) button[data-hk-send-btn="1"] {
   transition: none !important;
   animation: none !important;
 }
@@ -1673,7 +1673,7 @@ html.hakimi-perf-mode.hakimi-skin-seasalt :is([data-hk-surface="composer"], .sur
   html.hakimi-skin-seasalt [data-hk-surface="composer"],
   html.hakimi-skin-seasalt #hakimi-ss-composer-badge,
   html.hakimi-skin-seasalt #hakimi-ss-composer-sig,
-  html.hakimi-skin-seasalt :is([data-hk-surface="composer"], .surface-composer) :is(button[type="submit"], button[aria-label*="Send" i], button[aria-label*="发送"]) {
+  html.hakimi-skin-seasalt :is([data-hk-surface="composer"], .surface-composer) button[data-hk-send-btn="1"] {
     transition: none !important;
     animation: none !important;
   }

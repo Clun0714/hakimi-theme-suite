@@ -1305,22 +1305,16 @@ html.hakimi-light-ui [data-hk-surface="composer"] [role="combobox"]:hover {
   color: var(--gh-day-ink);
 }
 /* 发送按钮 / 主强调按钮：焦橙背景 + 亮奶油文字与图标 */
-html.hakimi-light-ui [data-hk-surface="composer"] button[type="submit"]:not([disabled]),
-html.hakimi-light-ui [data-hk-surface="composer"] button[aria-label*="Send" i]:not([disabled]),
-html.hakimi-light-ui [data-hk-surface="composer"] button[aria-label*="发送"]:not([disabled]) {
+html.hakimi-light-ui [data-hk-surface="composer"] button[data-hk-send-btn="1"]:not([disabled]) {
   background-color: var(--gh-day-accent) !important;
   color: var(--gh-day-accent-fg) !important;
   border-color: var(--gh-day-accent) !important;
 }
-html.hakimi-light-ui [data-hk-surface="composer"] button[type="submit"]:not([disabled]):hover,
-html.hakimi-light-ui [data-hk-surface="composer"] button[aria-label*="Send" i]:not([disabled]):hover,
-html.hakimi-light-ui [data-hk-surface="composer"] button[aria-label*="发送"]:not([disabled]):hover {
+html.hakimi-light-ui [data-hk-surface="composer"] button[data-hk-send-btn="1"]:not([disabled]):hover {
   background-color: var(--gh-day-accent-hover) !important;
   color: var(--gh-day-accent-fg) !important;
 }
-html.hakimi-light-ui [data-hk-surface="composer"] button[type="submit"] svg,
-html.hakimi-light-ui [data-hk-surface="composer"] button[aria-label*="Send" i] svg,
-html.hakimi-light-ui [data-hk-surface="composer"] button[aria-label*="发送"] svg {
+html.hakimi-light-ui [data-hk-surface="composer"] button[data-hk-send-btn="1"] svg {
   color: var(--gh-day-accent-fg) !important;
 }
 

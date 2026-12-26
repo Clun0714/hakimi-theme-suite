@@ -273,6 +273,32 @@ html.hakimi-theme-on #hakimi-theme-stage {
   visibility: visible;
 }
 
+#hakimi-top-chrome-bg {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  display: none;
+}
+html.hakimi-theme-on #hakimi-top-chrome-bg {
+  display: block;
+}
+html.hakimi-skin-star #hakimi-top-chrome-bg {
+  background: #13122b !important;
+  border-bottom: 1px solid rgba(186, 174, 240, 0.14);
+}
+html.hakimi-skin-golden.hakimi-golden-dark #hakimi-top-chrome-bg {
+  background: #1c1511 !important;
+  border-bottom: 1px solid rgba(217, 168, 74, 0.16);
+}
+html.hakimi-light-ui #hakimi-top-chrome-bg {
+  background: var(--gh-day-bg) !important;
+  border-bottom: 1px solid var(--gh-day-border);
+}
+
 #hakimi-stage-star {
   position: absolute;
   inset: 0;
@@ -391,15 +417,17 @@ html.hakimi-skin-star #hakimi-stage-star {
   filter: drop-shadow(0 0 9px rgba(232, 150, 220, 0.22));
 }
 
-/* Left-middle floating hourglass vignette */
+/* Left-middle floating hourglass vignette (tucks & softens when right pane narrows chat stage) */
 #hakimi-theme-stage .hk-hourglass-unit {
   position: absolute;
-  left: 12.8cqw;
+  left: calc(12.8cqw - var(--hk-right-open-p, 0) * 6.2cqw);
   top: 52cqh;
-  width: min(21cqh, 14.5cqw);
-  height: min(21cqh, 14.5cqw);
+  width: calc(min(21cqh, 14.5cqw) * (1 - var(--hk-right-open-p, 0) * 0.16));
+  height: calc(min(21cqh, 14.5cqw) * (1 - var(--hk-right-open-p, 0) * 0.16));
+  opacity: calc(1 - var(--hk-right-open-p, 0) * 0.62);
   transform: translate(-50%, -50%);
   pointer-events: none;
+  transition: left 0.28s ease, opacity 0.28s ease;
 }
 #hakimi-theme-stage .hk-hg-thread {
   position: absolute;
@@ -772,8 +800,8 @@ html.hakimi-theme-on [data-hk-surface="fade"] {
 
 /* Top bars, tab bars, window controls: unified deep starry-indigo (Star-Orbit ONLY) */
 html.hakimi-skin-star [data-hk-surface="chrome"] {
-  background: rgba(18, 17, 42, 0.94) !important;
-  background-color: rgba(18, 17, 42, 0.94) !important;
+  background: #13122b !important;
+  background-color: #13122b !important;
   border-color: rgba(186, 174, 240, 0.14) !important;
 }
 html.hakimi-skin-star [data-hk-surface="chrome-btn"] {
@@ -826,8 +854,8 @@ html.hakimi-skin-star {
   --vscode-breadcrumb-background: #13122b !important;
 }
 html.hakimi-skin-star [data-hk-surface="pane"] {
-  background: rgba(17, 16, 40, 0.98) !important;
-  background-color: rgba(17, 16, 40, 0.98) !important;
+  background: #13122b !important;
+  background-color: #13122b !important;
   border-color: rgba(186, 174, 240, 0.16) !important;
   border-left: 1px solid rgba(186, 174, 240, 0.16) !important;
 }
@@ -897,8 +925,8 @@ html.hakimi-skin-star [data-hk-surface="bubble"] {
 /* Top-right theme control pills */
 #hakimi-theme-controls {
   position: fixed;
-  top: 5px;
-  right: 148px;
+  top: 12px;
+  right: 224px;
   z-index: 99999;
   display: inline-flex;
   align-items: center;
@@ -911,13 +939,13 @@ html.hakimi-skin-star [data-hk-surface="bubble"] {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 22px;
-  padding: 0 9px;
+  height: 24px;
+  padding: 0 10px;
   border-radius: 999px;
   border: 1px solid rgba(236, 212, 162, 0.34);
   background: rgba(20, 18, 46, 0.68);
   color: rgba(244, 228, 198, 0.90);
-  font-size: 11px;
+  font-size: 11.5px;
   line-height: 1;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   cursor: pointer;
@@ -930,7 +958,7 @@ html.hakimi-skin-star [data-hk-surface="bubble"] {
 #hakimi-golden-mode-toggle,
 #hakimi-perf-toggle {
   display: none;
-  padding: 0 8px;
+  padding: 0 9px;
 }
 html.hakimi-skin-golden #hakimi-golden-mode-toggle,
 html.hakimi-theme-on #hakimi-perf-toggle {
@@ -1567,6 +1595,7 @@ def build_inject_js(assets: dict) -> bytes:
   const SKIP_ROLES = new Set(['dialog','alertdialog','menu','menubar','listbox','tooltip','combobox']);
   const HK_OWN_IDS = new Set([
     'hakimi-theme-stage',
+    'hakimi-top-chrome-bg',
     'hakimi-stage-star',
     'hakimi-stage-golden',
     'hakimi-stage-seasalt',
@@ -1588,6 +1617,7 @@ def build_inject_js(assets: dict) -> bytes:
   let ssStampSigTimer = 0;
   let ssLastSendBreezeTs = 0;
   let stageEl = null;
+  let topChromeBgEl = null;
   let controlsEl = null;
   let starsCanvasEl = null;
   let lastStarKey = '';
@@ -1901,14 +1931,51 @@ def build_inject_js(assets: dict) -> bytes:
 
   function parseDarkOpaqueBg(bgStr) {{
     if (!bgStr || bgStr === 'transparent' || bgStr === 'rgba(0, 0, 0, 0)') return false;
-    const m = bgStr.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)(?:,\\s*([\\d.]+))?\\)/);
-    if (!m) return false;
-    const r = +m[1], g = +m[2], b = +m[3], a = m[4] === undefined ? 1 : +m[4];
-    if (a <= 0.72) return false;
-    if (r < 58 && g < 58 && b < 68 && (b - r < 14)) return true;
-    if (currentTheme === 'star' && r < 48 && g < 48 && b < 80 && b >= r) return true;
     const acceptLight = isNativeLightApp || isLightUiActive();
-    if (acceptLight && r >= 198 && g >= 202 && b >= 190 && (Math.max(r, g, b) - Math.min(r, g, b)) <= 42) return true;
+    const m = bgStr.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)(?:,\\s*([\\d.]+))?\\)/);
+    if (m) {{
+      const r = +m[1], g = +m[2], b = +m[3], a = m[4] === undefined ? 1 : +m[4];
+      if (a <= 0.72) return false;
+      if (r < 58 && g < 58 && b < 68 && (b - r < 14)) return true;
+      if (currentTheme === 'star' && r < 48 && g < 48 && b < 80 && b >= r) return true;
+      if (acceptLight && r >= 198 && g >= 202 && b >= 190 && (Math.max(r, g, b) - Math.min(r, g, b)) <= 42) return true;
+      return false;
+    }}
+    const ms = bgStr.match(/color\\(srgb\\s+([\\d.]+)\\s+([\\d.]+)\\s+([\\d.]+)(?:\\s*\\/\\s*([\\d.]+%?))?\\)/i);
+    if (ms) {{
+      const aRaw = ms[4];
+      const a = aRaw === undefined ? 1 : (aRaw.endsWith('%') ? parseFloat(aRaw) / 100 : parseFloat(aRaw));
+      if (a <= 0.72) return false;
+      const r = parseFloat(ms[1]) * 255;
+      const g = parseFloat(ms[2]) * 255;
+      const b = parseFloat(ms[3]) * 255;
+      if (r < 58 && g < 58 && b < 68 && (b - r < 14)) return true;
+      if (currentTheme === 'star' && r < 48 && g < 48 && b < 80 && b >= r) return true;
+      if (acceptLight && r >= 198 && g >= 202 && b >= 190 && (Math.max(r, g, b) - Math.min(r, g, b)) <= 42) return true;
+      return false;
+    }}
+    const mo = bgStr.match(/oklch\\(\\s*([\\d.]+%?)\\s+([\\d.]+)\\s+[\\d.]+(?:deg)?(?:\\s*\\/\\s*([\\d.]+%?))?\\s*\\)/i);
+    if (mo) {{
+      const aRaw = mo[3];
+      const a = aRaw === undefined ? 1 : (aRaw.endsWith('%') ? parseFloat(aRaw) / 100 : parseFloat(aRaw));
+      if (a <= 0.72) return false;
+      const l = mo[1].endsWith('%') ? parseFloat(mo[1]) / 100 : parseFloat(mo[1]);
+      const c = parseFloat(mo[2]);
+      if (l < 0.34 && c < 0.055) return true;
+      if (acceptLight && l > 0.84 && c < 0.045) return true;
+      return false;
+    }}
+    const ml = bgStr.match(/oklab\\(\\s*([\\d.]+%?)\\s+(-?[\\d.]+)\\s+(-?[\\d.]+)(?:\\s*\\/\\s*([\\d.]+%?))?\\s*\\)/i);
+    if (ml) {{
+      const aRaw = ml[4];
+      const a = aRaw === undefined ? 1 : (aRaw.endsWith('%') ? parseFloat(aRaw) / 100 : parseFloat(aRaw));
+      if (a <= 0.72) return false;
+      const l = ml[1].endsWith('%') ? parseFloat(ml[1]) / 100 : parseFloat(ml[1]);
+      const c = Math.hypot(parseFloat(ml[2]), parseFloat(ml[3]));
+      if (l < 0.34 && c < 0.055) return true;
+      if (acceptLight && l > 0.84 && c < 0.045) return true;
+      return false;
+    }}
     return false;
   }}
 
@@ -2204,10 +2271,25 @@ def build_inject_js(assets: dict) -> bytes:
     const bgStr = st ? st.backgroundColor : getComputedStyle(el).backgroundColor;
     if (parseDarkOpaqueBg(bgStr)) return false;
     if (hasDockedRightEmbed(el, vw, vh, minLeft)) return false;
-    if (el.querySelector && el.querySelector(
-      'input[type="url"], input[placeholder*="http" i], input[placeholder*="URL" i], input[placeholder*="Search or enter" i], [aria-label*="Reload" i], [aria-label*="Refresh" i], [data-wcv], [class*="browser-view" i], [class*="webcontents" i]'
-    )) {{
-      return true;
+    if (el.querySelectorAll) {{
+      const urlInputs = el.querySelectorAll('input[type="url"], input[placeholder*="http" i], input[placeholder*="URL" i], input[placeholder*="Search or enter" i]');
+      for (let i = 0; i < urlInputs.length; i++) {{
+        const u = urlInputs[i];
+        const ur = u.getBoundingClientRect();
+        const ust = getComputedStyle(u);
+        if (ur.width >= 80 && ur.height >= 18 && ust.display !== 'none' && ust.visibility !== 'hidden') {{
+          return true;
+        }}
+      }}
+      const wcvNodes = el.querySelectorAll('[data-wcv], [class*="browser-view" i], [class*="webcontents" i]');
+      for (let i = 0; i < wcvNodes.length; i++) {{
+        const w = wcvNodes[i];
+        const wr = w.getBoundingClientRect();
+        const wst = getComputedStyle(w);
+        if (wr.width >= 180 && wr.height >= 160 && wst.display !== 'none' && wst.visibility !== 'hidden') {{
+          return true;
+        }}
+      }}
     }}
     const textLen = (el.innerText || '').trim().length;
     const hasPanelUi = Boolean(el.querySelector && el.querySelector(
@@ -2313,7 +2395,86 @@ def build_inject_js(assets: dict) -> bytes:
     return found;
   }}
 
+  function syncControlsPosition() {{
+    if (!controlsEl || !document.body) return;
+    const vw = window.innerWidth || 1920;
+
+    let stageTop = 48;
+    const topChromeEl = layoutAnchors.topChromeEl;
+    if (topChromeEl && topChromeEl.isConnected) {{
+      const tr = topChromeEl.getBoundingClientRect();
+      if (tr.height >= 20 && tr.bottom <= 90) stageTop = Math.round(tr.bottom);
+    }}
+
+    let sidebarRight = 0;
+    const sidebarEl = layoutAnchors.sidebarEl;
+    if (sidebarEl && sidebarEl.isConnected) {{
+      const sr = sidebarEl.getBoundingClientRect();
+      if (sr.width >= 1 && sr.height >= 1) sidebarRight = Math.max(0, Math.round(sr.right));
+    }}
+
+    const maxBarBottom = Math.min(76, Math.max(58, stageTop + 10));
+    const minLeft = Math.max(sidebarRight + 24, vw * 0.36);
+    const items = [];
+    const cands = document.body.querySelectorAll('button, a, [role="button"]');
+    for (let i = 0; i < cands.length; i++) {{
+      const el = cands[i];
+      if (HK_OWN_IDS.has(el.id)) continue;
+      if (stageEl && stageEl.contains(el)) continue;
+      if (controlsEl.contains(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 16 || r.width > 260 || r.height < 16 || r.height > 44) continue;
+      if (r.top < 0 || r.bottom > maxBarBottom) continue;
+      if (r.left < minLeft) continue;
+      const st = getComputedStyle(el);
+      if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) < 0.05) continue;
+      items.push({{ left: r.left, right: r.right, cy: r.top + r.height / 2 }});
+    }}
+
+    items.sort((a, b) => b.right - a.right);
+    let foundCluster = false;
+    let clusterLeft = vw;
+    const clusterCenters = [];
+    for (let i = 0; i < items.length; i++) {{
+      const it = items[i];
+      if (!foundCluster) {{
+        if (vw - it.right <= 200) {{
+          foundCluster = true;
+          clusterLeft = it.left;
+          clusterCenters.push(it.cy);
+        }}
+      }} else if (clusterLeft - it.right <= 96) {{
+        clusterLeft = Math.min(clusterLeft, it.left);
+        clusterCenters.push(it.cy);
+      }} else {{
+        break;
+      }}
+    }}
+
+    const rawRight = foundCluster ? Math.round(vw - clusterLeft + 12) : 152;
+    const ctrlW = Math.round(controlsEl.getBoundingClientRect().width) || 190;
+    const maxRight = Math.max(12, vw - sidebarRight - ctrlW - 16);
+    const nextRight = Math.max(12, Math.min(rawRight, maxRight)) + 'px';
+
+    const ctrlH = Math.round(controlsEl.getBoundingClientRect().height) || 24;
+    let centerY;
+    if (clusterCenters.length > 0) {{
+      clusterCenters.sort((a, b) => a - b);
+      const mid = Math.floor(clusterCenters.length / 2);
+      centerY = clusterCenters.length % 2 === 1
+        ? clusterCenters[mid]
+        : (clusterCenters[mid - 1] + clusterCenters[mid]) / 2;
+    }} else {{
+      centerY = stageTop / 2;
+    }}
+    const nextTop = Math.max(4, Math.round(centerY - ctrlH / 2)) + 'px';
+
+    if (controlsEl.style.right !== nextRight) controlsEl.style.right = nextRight;
+    if (controlsEl.style.top !== nextTop) controlsEl.style.top = nextTop;
+  }}
+
   function syncStageGeometry(runStarfield) {{
+    syncControlsPosition();
     if (!document.documentElement.classList.contains('hakimi-theme-on') || !stageEl) return false;
     const vw = window.innerWidth || 1920;
     const vh = window.innerHeight || 1080;
@@ -2331,6 +2492,26 @@ def build_inject_js(assets: dict) -> bytes:
     if (topChromeEl && topChromeEl.isConnected) {{
       const tr = topChromeEl.getBoundingClientRect();
       if (tr.height >= 20 && tr.bottom <= 90) stageTop = Math.max(24, Math.round(tr.bottom));
+    }} else if (document.body) {{
+      let maxBtnBottom = 0;
+      const tbBtns = document.body.querySelectorAll('button, a, [role="button"]');
+      for (let i = 0; i < tbBtns.length; i++) {{
+        const el = tbBtns[i];
+        if (HK_OWN_IDS.has(el.id)) continue;
+        if (stageEl && stageEl.contains(el)) continue;
+        if (controlsEl && controlsEl.contains(el)) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width >= 16 && r.width <= 260 && r.height >= 16 && r.height <= 44 && r.top >= 0 && r.bottom <= 60 && r.right >= vw - 220) {{
+          if (r.bottom > maxBtnBottom) maxBtnBottom = r.bottom;
+        }}
+      }}
+      if (maxBtnBottom > 0) {{
+        stageTop = Math.max(34, Math.min(56, Math.round(maxBtnBottom + 11)));
+      }}
+    }}
+    if (topChromeBgEl) {{
+      const nextBgH = stageTop + 'px';
+      if (topChromeBgEl.style.height !== nextBgH) topChromeBgEl.style.height = nextBgH;
     }}
 
     const compR = getActiveComposerRect();
@@ -2551,6 +2732,7 @@ def build_inject_js(assets: dict) -> bytes:
   }}
 
   function scanAndLayout() {{
+    syncControlsPosition();
     if (!document.documentElement.classList.contains('hakimi-theme-on') || !stageEl) return;
     const isLightUi = document.documentElement.classList.contains('hakimi-light-ui');
     const vw = window.innerWidth || 1920;
@@ -2569,6 +2751,27 @@ def build_inject_js(assets: dict) -> bytes:
     const compR = getActiveComposerRect();
     const nodes = document.body ? document.body.querySelectorAll('div, main, section, aside, nav, header, footer, article, button, form') : [];
     const maxSidebarWidth = Math.min(vw * 0.48, Math.max(540, vw * 0.45));
+    let detectedSidebarRight = (layoutAnchors.sidebarEl && layoutAnchors.sidebarEl.isConnected)
+      ? Math.max(0, Math.round(layoutAnchors.sidebarEl.getBoundingClientRect().right))
+      : 0;
+    for (let i = 0; i < nodes.length; i++) {{
+      const el = nodes[i];
+      if (HK_OWN_IDS.has(el.id) || stageEl.contains(el)) continue;
+      if (isFullscreenModal(el, vw, vh)) continue;
+      const rect = el.getBoundingClientRect();
+      if (
+        rect.left <= 16 &&
+        rect.width >= 160 &&
+        rect.width <= maxSidebarWidth &&
+        rect.height >= vh * 0.58 &&
+        rect.right < vw - 140 &&
+        !el.querySelector('[data-hk-surface="composer"], textarea:not(.xterm-helper-textarea)')
+      ) {{
+        if (el.getAttribute('data-hk-surface') === 'sidebar' || el.tagName === 'ASIDE' || el.tagName === 'NAV' || parseDarkOpaqueBg(getComputedStyle(el).backgroundColor)) {{
+          detectedSidebarRight = Math.max(detectedSidebarRight, Math.round(rect.right));
+        }}
+      }}
+    }}
     for (let i = 0; i < nodes.length; i++) {{
       const el = nodes[i];
       if (HK_OWN_IDS.has(el.id) || stageEl.contains(el)) continue;
@@ -2599,13 +2802,22 @@ def build_inject_js(assets: dict) -> bytes:
         }}
       }}
 
+      const effSideRight = sidebarRight > 0 ? sidebarRight : detectedSidebarRight;
+      const isMainTopBar = (
+        el.tagName !== 'BUTTON' &&
+        el.tagName !== 'A' &&
+        (
+          (rect.left <= 30 && rect.width >= vw * 0.72) ||
+          (effSideRight > 0 && rect.left >= effSideRight - 8 && rect.left <= effSideRight + 28 && rect.right >= vw - 24 && rect.width >= (vw - effSideRight) * 0.55)
+        )
+      );
       if (
         rect.top <= 4 &&
         rect.height >= 24 &&
         rect.height <= 64 &&
-        ((rect.left <= 30 && rect.width >= vw * 0.72) || (rect.width >= 72 && (rect.left <= 30 || rect.right >= vw - 24)))
+        (isMainTopBar || (rect.width >= 72 && (rect.left <= 30 || rect.right >= vw - 24)))
       ) {{
-        if (curSurf === 'chrome' || parseDarkOpaqueBg(st.backgroundColor) || (isLightUi && parseOpaqueBg(st.backgroundColor))) {{
+        if (curSurf === 'chrome' || isMainTopBar || parseDarkOpaqueBg(st.backgroundColor) || (isLightUi && parseOpaqueBg(st.backgroundColor))) {{
           if (curSurf !== 'chrome') el.setAttribute('data-hk-surface', 'chrome');
           if (Math.round(rect.bottom) >= topChromeBottom) {{
             topChromeBottom = Math.round(rect.bottom);
@@ -2629,7 +2841,6 @@ def build_inject_js(assets: dict) -> bytes:
         !inMainChat &&
         !overlapsComposer &&
         !inChatCardOrMd &&
-        curSurf !== 'stage' &&
         curSurf !== 'bubble' &&
         curSurf !== 'card' &&
         curSurf !== 'composer' &&
@@ -2744,6 +2955,24 @@ def build_inject_js(assets: dict) -> bytes:
       if (sr.height >= vh * 0.40 && sr.width >= 1 && sr.width <= 20 && sr.left >= minSepLeft && sr.right < vw - 160) {{
         separatorEls.push(sep);
         rightPaneLeft = Math.min(rightPaneLeft, Math.round(sr.left));
+        const nextSib = sep.nextElementSibling;
+        if (nextSib && !HK_OWN_IDS.has(nextSib.id) && !stageEl.contains(nextSib)) {{
+          const nr = nextSib.getBoundingClientRect();
+          const nst = getComputedStyle(nextSib);
+          if (
+            nst.display !== 'none' &&
+            nst.visibility !== 'hidden' &&
+            nr.left >= minSepLeft &&
+            nr.right >= vw - 36 &&
+            nr.height >= vh * 0.45 &&
+            nr.width >= 160 &&
+            nr.width <= vw * 0.72 &&
+            !nextSib.querySelector('[data-hk-surface="composer"], textarea:not(.xterm-helper-textarea), [data-hk-surface="bubble"]') &&
+            !rightPaneEls.some((p) => p === nextSib || p.contains(nextSib))
+          ) {{
+            rightPaneEls.push(nextSib);
+          }}
+        }}
       }}
     }}
 
@@ -2777,7 +3006,7 @@ def build_inject_js(assets: dict) -> bytes:
                 if (sib.getAttribute('data-hk-surface') === 'pane') sib.removeAttribute('data-hk-surface');
               }} else {{
                 const ss = sib.getAttribute('data-hk-surface');
-                if (!ss || ss === 'pane') {{
+                if (!ss || ss === 'pane' || ss === 'stage') {{
                   if (ss !== 'pane') sib.setAttribute('data-hk-surface', 'pane');
                 }}
               }}
@@ -2799,7 +3028,7 @@ def build_inject_js(assets: dict) -> bytes:
       const paneSt = getComputedStyle(entry.el);
       if (!isNativeBrowserPunchThrough(entry.el, paneSt, vw, vh, 0)) {{
         const ps = entry.el.getAttribute('data-hk-surface');
-        if (!ps || ps === 'pane') {{
+        if (!ps || ps === 'pane' || ps === 'stage') {{
           if (ps !== 'pane') entry.el.setAttribute('data-hk-surface', 'pane');
         }}
         const pr = entry.el.getBoundingClientRect();
@@ -2852,6 +3081,7 @@ def build_inject_js(assets: dict) -> bytes:
     }}
     syncLayoutObserver(observedTargets);
     syncDayButtonContrast();
+    syncComposerSendBtn(findActiveComposerEl());
     syncStageGeometry(true);
   }}
 
@@ -3639,15 +3869,41 @@ def build_inject_js(assets: dict) -> bytes:
 
   function findSeasaltSendBtn(comp) {{
     if (!comp || !comp.querySelectorAll) return null;
-    const btns = comp.querySelectorAll('button[type="submit"], button[aria-label*="Send" i], button[aria-label*="发送"]');
+    const cr = comp.getBoundingClientRect();
+    if (cr.width < 120) return null;
+    const btns = comp.querySelectorAll('button');
+    let best = null;
+    let bestRight = -Infinity;
     for (let i = 0; i < btns.length; i++) {{
       const b = btns[i];
-      const lbl = (b.getAttribute('aria-label') || '') + ' ' + (b.title || '');
-      if (/stop|停止/i.test(lbl)) continue;
       const br = b.getBoundingClientRect();
-      if (br.width > 0 && br.height > 0) return b;
+      if (br.width < 20 || br.width > 52 || br.height < 20 || br.height > 52 || Math.abs(br.width - br.height) > 14) continue;
+      if (br.left < cr.left + cr.width * 0.55 || br.bottom < cr.bottom - 64) continue;
+      if (b.hasAttribute('aria-haspopup') || b.hasAttribute('aria-expanded') || b.getAttribute('role') === 'combobox') continue;
+      if ((b.textContent || '').trim().length > 2) continue;
+      const lbl = (b.getAttribute('aria-label') || '') + ' ' + (b.getAttribute('title') || '') + ' ' + (b.getAttribute('data-testid') || '') + ' ' + (b.getAttribute('data-test-id') || '');
+      if (/stop|停止|cancel|取消|voice|语音|mic|麦克风|live|实时|audio|音频|dictat|attach|upload|附件|模型|model|orchestrator/i.test(lbl)) continue;
+      const isSubmit = (b.getAttribute('type') || '').toLowerCase() === 'submit';
+      const hasSendLabel = /send|发送|submit|提交/i.test(lbl);
+      if (!isSubmit && !hasSendLabel) continue;
+      if (br.right > bestRight) {{
+        bestRight = br.right;
+        best = b;
+      }}
     }}
-    return null;
+    return best;
+  }}
+
+  function syncComposerSendBtn(comp) {{
+    const activeBtn = (currentTheme !== 'off' && comp) ? findSeasaltSendBtn(comp) : null;
+    const prevBtns = document.querySelectorAll('[data-hk-send-btn="1"]');
+    for (let i = 0; i < prevBtns.length; i++) {{
+      if (prevBtns[i] !== activeBtn) prevBtns[i].removeAttribute('data-hk-send-btn');
+    }}
+    if (activeBtn && activeBtn.getAttribute('data-hk-send-btn') !== '1') {{
+      activeBtn.setAttribute('data-hk-send-btn', '1');
+    }}
+    return activeBtn;
   }}
 
   function findSeasaltRightAnchorBtn(comp) {{
@@ -3737,6 +3993,7 @@ def build_inject_js(assets: dict) -> bytes:
     ssComposerBadgeEl.style.opacity = '1';
     ssComposerBadgeEl.classList.toggle('is-focused', isFocused);
 
+    syncComposerSendBtn(comp);
     const anchorBtn = findSeasaltRightAnchorBtn(comp);
     if (anchorBtn) {{
       const br = anchorBtn.getBoundingClientRect();
@@ -3871,6 +4128,7 @@ def build_inject_js(assets: dict) -> bytes:
     syncDayPetalOverlay();
     syncSeasaltDandelionDrift();
     syncSeasaltComposerDecor();
+    syncControlsPosition();
   }}
 
   function applyThemeState(mode, goldenVariant) {{
@@ -3913,7 +4171,9 @@ def build_inject_js(assets: dict) -> bytes:
     syncSvgSmilAnimations();
     syncDayPetalOverlay();
     syncSeasaltDandelionDrift();
+    syncComposerSendBtn(findActiveComposerEl());
     syncSeasaltComposerDecor();
+    syncControlsPosition();
   }}
 
   function mount() {{
@@ -3974,7 +4234,11 @@ def build_inject_js(assets: dict) -> bytes:
       '<div id="hakimi-stage-seasalt">' +
          SEASALT_STAGE_HTML +
       '</div>';
+    topChromeBgEl = document.createElement('div');
+    topChromeBgEl.id = 'hakimi-top-chrome-bg';
+    topChromeBgEl.setAttribute('aria-hidden', 'true');
     document.body.prepend(stageEl);
+    document.body.prepend(topChromeBgEl);
     starsCanvasEl = stageEl.querySelector('.hk-stars-canvas');
 
     stageEl.querySelectorAll('canvas[data-asset]').forEach((cv) => {{
@@ -4099,6 +4363,7 @@ def build_inject_js(assets: dict) -> bytes:
     const savedState = readSavedThemeState();
     applyThemeState(savedState.mode, savedState.goldenVariant);
     applyPerfMode(readSavedPerfMode());
+    requestAnimationFrame(syncControlsPosition);
     syncWindowIdleState();
     syncDayPetalOverlay();
     syncSeasaltDandelionDrift();
@@ -4115,6 +4380,7 @@ def build_inject_js(assets: dict) -> bytes:
       n && n.nodeType === 1 && (
         HK_OWN_IDS.has(n.id) ||
         (stageEl && stageEl.contains(n)) ||
+        (topChromeBgEl && topChromeBgEl.contains(n)) ||
         (controlsEl && controlsEl.contains(n))
       )
     );
