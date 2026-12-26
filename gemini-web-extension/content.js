@@ -3,8 +3,12 @@
 
   const STORAGE_KEY = 'hakimi_gemini_star_theme_v1';
   const PERF_STORAGE_KEY = 'hakimi_gemini_perf_mode_v1';
+  const CLARITY_STORAGE_KEY = 'hakimi_gemini_clarity_v1';
+  const CLARITY_STEPS = [0.75, 1, 1.25];
+  const CLARITY_LABELS = { 0.75: '清透', 1: '均衡', 1.25: '护眼' };
+  const MAX_FROSTED_PROSE_CARDS = 8;
   const SVG = window.__HAKIMI_GEMINI_SVG__ || {};
-  const OWN_IDS = new Set(['hakimi-theme-stage', 'hakimi-theme-toggle', 'hakimi-perf-toggle']);
+  const OWN_IDS = new Set(['hakimi-theme-stage', 'hakimi-theme-toggle', 'hakimi-perf-toggle', 'hakimi-clarity-toggle']);
   const SKIP_ROLES = new Set(['dialog', 'alertdialog', 'menu', 'menubar', 'listbox', 'tooltip', 'combobox']);
 
   let stageEl = null;
@@ -14,11 +18,42 @@
   let roTargets = new Set();
   let scanTimer = null;
   let geoTrackToken = 0;
+  let currentClarity = 1;
+  let clarityNoticeTimer = 0;
+  let proseFrostRaf = 0;
+  let scrollSurfaceScanTimer = 0;
+  let resizeDefrostTimer = 0;
+  let fullscreenRecheckTimer = 0;
+  let overlayRecheckTimer = 0;
   let nativeBodyHadLight = false;
   let nativeBodyHadDark = false;
   let capturedNativeBody = false;
 
-  const lastStageLayout = { left: -1, top: -1, width: -1, height: -1 };
+  const lastStageLayout = { left: -1, top: -1, width: -1, height: -1, rightOpenP: -1 };
+
+  function normalizeClarity(val) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return 1;
+    let best = CLARITY_STEPS[1];
+    let bestDiff = Infinity;
+    for (let i = 0; i < CLARITY_STEPS.length; i++) {
+      const diff = Math.abs(CLARITY_STEPS[i] - n);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        best = CLARITY_STEPS[i];
+      }
+    }
+    return best;
+  }
+
+  function readSavedClarity() {
+    try {
+      const raw = localStorage.getItem(CLARITY_STORAGE_KEY);
+      return raw === null ? 1 : normalizeClarity(raw);
+    } catch (_) {
+      return 1;
+    }
+  }
 
   function assetUrl(name) {
     try {
@@ -46,8 +81,10 @@
     }
   }
 
-  // Pre-paint anti-flash: activate dark velvet & perf mode immediately at document_start
+  // Pre-paint anti-flash: activate dark velvet, perf mode & clarity immediately at document_start
+  currentClarity = readSavedClarity();
   if (document.documentElement) {
+    document.documentElement.style.setProperty('--hk-bg-clarity', String(currentClarity));
     if (readSavedEnabled()) document.documentElement.classList.add('hakimi-theme-on');
     if (readSavedPerfMode()) document.documentElement.classList.add('hakimi-perf-mode');
   }
@@ -254,6 +291,15 @@
     return false;
   }
 
+  function parseGeminiUserBlueBg(bgStr) {
+    if (!bgStr || bgStr === 'transparent' || bgStr === 'rgba(0, 0, 0, 0)') return false;
+    const m = bgStr.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+    if (!m) return false;
+    const r = +m[1], g = +m[2], b = +m[3], a = m[4] === undefined ? 1 : +m[4];
+    if (a <= 0.72) return false;
+    return r >= 14 && r <= 86 && g >= 34 && g <= 122 && b >= 72 && b <= 192 && (b - r) >= 18;
+  }
+
   function isFullscreenModal(el, vw, vh) {
     let cur = el;
     while (cur && cur !== document.body) {
@@ -292,9 +338,13 @@
     return r;
   }
 
-  function isFullscreenDocumentOrCardActive() {
-    if (document.fullscreenElement || document.webkitFullscreenElement) return true;
-    if (!document.body) return false;
+  function detectPanelControlsState() {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      return { hideControls: true, fullscreenPane: true };
+    }
+    if (!document.body) {
+      return { hideControls: false, fullscreenPane: false };
+    }
 
     const vw = window.innerWidth || 1440;
     const vh = window.innerHeight || 900;
@@ -307,14 +357,115 @@
       }
     }
     const availW = Math.max(320, vw - sidebarRight);
+    let hideControls = false;
+    let fullscreenPane = false;
 
-    // Signal 1: Fullscreen Immersive / Canvas / Document / Artifact Panel
-    const immSel = 'immersive-panel, code-immersive-panel, extended-response-panel, deep-research-immersive-panel, canvas-panel, artifact-panel, response-canvas, [data-test-id*="immersive"], [data-test-id*="canvas-panel"], [class*="immersive-panel" i]';
+    const isOnScreenPanelRect = (r) => Boolean(r && r.left < vw - 40 && r.right > 40 && r.top < vh - 40 && r.bottom > 40);
+
+    // Compute widest visible main composer rect once (reused by Signal 1, 1b, 1c, 1d, and 3)
+    let mainComposerRect = null;
+    const composers = document.querySelectorAll('rich-textarea, [contenteditable="true"][role="textbox"], [data-hk-surface="composer"]');
+    for (const cp of composers) {
+      const r = isVisibleRect(cp);
+      if (r && r.width >= 120 && r.height >= 20) {
+        if (!mainComposerRect || r.width > mainComposerRect.width) {
+          mainComposerRect = r;
+        }
+      }
+    }
+
+    // Signal 1: Right-side split OR fullscreen Immersive / Deep Research / Canvas / Document / Artifact Panel
+    const immSel = 'immersive-panel, code-immersive-panel, extended-response-panel, deep-research-immersive-panel, deep-research-panel, canvas-panel, artifact-panel, response-canvas, [data-test-id*="immersive"], [data-test-id*="canvas-panel"], [class*="immersive-panel" i], [data-test-id*="doc-viewer" i], [data-test-id*="file-preview" i], [data-test-id*="drive-preview" i], [class*="doc-viewer" i], [class*="document-viewer" i], [class*="file-preview" i], [data-hk-surface="pane"]';
     const immNodes = document.querySelectorAll(immSel);
     for (const el of immNodes) {
       const r = isVisibleRect(el);
-      if (r && r.width >= Math.max(vw * 0.58, availW * 0.68) && r.height >= vh * 0.55) {
-        return true;
+      if (!isOnScreenPanelRect(r)) continue;
+      const isFullscreenPanel = r.height >= vh * 0.55 && (r.width >= availW * 0.85 || (!mainComposerRect && r.width >= Math.max(vw * 0.58, availW * 0.68)));
+      const isRightSplitPanel = r.width >= 260 && r.height >= vh * 0.45 && r.top <= 96 && r.right >= vw - 160 && r.right <= vw + 80;
+      if (isFullscreenPanel) {
+        return { hideControls: true, fullscreenPane: true };
+      }
+      if (isRightSplitPanel) {
+        hideControls = true;
+      }
+    }
+
+    // Signal 1b: Large embedded document / Drive / Docs / Sheets / Slides iframe
+    const iframes = document.querySelectorAll('iframe');
+    for (const el of iframes) {
+      if (OWN_IDS.has(el.id) || (stageEl && stageEl.contains(el))) continue;
+      if (/(ogs|accounts)\.google\.com/i.test(el.getAttribute('src') || '')) continue;
+      const r = isVisibleRect(el);
+      if (!isOnScreenPanelRect(r)) continue;
+      if (
+        r.width >= Math.max(360, availW * 0.45) &&
+        r.height >= vh * 0.45 &&
+        (r.width >= availW * 0.58 || (r.top <= 84 && r.right >= vw - 180 && r.right <= vw + 80))
+      ) {
+        hideControls = true;
+        if (r.height >= vh * 0.55 && (r.width >= availW * 0.85 || (!mainComposerRect && r.width >= availW * 0.58))) {
+          fullscreenPane = true;
+        }
+        return { hideControls, fullscreenPane };
+      }
+    }
+
+    if (hideControls) {
+      return { hideControls: true, fullscreenPane: false };
+    }
+
+    const isSettingsLikeRoute = /\/(settings|saved-info|extensions|apps|scheduled|updates|public-links|usage|gem|personal)/i.test(location.pathname || '');
+
+    // Signal 1c: Tag-agnostic split-layout geometry (left-shifted composer + tall right-side panel)
+    if (mainComposerRect && availW >= 680) {
+      const stageCenterX = sidebarRight + availW * 0.5;
+      const compCenterX = (mainComposerRect.left + mainComposerRect.right) * 0.5;
+      if (mainComposerRect.right <= vw - 260 && (stageCenterX - compCenterX) >= Math.max(110, availW * 0.12)) {
+        const splitCands = document.querySelectorAll('div, section, aside, article, [data-hk-surface="ai-prose"], [data-hk-surface="pane"]');
+        for (const el of splitCands) {
+          if (OWN_IDS.has(el.id) || (stageEl && stageEl.contains(el))) continue;
+          const tag = el.tagName;
+          if (tag === 'CHAT-APP' || tag === 'MAT-SIDENAV-CONTENT' || tag === 'BARD-SIDENAV-CONTAINER') continue;
+          if (isInsideOverlay(el)) continue;
+          const r = isVisibleRect(el);
+          if (!isOnScreenPanelRect(r)) continue;
+          if (
+            r.left >= mainComposerRect.right - 36 &&
+            r.right >= vw - 120 &&
+            r.right <= vw + 80 &&
+            r.top <= 120 &&
+            r.height >= vh * 0.48 &&
+            r.width >= 260
+          ) {
+            return { hideControls: true, fullscreenPane: false };
+          }
+        }
+      }
+    }
+
+    // Signal 1d: Tag-agnostic top-right panel header close/fullscreen action buttons (require >= 2 buttons so lone toggle never triggers)
+    if (!isSettingsLikeRoute) {
+      let topHdrCount = 0;
+      let hasCloseOrFs = false;
+      const hdrBtns = document.body.querySelectorAll('button, a, [role="button"]');
+      for (const b of hdrBtns) {
+        if (OWN_IDS.has(b.id) || (stageEl && stageEl.contains(b))) continue;
+        if (isInsideOverlay(b)) continue;
+        const r = isVisibleRect(b);
+        if (!r) continue;
+        if (r.top <= 112 && r.right >= vw - 320 && r.left < vw - 12 && r.width >= 18 && r.width <= 180 && r.height >= 18 && r.height <= 56) {
+          topHdrCount++;
+          const matIcon = b.querySelector('mat-icon');
+          const iconText = matIcon ? `${matIcon.getAttribute('fonticon') || ''} ${matIcon.textContent || ''}` : '';
+          const label = `${b.getAttribute('aria-label') || ''} ${b.getAttribute('title') || ''} ${b.getAttribute('data-test-id') || ''} ${b.textContent || ''} ${iconText}`;
+          const isToggleLabel = /打开|open(?!_in_full)|展开侧边|收起侧边|toggle/i.test(label);
+          if (r.right >= vw - 260 && !isToggleLabel && /关闭|close|退出全屏|exit full|全屏|fullscreen|open_in_full|close_fullscreen/i.test(label)) {
+            hasCloseOrFs = true;
+          }
+        }
+      }
+      if (hasCloseOrFs && topHdrCount >= 2) {
+        return { hideControls: true, fullscreenPane: !mainComposerRect };
       }
     }
 
@@ -324,24 +475,15 @@
     for (const el of dlgNodes) {
       const r = isVisibleRect(el);
       if (r && r.width >= vw * 0.52 && r.height >= vh * 0.52) {
-        return true;
+        return { hideControls: true, fullscreenPane: false };
       }
     }
 
     // Signal 3: Tag-agnostic fallback when no main composer is visible (skip Settings/Gem routes)
-    if (/\/(settings|saved-info|extensions|apps|scheduled|updates|public-links|usage|gem|personal)/i.test(location.pathname || '')) {
-      return false;
+    if (isSettingsLikeRoute) {
+      return { hideControls: false, fullscreenPane: false };
     }
-    let hasMainComposer = false;
-    const composers = document.querySelectorAll('rich-textarea, [contenteditable="true"][role="textbox"], [data-hk-surface="composer"]');
-    for (const cp of composers) {
-      const r = isVisibleRect(cp);
-      if (r && r.width >= 120 && r.height >= 20) {
-        hasMainComposer = true;
-        break;
-      }
-    }
-    if (!hasMainComposer) {
+    if (!mainComposerRect) {
       let hasDocSurface = false;
       const docCands = document.querySelectorAll('iframe, [data-test-id*="canvas"], [data-test-id*="artifact"], [data-test-id*="document"], [class*="canvas" i], [class*="artifact" i], [class*="card-view" i], [class*="document" i], section, main, article');
       for (const el of docCands) {
@@ -370,25 +512,46 @@
           if (r.top <= 76 && r.right >= vw - 480 && r.width >= 20 && r.width <= 180 && r.height >= 20 && r.height <= 52) {
             topBtnCount++;
             const label = `${b.getAttribute('aria-label') || ''} ${b.getAttribute('title') || ''} ${b.textContent || ''}`;
-            if (/导出|export|退出全屏|exit full|关闭|close|分享|share|代码|预览|preview/i.test(label)) {
+            if (/导出|export|退出全屏|exit full|关闭|close|分享|共享|share|代码|预览|preview|编辑|edit|打印|print/i.test(label)) {
               hasDocToolbarAction = true;
               break;
             }
           }
         }
         if (hasDocToolbarAction || topBtnCount >= 3) {
-          return true;
+          return { hideControls: true, fullscreenPane: false };
         }
       }
     }
-    return false;
+    return { hideControls: false, fullscreenPane: false };
+  }
+
+  function isFullscreenDocumentOrCardActive() {
+    return detectPanelControlsState().hideControls;
   }
 
   function syncFullscreenControlsVisibility() {
     if (!document.documentElement) return false;
-    const hide = isFullscreenDocumentOrCardActive();
-    document.documentElement.classList.toggle('hakimi-hide-top-controls', hide);
-    return hide;
+    const state = detectPanelControlsState();
+    document.documentElement.classList.toggle('hakimi-hide-top-controls', state.hideControls);
+    document.documentElement.classList.toggle('hakimi-fullscreen-pane', state.fullscreenPane);
+    return state.hideControls;
+  }
+
+  function scheduleFullscreenControlsRecheck(delayMs = 420) {
+    if (fullscreenRecheckTimer) clearTimeout(fullscreenRecheckTimer);
+    fullscreenRecheckTimer = setTimeout(() => {
+      fullscreenRecheckTimer = 0;
+      tagRightSplitPane();
+      syncFullscreenControlsVisibility();
+    }, delayMs);
+  }
+
+  function computeRightOpenProgress(vw, rightPaneLeft) {
+    if (rightPaneLeft >= vw - 1) return 0;
+    const openW = Math.max(0, vw - rightPaneLeft);
+    const refW = Math.min(460, Math.max(260, vw * 0.22));
+    return Math.round(Math.min(1, openW / refW) * 1000) / 1000;
   }
 
   function measureGeminiStageBounds() {
@@ -410,13 +573,22 @@
     }
 
     // 2. Right immersive/Canvas/artifact pane
-    const paneCands = document.querySelectorAll('immersive-panel, code-immersive-panel, extended-response-panel, deep-research-immersive-panel, canvas-panel, artifact-panel, [data-test-id*="immersive"]');
+    const paneCands = document.querySelectorAll('immersive-panel, code-immersive-panel, extended-response-panel, deep-research-immersive-panel, deep-research-panel, canvas-panel, artifact-panel, [data-test-id*="immersive"]');
     for (const el of paneCands) {
       const r = el.getBoundingClientRect();
       if (r.width >= 200 && r.height >= vh * 0.45) {
         if (r.left > sidebarRight + 180 && r.left < vw - 100) {
           rightPaneLeft = Math.min(rightPaneLeft, Math.round(r.left));
         }
+        observed.push(el);
+      }
+    }
+    const iframeCands = document.querySelectorAll('iframe');
+    for (const el of iframeCands) {
+      if (OWN_IDS.has(el.id) || (stageEl && stageEl.contains(el))) continue;
+      if (/(ogs|accounts)\.google\.com/i.test(el.getAttribute('src') || '')) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width >= 300 && r.height >= vh * 0.4) {
         observed.push(el);
       }
     }
@@ -439,6 +611,7 @@
       top: stageTop,
       width: Math.max(240, stageRight - stageLeft),
       height: Math.max(240, vh - stageTop),
+      rightOpenP: computeRightOpenProgress(vw, rightPaneLeft),
       observed,
     };
   }
@@ -473,17 +646,21 @@
       b.left !== lastStageLayout.left ||
       b.top !== lastStageLayout.top ||
       b.width !== lastStageLayout.width ||
-      b.height !== lastStageLayout.height
+      b.height !== lastStageLayout.height ||
+      b.rightOpenP !== lastStageLayout.rightOpenP
     );
     if (changed) {
       stageEl.style.left = b.left + 'px';
       stageEl.style.top = b.top + 'px';
       stageEl.style.width = b.width + 'px';
       stageEl.style.height = b.height + 'px';
+      stageEl.style.setProperty('--hk-right-open-p', String(b.rightOpenP));
+      stageEl.setAttribute('data-hk-right-open', b.rightOpenP > 0 ? '1' : '0');
       lastStageLayout.left = b.left;
       lastStageLayout.top = b.top;
       lastStageLayout.width = b.width;
       lastStageLayout.height = b.height;
+      lastStageLayout.rightOpenP = b.rightOpenP;
     }
     if (runStarfield) renderCrispStarfield(b.width, b.height);
     syncLayoutObserver(b.observed);
@@ -505,6 +682,216 @@
     requestAnimationFrame(step);
   }
 
+  function tagRightSplitPane() {
+    if (!document.documentElement.classList.contains('hakimi-theme-on') || !stageEl || !document.body) return;
+    const vw = window.innerWidth || 1440;
+    const vh = window.innerHeight || 900;
+    let sidebarRight = 0;
+    const sideCands = document.querySelectorAll('bard-sidenav, mat-sidenav, [data-test-id="side-nav"], side-navigation-content');
+    for (const el of sideCands) {
+      const r = isVisibleRect(el);
+      if (r && r.width >= 48 && r.width <= vw * 0.42 && r.height >= vh * 0.5 && r.left <= 16 && r.right > 40) {
+        sidebarRight = Math.max(sidebarRight, Math.round(r.right));
+      }
+    }
+    const availW = Math.max(320, vw - sidebarRight);
+    if (availW < 680) return;
+
+    let mainComposerRect = null;
+    const composers = document.querySelectorAll('rich-textarea, [contenteditable="true"][role="textbox"], [data-hk-surface="composer"]');
+    for (const cp of composers) {
+      const r = isVisibleRect(cp);
+      if (r && r.width >= 120 && r.height >= 20) {
+        if (!mainComposerRect || r.width > mainComposerRect.width) {
+          mainComposerRect = r;
+        }
+      }
+    }
+    if (!mainComposerRect) return;
+    const stageCenterX = sidebarRight + availW * 0.5;
+    const compCenterX = (mainComposerRect.left + mainComposerRect.right) * 0.5;
+    if (mainComposerRect.right > vw - 260 || (stageCenterX - compCenterX) < Math.max(110, availW * 0.12)) {
+      return;
+    }
+
+    const minPaneW = 260;
+    const matched = [];
+    const cands = document.body.querySelectorAll('div, section, aside, article');
+    for (let i = 0; i < cands.length; i++) {
+      const el = cands[i];
+      if (OWN_IDS.has(el.id) || stageEl.contains(el)) continue;
+      if (isInsideOverlay(el)) continue;
+      if (el.closest('[data-hk-surface="pane"], immersive-panel, code-immersive-panel, extended-response-panel, deep-research-immersive-panel, deep-research-panel, canvas-panel, artifact-panel')) {
+        continue;
+      }
+      const r = isVisibleRect(el);
+      if (!r || r.left >= vw - 40 || r.right <= 40 || r.top >= vh - 40 || r.bottom <= 40) continue;
+      if (
+        r.left < mainComposerRect.right - 36 ||
+        r.right < vw - 120 ||
+        r.right > vw + 80 ||
+        r.top > 120 ||
+        r.height < vh * 0.48 ||
+        r.width < minPaneW
+      ) {
+        continue;
+      }
+      const st = getComputedStyle(el);
+      if (!parseOpaqueNeutralBg(st.backgroundColor)) continue;
+      if (matched.some((outer) => outer.contains(el))) continue;
+      matched.push(el);
+    }
+
+    for (let i = 0; i < matched.length; i++) {
+      const pane = matched[i];
+      if (pane.getAttribute('data-hk-surface') === 'ai-prose') {
+        clearAiProseAttrs(pane);
+      }
+      if (pane.hasAttribute('data-hk-card-pad')) {
+        pane.removeAttribute('data-hk-card-pad');
+      }
+      if (pane.getAttribute('data-hk-surface') !== 'pane') {
+        pane.setAttribute('data-hk-surface', 'pane');
+      }
+      const pst = getComputedStyle(pane);
+      const rad = Math.max(
+        parseFloat(pst.borderTopLeftRadius) || 0,
+        parseFloat(pst.borderTopRightRadius) || 0,
+        parseFloat(pst.borderBottomLeftRadius) || 0,
+        parseFloat(pst.borderBottomRightRadius) || 0,
+        parseFloat(pst.borderRadius) || 0
+      );
+      if (rad >= 8) {
+        if (pane.getAttribute('data-hk-pane-rounded') !== '1') {
+          pane.setAttribute('data-hk-pane-rounded', '1');
+        }
+      } else if (pane.hasAttribute('data-hk-pane-rounded')) {
+        pane.removeAttribute('data-hk-pane-rounded');
+      }
+
+      pane.querySelectorAll('[data-hk-surface="ai-prose"], [data-hk-surface="card"], [data-hk-surface="inline-card"]').forEach((nested) => {
+        if (nested.getAttribute('data-hk-surface') === 'ai-prose') {
+          clearAiProseAttrs(nested);
+        } else {
+          nested.removeAttribute('data-hk-surface');
+          nested.removeAttribute('data-hk-card-pad');
+        }
+      });
+    }
+
+    // Harmonize ALL visible side panes deterministically (including late-streaming Deep Research sub-boxes)
+    const allPanes = document.body.querySelectorAll('[data-hk-surface="pane"], immersive-panel, code-immersive-panel, extended-response-panel, deep-research-immersive-panel, deep-research-panel, canvas-panel, artifact-panel');
+    for (let i = 0; i < allPanes.length; i++) {
+      const pane = allPanes[i];
+      if (OWN_IDS.has(pane.id) || stageEl.contains(pane)) continue;
+      const pr = isVisibleRect(pane);
+      if (!pr) continue;
+
+      // Style clickable rounded activity list rows inside right-hand side panels (e.g. Agent "活动记录")
+      const rowCands = pane.querySelectorAll('button, a, li, mat-list-item, [role="button"], [role="listitem"], [tabindex="0"], div');
+      for (let j = 0; j < rowCands.length; j++) {
+        const k = rowCands[j];
+        if (OWN_IDS.has(k.id)) continue;
+        if (k.closest('code-block, .code-block, table, [data-hk-surface="pane-row"], [data-hk-surface="pane-pill"]')) continue;
+        const kr = isVisibleRect(k);
+        if (!kr) continue;
+        if (kr.top <= pr.top + 64 || kr.width < Math.max(180, pr.width * 0.62) || kr.height < 42 || kr.height > 160) continue;
+        if (!k.textContent || k.textContent.trim().length < 3) continue;
+        const kst = getComputedStyle(k);
+        if (kst.display === 'inline') continue;
+        if (!parseOpaqueNeutralBg(kst.backgroundColor)) continue;
+        const kRad = Math.max(
+          parseFloat(kst.borderTopLeftRadius) || 0,
+          parseFloat(kst.borderTopRightRadius) || 0,
+          parseFloat(kst.borderBottomLeftRadius) || 0,
+          parseFloat(kst.borderBottomRightRadius) || 0,
+          parseFloat(kst.borderRadius) || 0
+        );
+        if (kRad < 8) continue;
+        const isRowEl = (
+          k.tagName === 'BUTTON' ||
+          k.tagName === 'A' ||
+          k.tagName === 'LI' ||
+          k.tagName === 'MAT-LIST-ITEM' ||
+          k.getAttribute('role') === 'button' ||
+          k.getAttribute('role') === 'listitem' ||
+          k.getAttribute('tabindex') === '0' ||
+          kst.cursor === 'pointer' ||
+          Boolean(k.querySelector('svg, mat-icon'))
+        );
+        if (!isRowEl || k.querySelector('[data-hk-surface="pane-row"]')) continue;
+        k.setAttribute('data-hk-surface', 'pane-row');
+        const innerWraps = k.querySelectorAll('div, span, section, a, button, mat-list-item, [role="button"]');
+        for (let m = 0; m < innerWraps.length; m++) {
+          const iw = innerWraps[m];
+          if (iw.hasAttribute('data-hk-surface')) continue;
+          const ir = iw.getBoundingClientRect();
+          if (ir.width < kr.width * 0.72 || ir.height < kr.height * 0.65) continue;
+          if (parseOpaqueNeutralBg(getComputedStyle(iw).backgroundColor)) {
+            iw.setAttribute('data-hk-surface', 'pane-row-clear');
+          }
+        }
+      }
+
+      const inner = pane.querySelectorAll('div, section, article');
+      for (let j = 0; j < inner.length; j++) {
+        const k = inner[j];
+        if (OWN_IDS.has(k.id)) continue;
+        const kSurf = k.getAttribute('data-hk-surface');
+        if (kSurf === 'pane-clear' || kSurf === 'pane-subcard' || kSurf === 'pane-row' || kSurf === 'pane-row-clear' || kSurf === 'pane-pill') continue;
+        if (k.closest('[data-hk-surface="pane-row"]')) continue;
+        if (k.closest('code-block, .code-block, table, button, a, [role="button"]')) continue;
+        const kr = k.getBoundingClientRect();
+        if (kr.width < 200 || kr.height < 36) continue;
+        const kst = getComputedStyle(k);
+        if (!parseOpaqueNeutralBg(kst.backgroundColor)) continue;
+        const kRad = Math.max(
+          parseFloat(kst.borderTopLeftRadius) || 0,
+          parseFloat(kst.borderTopRightRadius) || 0,
+          parseFloat(kst.borderBottomLeftRadius) || 0,
+          parseFloat(kst.borderBottomRightRadius) || 0,
+          parseFloat(kst.borderRadius) || 0
+        );
+        const hasVisibleBorder = parseFloat(kst.borderTopWidth) > 0 && kst.borderTopColor !== 'rgba(0, 0, 0, 0)' && kst.borderTopColor !== 'transparent';
+        if (kr.width >= pr.width * 0.92 && kr.height >= pr.height * 0.85 && kRad <= 6 && !hasVisibleBorder) {
+          k.setAttribute('data-hk-surface', 'pane-clear');
+        } else if (kRad >= 8) {
+          k.setAttribute('data-hk-surface', 'pane-subcard');
+        }
+      }
+
+      // Uniformly style all rounded pill buttons in the panel's top header strip (目录 / 复制 / 文档 / 创建)
+      const hdrPills = pane.querySelectorAll('button, a, [role="button"]');
+      for (let j = 0; j < hdrPills.length; j++) {
+        const b = hdrPills[j];
+        if (OWN_IDS.has(b.id) || b.getAttribute('data-hk-surface') === 'pane-pill') continue;
+        const br = isVisibleRect(b);
+        if (!br) continue;
+        if (br.top < pr.top - 4 || br.top > pr.top + 88 || br.width < 40 || br.width > 220 || br.height < 24 || br.height > 54) continue;
+        if (br.width <= 44 && Math.abs(br.width - br.height) <= 4) continue;
+        const bst = getComputedStyle(b);
+        const bRad = Math.max(
+          parseFloat(bst.borderTopLeftRadius) || 0,
+          parseFloat(bst.borderTopRightRadius) || 0,
+          parseFloat(bst.borderBottomLeftRadius) || 0,
+          parseFloat(bst.borderBottomRightRadius) || 0,
+          parseFloat(bst.borderRadius) || 0
+        );
+        if (bRad < 10) continue;
+        let hasPillBg = parseOpaqueNeutralBg(bst.backgroundColor) || b.getAttribute('data-hk-surface') === 'top-pill';
+        if (!hasPillBg) {
+          const innerBgEl = b.querySelector('span, div');
+          if (innerBgEl && parseOpaqueNeutralBg(getComputedStyle(innerBgEl).backgroundColor)) {
+            hasPillBg = true;
+          }
+        }
+        if (hasPillBg) {
+          b.setAttribute('data-hk-surface', 'pane-pill');
+        }
+      }
+    }
+  }
+
   function scanAndTagSurfaces() {
     syncFullscreenControlsVisibility();
     if (!document.documentElement.classList.contains('hakimi-theme-on') || !stageEl || !document.body) return;
@@ -517,10 +904,9 @@
       appRoot.setAttribute('data-hk-app-root', '1');
     }
 
-    const isSettingsLikePage = (
-      !document.querySelector('rich-textarea, [contenteditable="true"], [role="textbox"]') ||
-      /\/(settings|saved-info|extensions|apps|scheduled|updates|public-links|usage|gem|personal)/i.test(location.pathname || '')
-    );
+    tagRightSplitPane();
+
+    const isSettingsLikePage = /\/(settings|saved-info|extensions|apps|scheduled|updates|public-links|usage|gems|personal|mystuff|library)/i.test(location.pathname || '');
 
     // Geometric fallback tagging for opaque neutral containers (sidebar, stage, settings/usage cards, chips)
     const sel = isSettingsLikePage
@@ -562,13 +948,15 @@
         parseFloat(st.borderRadius) || 0
       );
 
-      const isFullMainWidthStage = (rect.right >= vw - 24 && rect.width >= vw * 0.52 && rad <= 4 && rect.height >= 120);
+      const isFullMainWidthStage = (rect.right >= vw - 24 && rect.width >= vw * 0.52 && rad <= 6 && rect.height >= 120);
       if (
         !isSpan &&
         isOpaqueBg &&
-        !el.closest('immersive-panel, code-immersive-panel, extended-response-panel, [data-hk-surface="pane"]') &&
+        rad <= 6 &&
+        !el.closest('immersive-panel, code-immersive-panel, extended-response-panel, [data-hk-surface="pane"], model-response, user-query, [data-hk-surface="ai-prose"], [data-hk-surface="bubble"]') &&
         (
           (rect.height >= vh * 0.48 && rect.width >= 320 && (rect.left >= 40 || rect.width >= vw * 0.55)) ||
+          (rect.height >= vh * 0.35 && rect.width >= vw * 0.42 && rect.left >= 40) ||
           isFullMainWidthStage
         )
       ) {
@@ -577,17 +965,16 @@
       }
 
       // Skip elements inside left sidebar, composer, or chat message prose
-      if (el.closest('[data-hk-surface="sidebar"], bard-sidenav, mat-sidenav, [data-hk-surface="composer"], model-response, user-query, message-content')) continue;
+      if (el.closest('[data-hk-surface="sidebar"], bard-sidenav, mat-sidenav, [data-hk-surface="composer"], model-response, user-query, message-content, [data-hk-surface="ai-prose"], [data-hk-surface="bubble"]')) continue;
 
-      if (!isSpan) {
+      if (!isSpan && isSettingsLikePage) {
         const isInteractive = el.tagName === 'A' || el.tagName === 'BUTTON' || el.getAttribute('role') === 'button' || el.getAttribute('tabindex') === '0' || st.cursor === 'pointer';
         const hasBorder = parseFloat(st.borderTopWidth) > 0 && st.borderTopColor !== 'rgba(0, 0, 0, 0)';
         const padX = Math.max(parseFloat(st.paddingLeft) || 0, parseFloat(st.paddingRight) || 0);
 
         // Settings / usage / promo / interactive preference row cards
-        const isOpaqueCard = isOpaqueBg && (rad >= 8 || (isSettingsLikePage && rad >= 4)) && rect.width >= 200 && rect.width <= vw * 0.88 && rect.height >= 44 && rect.height <= 420;
+        const isOpaqueCard = isOpaqueBg && rad >= 4 && rect.width >= 200 && rect.width <= vw * 0.88 && rect.height >= 44 && rect.height <= 420;
         const isInteractiveCard = (
-          isSettingsLikePage &&
           isInteractive &&
           rect.width >= 260 &&
           rect.width <= vw * 0.88 &&
@@ -596,7 +983,6 @@
           Boolean(el.textContent && el.textContent.trim().length >= 4)
         );
         const isSettingsItemRow = (
-          isSettingsLikePage &&
           rect.width >= 260 &&
           rect.width <= vw * 0.88 &&
           rect.height >= 56 &&
@@ -740,6 +1126,7 @@
     for (let i = 0; i < topBtns.length; i++) {
       const b = topBtns[i];
       if (OWN_IDS.has(b.id) || stageEl.contains(b)) continue;
+      if (b.closest('[data-hk-surface="pane"], immersive-panel, code-immersive-panel, extended-response-panel, deep-research-immersive-panel, deep-research-panel, canvas-panel, artifact-panel')) continue;
       const r = b.getBoundingClientRect();
       if (r.width < 24 || r.width > 220 || r.height < 24 || r.height > 54) continue;
       if (r.top < 2 || r.top > 56 || r.left < vw - 300 || r.right > vw + 2) continue;
@@ -770,6 +1157,7 @@
     }
     const toggleBtn = document.getElementById('hakimi-theme-toggle');
     const perfBtn = document.getElementById('hakimi-perf-toggle');
+    const clarityBtn = document.getElementById('hakimi-clarity-toggle');
     if (toggleBtn) {
       const nextH = foundTopRightAction ? (topRightPillH + 'px') : '32px';
       const nextRNum = foundTopRightAction ? Math.max(18, Math.round(vw - topRightMinLeft + 10)) : 24;
@@ -780,17 +1168,48 @@
       if (toggleBtn.style.top !== nextT) toggleBtn.style.top = nextT;
       if (perfBtn) {
         const toggleW = Math.round(toggleBtn.getBoundingClientRect().width) || 98;
-        const perfR = (nextRNum + toggleW + 8) + 'px';
+        const perfRNum = nextRNum + toggleW + 8;
+        const perfR = perfRNum + 'px';
         if (perfBtn.style.height !== nextH) perfBtn.style.height = nextH;
         if (perfBtn.style.right !== perfR) perfBtn.style.right = perfR;
         if (perfBtn.style.top !== nextT) perfBtn.style.top = nextT;
+        if (clarityBtn) {
+          const perfW = Math.round(perfBtn.getBoundingClientRect().width) || 74;
+          const clarityR = (perfRNum + perfW + 8) + 'px';
+          if (clarityBtn.style.height !== nextH) clarityBtn.style.height = nextH;
+          if (clarityBtn.style.right !== clarityR) clarityBtn.style.right = clarityR;
+          if (clarityBtn.style.top !== nextT) clarityBtn.style.top = nextT;
+        }
       }
     }
 
-    // Harmonize expand fade masks & chevron buttons inside long user message bubbles
+    // Harmonize expand fade masks & chevron buttons inside long user message bubbles (and short fallback user bubbles)
     const bubbles = document.body.querySelectorAll('.user-query-bubble-with-background, user-query');
     for (let i = 0; i < bubbles.length; i++) {
       const b = bubbles[i];
+      if (b.tagName === 'USER-QUERY' && !b.querySelector('.user-query-bubble-with-background, [data-hk-surface="bubble"]')) {
+        const bCands = b.querySelectorAll('div, span, p');
+        for (let k = 0; k < bCands.length; k++) {
+          const cand = bCands[k];
+          if (cand.hasAttribute('data-hk-surface') || cand.closest('button, [role="button"]')) continue;
+          if (cand.parentElement && cand.parentElement.closest('[data-hk-surface="bubble"]')) continue;
+          const r = cand.getBoundingClientRect();
+          if (r.width < 48 || r.width > 760 || r.height < 26 || r.height > 640) continue;
+          const cst = getComputedStyle(cand);
+          if (cst.display === 'none' || cst.visibility === 'hidden') continue;
+          const rad = Math.max(
+            parseFloat(cst.borderTopLeftRadius) || 0,
+            parseFloat(cst.borderTopRightRadius) || 0,
+            parseFloat(cst.borderBottomLeftRadius) || 0,
+            parseFloat(cst.borderBottomRightRadius) || 0,
+            parseFloat(cst.borderRadius) || 0
+          );
+          if (rad >= 14 && (parseOpaqueNeutralBg(cst.backgroundColor) || parseGeminiUserBlueBg(cst.backgroundColor))) {
+            cand.setAttribute('data-hk-surface', 'bubble');
+            break;
+          }
+        }
+      }
       const innerEls = b.querySelectorAll('div, span, button');
       for (let j = 0; j < innerEls.length; j++) {
         const el = innerEls[j];
@@ -826,70 +1245,597 @@
       }
     }
 
+    tagAiProseCards();
+    syncProseFrostCap();
     tagOverlayPopups();
     syncStageGeometry(true);
   }
 
-  // Lightweight overlay-only pass for Angular CDK menus, popovers & compact account popups (never scans main page / zero flicker)
+  function getEffectiveStageWidth(vw) {
+    return lastStageLayout.width > 0 ? lastStageLayout.width : vw;
+  }
+
+  function getMaxAiCardWidth(stageW) {
+    return stageW >= 920 ? Math.min(860, Math.round(stageW * 0.78)) : Math.min(860, Math.round(stageW * 0.94));
+  }
+
+  function clearAiProseAttrs(el) {
+    if (!el) return;
+    el.removeAttribute('data-hk-surface');
+    el.removeAttribute('data-hk-frosted');
+    el.removeAttribute('data-hk-prose-inset');
+    el.style.removeProperty('--hk-prose-inset-l');
+    el.style.removeProperty('--hk-prose-inset-r');
+  }
+
+  function applyProseInset(el, inset) {
+    if (!el) return;
+    if (inset && Number.isFinite(inset.insetL) && Number.isFinite(inset.insetR)) {
+      const lVal = `${Math.max(0, Math.round(inset.insetL))}px`;
+      const rVal = `${Math.max(0, Math.round(inset.insetR))}px`;
+      if (el.getAttribute('data-hk-prose-inset') !== '1') {
+        el.setAttribute('data-hk-prose-inset', '1');
+      }
+      if (el.style.getPropertyValue('--hk-prose-inset-l') !== lVal) {
+        el.style.setProperty('--hk-prose-inset-l', lVal);
+      }
+      if (el.style.getPropertyValue('--hk-prose-inset-r') !== rVal) {
+        el.style.setProperty('--hk-prose-inset-r', rVal);
+      }
+    } else {
+      if (el.hasAttribute('data-hk-prose-inset')) {
+        el.removeAttribute('data-hk-prose-inset');
+      }
+      if (el.style.getPropertyValue('--hk-prose-inset-l')) {
+        el.style.removeProperty('--hk-prose-inset-l');
+      }
+      if (el.style.getPropertyValue('--hk-prose-inset-r')) {
+        el.style.removeProperty('--hk-prose-inset-r');
+      }
+    }
+  }
+
+  function computeProseContentInsets(containerEl, stageW) {
+    if (!containerEl || !containerEl.isConnected) return null;
+    const cr = containerEl.getBoundingClientRect();
+    if (cr.width < 200) return null;
+    const maxElemW = Math.min(860, stageW * 0.80);
+    const nonTableItems = containerEl.querySelectorAll(
+      'message-content, .markdown, .markdown-main-panel, .response-container-content, .model-response-text, p, ul, ol, h1, h2, h3, h4, h5, h6, blockquote, pre, code-block, .code-block, response-element'
+    );
+    let minLeft = Infinity;
+    let maxRight = -Infinity;
+    let count = 0;
+    const measureItems = (nodeList, skipTables) => {
+      for (let i = 0; i < nodeList.length; i++) {
+        const it = nodeList[i];
+        if (!it.isConnected || OWN_IDS.has(it.id) || (stageEl && stageEl.contains(it))) continue;
+        if (skipTables && it.closest && it.closest('table, table-block, .table-block, [data-hk-surface="table-wrap"], [data-hk-surface="table-footer"]')) continue;
+        const r = it.getBoundingClientRect();
+        if (r.width < 24 || r.height < 10 || r.width > maxElemW) continue;
+        const st = getComputedStyle(it);
+        if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) < 0.05) continue;
+        if (r.left < minLeft) minLeft = r.left;
+        if (r.right > maxRight) maxRight = r.right;
+        count++;
+      }
+    };
+    measureItems(nonTableItems, true);
+    if (!count) {
+      measureItems(containerEl.querySelectorAll('table'), false);
+    }
+    if (!count || !Number.isFinite(minLeft) || !Number.isFinite(maxRight)) return null;
+    const contentW = maxRight - minLeft;
+    if (contentW < 120 || contentW > Math.min(880, stageW * 0.82)) return null;
+    const insetL = Math.max(0, Math.round(minLeft - cr.left - 22));
+    const insetR = Math.max(0, Math.round(cr.right - maxRight - 22));
+    const cardW = cr.width - insetL - insetR;
+    if (cardW < 180 || cardW > Math.min(900, stageW * 0.84)) return null;
+    if (insetL < 20 && insetR < 20) return null;
+    return { insetL, insetR };
+  }
+
+  function isTableOnlyContainer(node, tbl, stopEl) {
+    if (!node || node.nodeType !== 1 || node === stopEl || !stopEl.contains(node)) return false;
+    if (OWN_IDS.has(node.id) || (stageEl && stageEl.contains(node))) return false;
+    if (node.matches && node.matches('.markdown, .markdown-main-panel, message-content, .response-container, .response-container-content, .model-response-text, model-response')) {
+      return false;
+    }
+    if (node.querySelectorAll('table').length !== 1) return false;
+    const proseBlocks = node.querySelectorAll('p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, code-block, .code-block');
+    for (let i = 0; i < proseBlocks.length; i++) {
+      const el = proseBlocks[i];
+      if (!tbl.contains(el) && !(el.closest && el.closest('table, [data-hk-surface="table-footer"]'))) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function setTableMaxWidthVar(el, maxAllowedW) {
+    if (!el) return;
+    if (maxAllowedW !== null && Number.isFinite(maxAllowedW)) {
+      const val = `${maxAllowedW}px`;
+      if (el.style.getPropertyValue('--hk-table-max-w') !== val) {
+        el.style.setProperty('--hk-table-max-w', val);
+      }
+    } else if (el.style.getPropertyValue('--hk-table-max-w')) {
+      el.style.removeProperty('--hk-table-max-w');
+    }
+  }
+
+  function tagProseTables() {
+    if (!document.body || !stageEl) return;
+    const tableSet = new Set();
+    document.body.querySelectorAll('[data-hk-surface="ai-prose"] table, model-response table').forEach((t) => {
+      if (OWN_IDS.has(t.id) || stageEl.contains(t)) return;
+      if (t.closest('immersive-panel, code-immersive-panel, extended-response-panel, deep-research-immersive-panel, [data-hk-surface="pane"], [data-hk-surface="sidebar"], bard-sidenav, mat-sidenav, .cdk-overlay-pane')) return;
+      tableSet.add(t);
+    });
+    tableSet.forEach((tbl) => {
+      const card = tbl.closest('[data-hk-surface="ai-prose"]');
+      if (!card) return;
+      let maxAllowedW = null;
+      if (card.getAttribute('data-hk-prose-inset') === '1') {
+        const cardRect = card.getBoundingClientRect();
+        const insetL = parseFloat(card.style.getPropertyValue('--hk-prose-inset-l')) || 0;
+        const insetR = parseFloat(card.style.getPropertyValue('--hk-prose-inset-r')) || 0;
+        maxAllowedW = Math.max(260, Math.round(cardRect.width - insetL - insetR - 44));
+      }
+
+      const chain = [];
+      let cur = tbl.parentElement;
+      while (cur && cur !== card && isTableOnlyContainer(cur, tbl, card)) {
+        chain.push(cur);
+        cur = cur.parentElement;
+      }
+
+      if (chain.length > 0) {
+        const outerWrap = chain[chain.length - 1];
+        if (outerWrap.getAttribute('data-hk-surface') !== 'table-wrap') {
+          outerWrap.setAttribute('data-hk-surface', 'table-wrap');
+        }
+        setTableMaxWidthVar(outerWrap, maxAllowedW);
+        setTableMaxWidthVar(tbl, null);
+
+        if (chain.length > 1) {
+          if (outerWrap.hasAttribute('data-hk-table-self-scroll')) {
+            outerWrap.removeAttribute('data-hk-table-self-scroll');
+          }
+          const scrollWrap = chain[0];
+          if (scrollWrap.getAttribute('data-hk-surface') !== 'table-scroll') {
+            scrollWrap.setAttribute('data-hk-surface', 'table-scroll');
+          }
+          for (let i = 1; i < chain.length - 1; i++) {
+            const mid = chain[i];
+            if (mid.getAttribute('data-hk-surface') !== 'table-clamp') {
+              mid.setAttribute('data-hk-surface', 'table-clamp');
+            }
+            setTableMaxWidthVar(mid, maxAllowedW);
+          }
+          const footerParents = new Set([outerWrap]);
+          if (scrollWrap.parentElement && outerWrap.contains(scrollWrap.parentElement)) {
+            footerParents.add(scrollWrap.parentElement);
+          }
+          footerParents.forEach((fp) => {
+            for (let k = 0; k < fp.children.length; k++) {
+              const sib = fp.children[k];
+              if (sib === scrollWrap || sib.contains(tbl) || sib === tbl) continue;
+              if (sib.querySelector && sib.querySelector('button, [role="button"]')) {
+                if (sib.getAttribute('data-hk-surface') !== 'table-footer') {
+                  sib.setAttribute('data-hk-surface', 'table-footer');
+                }
+              }
+            }
+          });
+        } else {
+          if (outerWrap.getAttribute('data-hk-table-self-scroll') !== '1') {
+            outerWrap.setAttribute('data-hk-table-self-scroll', '1');
+          }
+        }
+      } else {
+        setTableMaxWidthVar(tbl, maxAllowedW);
+      }
+    });
+  }
+
+  function getDomDepthFrom(node, ancestor) {
+    let depth = 0;
+    let cur = node;
+    while (cur && cur !== ancestor && depth < 64) {
+      depth++;
+      cur = cur.parentElement;
+    }
+    return depth;
+  }
+
+  function resolveAiProseTarget(respEl, stageW) {
+    if (!respEl || !respEl.isConnected) return null;
+    const rr = respEl.getBoundingClientRect();
+    if (rr.width < 180 || rr.height < 28) return null;
+    const maxCardW = getMaxAiCardWidth(stageW);
+    if (rr.width <= maxCardW) {
+      return { target: respEl, inset: null };
+    }
+
+    const minChildH = Math.max(28, rr.height * 0.40);
+    const knownCands = respEl.querySelectorAll(
+      '.presented-response-container, .response-container, .response-container-content, .model-response-text, message-content, .markdown-main-panel'
+    );
+    let bestChild = null;
+    let bestDepth = Infinity;
+    for (let i = 0; i < knownCands.length; i++) {
+      const c = knownCands[i];
+      if (OWN_IDS.has(c.id) || (stageEl && stageEl.contains(c))) continue;
+      if (c.closest('button, code-block, .code-block, table, .cdk-overlay-pane')) continue;
+      const r = c.getBoundingClientRect();
+      if (r.width < 200 || r.width > maxCardW || r.height < minChildH) continue;
+      const st = getComputedStyle(c);
+      if (st.display === 'none' || st.visibility === 'hidden' || st.display === 'inline') continue;
+      const depth = getDomDepthFrom(c, respEl);
+      if (depth < bestDepth) {
+        bestDepth = depth;
+        bestChild = c;
+      }
+    }
+    if (bestChild) {
+      return { target: bestChild, inset: null };
+    }
+
+    const minStructH = Math.max(28, rr.height * 0.45);
+    const structCands = respEl.querySelectorAll('div, section, article');
+    for (let i = 0; i < structCands.length; i++) {
+      const c = structCands[i];
+      if (OWN_IDS.has(c.id) || (stageEl && stageEl.contains(c))) continue;
+      if (c.getAttribute('role') === 'button' || c.closest('button, code-block, .code-block, table, .cdk-overlay-pane')) continue;
+      const r = c.getBoundingClientRect();
+      if (r.width < 200 || r.width > maxCardW || r.height < minStructH) continue;
+      if (!c.querySelector('message-content, .markdown, .markdown-main-panel, p, ul, code-block')) continue;
+      const st = getComputedStyle(c);
+      if (st.display === 'none' || st.visibility === 'hidden' || st.display === 'inline') continue;
+      const depth = getDomDepthFrom(c, respEl);
+      if (depth < bestDepth) {
+        bestDepth = depth;
+        bestChild = c;
+      }
+    }
+    if (bestChild) {
+      return { target: bestChild, inset: null };
+    }
+
+    const inset = computeProseContentInsets(respEl, stageW);
+    if (inset) {
+      return { target: respEl, inset };
+    }
+    return null;
+  }
+
+  function tagAiProseCards() {
+    if (!document.body || !stageEl) return;
+    const vw = window.innerWidth || 1440;
+    const vh = window.innerHeight || 900;
+    const stageW = getEffectiveStageWidth(vw);
+    const maxCardW = getMaxAiCardWidth(stageW);
+
+    // 1. Classic Gemini Chat (<model-response>) — resolve compact centered card or inset ::before
+    const responses = document.body.querySelectorAll('model-response');
+    for (let i = 0; i < responses.length; i++) {
+      const el = responses[i];
+      if (OWN_IDS.has(el.id) || stageEl.contains(el)) continue;
+      if (el.closest('immersive-panel, code-immersive-panel, extended-response-panel, deep-research-immersive-panel, [data-hk-surface="pane"], [data-hk-surface="sidebar"], bard-sidenav, mat-sidenav, .cdk-overlay-pane')) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 180 || rect.height < 28) continue;
+      const hasBody = Boolean((el.textContent && el.textContent.trim().length > 0) || el.querySelector('code-block, pre, table, img, svg'));
+      if (!hasBody) continue;
+      if (el.parentElement && el.parentElement.closest('[data-hk-surface="ai-prose"]')) continue;
+
+      const existingChild = el.querySelector('[data-hk-surface="ai-prose"]');
+      if (el.getAttribute('data-hk-surface') !== 'ai-prose' && existingChild) {
+        const cr = existingChild.getBoundingClientRect();
+        if (cr.width >= 180 && cr.width <= maxCardW && cr.height >= 28 && !existingChild.hasAttribute('data-hk-prose-inset')) {
+          continue;
+        }
+        clearAiProseAttrs(existingChild);
+      }
+
+      const resolved = resolveAiProseTarget(el, stageW);
+      if (el.getAttribute('data-hk-surface') === 'ai-prose') {
+        if (!resolved) {
+          clearAiProseAttrs(el);
+          continue;
+        }
+        if (resolved.target === el) {
+          applyProseInset(el, resolved.inset);
+          continue;
+        }
+        clearAiProseAttrs(el);
+      }
+
+      if (!resolved) continue;
+      const { target, inset } = resolved;
+      target.querySelectorAll('[data-hk-surface="ai-prose"]').forEach((nested) => {
+        clearAiProseAttrs(nested);
+      });
+      if (target.getAttribute('data-hk-surface') !== 'ai-prose') {
+        target.setAttribute('data-hk-surface', 'ai-prose');
+      }
+      applyProseInset(target, inset);
+    }
+
+    // 2. Gemini Agent Multi-Bubble Interface (dark AI reply bubbles & native blue user bubbles)
+    const hasMainComposer = Boolean(document.querySelector('rich-textarea, [contenteditable="true"], [role="textbox"], [data-hk-surface="composer"]'));
+    if (!hasMainComposer || /\/(settings|saved-info|extensions|apps|scheduled|updates|public-links|usage|gem|personal)/i.test(location.pathname || '')) {
+      tagProseTables();
+      return;
+    }
+    const feedScope = document.querySelector('chat-window, infinite-scroller, .chat-history-scroll-container, [role="feed"], main') || document.body;
+    const cands = feedScope.querySelectorAll('div, article, section');
+    for (let i = 0; i < cands.length; i++) {
+      const el = cands[i];
+      if (OWN_IDS.has(el.id) || stageEl.contains(el)) continue;
+      if (el.hasAttribute('data-hk-surface')) continue;
+      if (el.closest('[data-hk-surface="ai-prose"], [data-hk-surface="bubble"], model-response, user-query, code-block, .code-block, table, header, top-bar-actions, [data-hk-surface="top-bar-clear"], [data-hk-surface="sidebar"], bard-sidenav, mat-sidenav, side-navigation-content, [data-hk-surface="composer"], immersive-panel, code-immersive-panel, extended-response-panel, deep-research-immersive-panel, [data-hk-surface="pane"], .cdk-overlay-pane, [role="dialog"], [role="alertdialog"]')) {
+        continue;
+      }
+      if (el.getAttribute('role') === 'button' || el.getAttribute('tabindex') === '0') continue;
+      if (el.querySelector('[data-hk-surface="composer"], rich-textarea, textarea, [contenteditable="true"], [role="textbox"]')) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.height >= vh * 0.48 && rect.top <= 120 && rect.right >= vw - 120 && rect.width >= 260) continue;
+      if (rect.width < 60 || rect.width > maxCardW || rect.height < 32 || rect.height > 2600) continue;
+      if (rect.width < 220 && rect.height <= 56 && rect.top <= 56) continue;
+      const hasBody = Boolean((el.textContent && el.textContent.trim().length > 0) || el.querySelector('code-block, pre, table, img'));
+      if (!hasBody) continue;
+
+      const st = getComputedStyle(el);
+      if (st.display === 'inline' || st.visibility === 'hidden') continue;
+      const rad = Math.max(
+        parseFloat(st.borderTopLeftRadius) || 0,
+        parseFloat(st.borderTopRightRadius) || 0,
+        parseFloat(st.borderBottomLeftRadius) || 0,
+        parseFloat(st.borderBottomRightRadius) || 0,
+        parseFloat(st.borderRadius) || 0
+      );
+      if (rad < 12) continue;
+
+      if (parseGeminiUserBlueBg(st.backgroundColor) && rect.width <= 720 && rect.height <= 640) {
+        el.setAttribute('data-hk-surface', 'bubble');
+      } else if (parseOpaqueNeutralBg(st.backgroundColor)) {
+        const isRightShortUserBubble = (
+          rad >= 16 &&
+          rect.width >= 60 &&
+          rect.width <= 520 &&
+          rect.height >= 32 &&
+          rect.height <= 120 &&
+          rect.left >= ((lastStageLayout.left > 0 ? lastStageLayout.left : 0) + stageW * 0.48) &&
+          !el.querySelector('button, [role="button"]') &&
+          ((el.textContent || '').trim().length <= 120)
+        );
+        if (isRightShortUserBubble) {
+          el.setAttribute('data-hk-surface', 'bubble');
+        } else if (rect.width >= 160 && rect.height >= 36) {
+          if (!isFullscreenModal(el, vw, vh) && !isInsideOverlay(el)) {
+            el.setAttribute('data-hk-surface', 'ai-prose');
+          }
+        }
+      }
+    }
+    tagChatEntryCards(feedScope, vw, vh, maxCardW);
+    tagProseTables();
+  }
+
+  function tagChatEntryCards(feedScope, vw, vh, maxCardW) {
+    if (!feedScope || !stageEl) return;
+    const sel = 'div, article, section, mat-card, button, a, [role="button"], [tabindex="0"], [class*="entry-chip" i], [class*="entry-card" i], [class*="artifact" i], [class*="report-card" i], [class*="immersive-entry" i]';
+    const cands = feedScope.querySelectorAll(sel);
+    for (let i = 0; i < cands.length; i++) {
+      const el = cands[i];
+      if (OWN_IDS.has(el.id) || stageEl.contains(el)) continue;
+      if (el.hasAttribute('data-hk-surface')) continue;
+      if (el.closest('[data-hk-surface="sidebar"], bard-sidenav, mat-sidenav, side-navigation-content, [data-hk-surface="composer"], immersive-panel, code-immersive-panel, extended-response-panel, deep-research-immersive-panel, deep-research-panel, canvas-panel, artifact-panel, [data-hk-surface="pane"], .cdk-overlay-pane, [role="dialog"], [role="alertdialog"], user-query, [data-hk-surface="bubble"], code-block, .code-block, table, [data-hk-surface="table-wrap"], header, top-bar-actions, [data-hk-surface="top-bar-clear"], [data-hk-surface="card"], [data-hk-surface="inline-card"]')) {
+        continue;
+      }
+      if (el.querySelector('[data-hk-surface="composer"], rich-textarea, textarea, [contenteditable="true"], [role="textbox"]')) continue;
+      if (el.querySelector('[data-hk-surface="card"], [data-hk-surface="inline-card"], [data-hk-surface="ai-prose"]')) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 240 || rect.width > maxCardW || rect.height < 48 || rect.height > 420 || rect.top < 48) continue;
+      if ((el.textContent || '').trim().length < 3) continue;
+      const st = getComputedStyle(el);
+      if (st.display === 'inline' || st.display === 'none' || st.visibility === 'hidden') continue;
+      if (!parseOpaqueNeutralBg(st.backgroundColor)) continue;
+      const rad = Math.max(
+        parseFloat(st.borderTopLeftRadius) || 0,
+        parseFloat(st.borderTopRightRadius) || 0,
+        parseFloat(st.borderBottomLeftRadius) || 0,
+        parseFloat(st.borderBottomRightRadius) || 0,
+        parseFloat(st.borderRadius) || 0
+      );
+      if (rad < 10) continue;
+      if (isFullscreenModal(el, vw, vh) || isInsideOverlay(el)) continue;
+
+      const isInsideProse = Boolean(el.closest('[data-hk-surface="ai-prose"]'));
+      el.setAttribute('data-hk-surface', isInsideProse ? 'inline-card' : 'card');
+
+      const kids = el.querySelectorAll('div, section, article');
+      for (let j = 0; j < kids.length; j++) {
+        const k = kids[j];
+        if (k.hasAttribute('data-hk-surface') || k.closest('button, a')) continue;
+        const kr = k.getBoundingClientRect();
+        if (kr.width < rect.width * 0.72 || kr.height < rect.height * 0.65) continue;
+        if (parseOpaqueNeutralBg(getComputedStyle(k).backgroundColor)) {
+          k.setAttribute('data-hk-surface', 'card-clear');
+        }
+      }
+    }
+  }
+
+  function syncProseFrostCap() {
+    if (!document.body) return;
+    const cards = document.body.querySelectorAll('[data-hk-surface="ai-prose"]');
+    if (!cards.length) return;
+    const root = document.documentElement;
+    const allowFrost = (
+      root.classList.contains('hakimi-theme-on') &&
+      !root.classList.contains('hakimi-perf-mode') &&
+      root.getAttribute('data-hk-resizing') !== '1'
+    );
+    const vw = window.innerWidth || 1440;
+    const vh = window.innerHeight || 900;
+    const stageW = getEffectiveStageWidth(vw);
+    let insetUpdated = false;
+    for (let i = 0; i < cards.length; i++) {
+      const card = cards[i];
+      if (!card.isConnected || card.getAttribute('data-hk-prose-inset') !== '1') continue;
+      const r = card.getBoundingClientRect();
+      if (r.height < 24 || r.bottom < -120 || r.top > vh + 120) continue;
+      const inset = computeProseContentInsets(card, stageW);
+      if (inset) {
+        applyProseInset(card, inset);
+        insetUpdated = true;
+      }
+    }
+    if (insetUpdated) tagProseTables();
+    if (!allowFrost) {
+      for (let i = 0; i < cards.length; i++) {
+        cards[i].removeAttribute('data-hk-frosted');
+      }
+      return;
+    }
+    const center = vh * 0.5;
+    const visible = [];
+    for (let i = 0; i < cards.length; i++) {
+      const card = cards[i];
+      if (!card.isConnected) continue;
+      const r = card.getBoundingClientRect();
+      if (r.height < 24 || r.bottom < -120 || r.top > vh + 120) continue;
+      const dist = (center >= r.top && center <= r.bottom)
+        ? 0
+        : Math.min(Math.abs(r.top - center), Math.abs(r.bottom - center));
+      visible.push({ card, dist });
+    }
+    visible.sort((a, b) => a.dist - b.dist);
+    const winners = new Set();
+    for (let i = 0; i < visible.length && i < MAX_FROSTED_PROSE_CARDS; i++) {
+      winners.add(visible[i].card);
+    }
+    for (let i = 0; i < cards.length; i++) {
+      const c = cards[i];
+      if (winners.has(c)) {
+        if (c.getAttribute('data-hk-frosted') !== '1') c.setAttribute('data-hk-frosted', '1');
+      } else if (c.hasAttribute('data-hk-frosted')) {
+        c.removeAttribute('data-hk-frosted');
+      }
+    }
+  }
+
+  function scheduleProseFrostSync() {
+    if (proseFrostRaf) return;
+    proseFrostRaf = requestAnimationFrame(() => {
+      proseFrostRaf = 0;
+      syncProseFrostCap();
+    });
+  }
+
+  // Lightweight overlay-only pass for Angular CDK menus, standalone floating menus & compact account popups (never scans main page / zero flicker)
   function tagOverlayPopups() {
     syncFullscreenControlsVisibility();
     if (!document.documentElement.classList.contains('hakimi-theme-on') || !document.body) return;
     const vw = window.innerWidth || 1440;
     const vh = window.innerHeight || 900;
+
+    const styleMenuPanel = (root, forcedPanel) => {
+      let panel = forcedPanel || null;
+      if (!panel) {
+        const known = root.querySelector('[data-hk-surface="menu-panel"], .mat-mdc-menu-panel, .mdc-menu-surface, [role="menu"], [role="listbox"]');
+        if (known) {
+          const kr = isVisibleRect(known);
+          if (kr && kr.width >= 96 && kr.height >= 36) panel = known;
+        }
+      }
+      if (!panel) {
+        const cands = root.querySelectorAll('div, section, ul, nav, mat-card, mat-list, mat-nav-list, mat-action-list');
+        for (let j = 0; j < cands.length; j++) {
+          const el = cands[j];
+          if (el.hasAttribute('data-hk-surface')) continue;
+          const r = isVisibleRect(el);
+          if (!r || r.width < 96 || r.height < 36) continue;
+          if (parseOpaqueNeutralBg(getComputedStyle(el).backgroundColor)) {
+            panel = el;
+            break;
+          }
+        }
+      }
+      if (!panel) return;
+      if (panel.getAttribute('data-hk-surface') !== 'menu-panel') {
+        panel.setAttribute('data-hk-surface', 'menu-panel');
+      }
+      const panelRect = panel.getBoundingClientRect();
+      const skipSel = 'button, a, input, svg, mat-icon, [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [role="switch"], mat-slide-toggle';
+      const innerWraps = panel.querySelectorAll('*');
+      for (let k = 0; k < innerWraps.length; k++) {
+        const w = innerWraps[k];
+        if (w.hasAttribute('data-hk-surface')) continue;
+        if (w.matches(skipSel) || w.closest(skipSel)) continue;
+        const wr = w.getBoundingClientRect();
+        if (wr.width < panelRect.width * 0.72 || wr.height < 36) continue;
+        if (parseOpaqueNeutralBg(getComputedStyle(w).backgroundColor)) {
+          w.setAttribute('data-hk-surface', 'menu-clear');
+        }
+      }
+    };
+
     const overlays = document.body.querySelectorAll('.cdk-overlay-pane');
     for (let i = 0; i < overlays.length; i++) {
       const pane = overlays[i];
       const pr = pane.getBoundingClientRect();
-      if (pr.width < 96 || pr.width > 560 || pr.height < 36 || pr.height > vh * 0.88) continue;
+      if (pr.width < 96 || pr.width > 560 || pr.height < 36 || pr.height > vh * 0.96) continue;
       if (pr.width >= vw * 0.5 && pr.height >= vh * 0.5) continue;
 
-      const isAccount = Boolean(pane.querySelector('img[src*="googleusercontent.com"], [aria-label*="Google"], [aria-label*="账号"], [aria-label*="Account"]'));
+      const hasMenuItems = Boolean(pane.querySelector('[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], .mat-mdc-menu-item'));
+      const isAccount = !hasMenuItems && Boolean(pane.querySelector('img[src*="googleusercontent.com"], a[href*="myaccount.google.com"], a[href*="accounts.google.com"]'));
       if (isAccount) {
-        const inner = pane.querySelector('div, section, mat-card');
-        if (inner && !inner.hasAttribute('data-hk-surface')) {
-          const ist = getComputedStyle(inner);
-          if (parseOpaqueNeutralBg(ist.backgroundColor)) {
-            inner.setAttribute('data-hk-surface', 'popup-card');
-            inner.querySelectorAll('div, a, button, li').forEach((child) => {
-              if (child.hasAttribute('data-hk-surface')) return;
-              const cr = child.getBoundingClientRect();
-              if (cr.width < 120 || cr.height < 36 || cr.width >= pr.width - 8) return;
-              if (parseOpaqueNeutralBg(getComputedStyle(child).backgroundColor)) {
-                child.setAttribute('data-hk-surface', 'popup-row');
-              }
-            });
+        const accCands = pane.querySelectorAll('div, section, mat-card');
+        let inner = null;
+        for (let j = 0; j < accCands.length; j++) {
+          const cand = accCands[j];
+          if (cand.hasAttribute('data-hk-surface')) continue;
+          const r = isVisibleRect(cand);
+          if (!r || r.width < 160 || r.height < 120) continue;
+          if (parseOpaqueNeutralBg(getComputedStyle(cand).backgroundColor)) {
+            inner = cand;
+            break;
           }
+        }
+        if (inner) {
+          inner.setAttribute('data-hk-surface', 'popup-card');
+          inner.querySelectorAll('div, a, button, li').forEach((child) => {
+            if (child.hasAttribute('data-hk-surface')) return;
+            const cr = child.getBoundingClientRect();
+            if (cr.width < 120 || cr.height < 36 || cr.width >= pr.width - 8) return;
+            if (parseOpaqueNeutralBg(getComputedStyle(child).backgroundColor)) {
+              child.setAttribute('data-hk-surface', 'popup-row');
+            }
+          });
         }
         continue;
       }
 
-      // Generic dropdown menus (top-right ⋮ menu, sidebar ⋮ menu, model picker, + upload menu, etc.)
-      if (pane.querySelector('[data-hk-surface="menu-panel"]')) continue;
-      const cands = pane.querySelectorAll('div, section, ul, mat-card, [role="menu"], [role="listbox"]');
-      let panel = null;
-      for (let j = 0; j < cands.length; j++) {
-        const el = cands[j];
-        if (el.hasAttribute('data-hk-surface')) continue;
-        const r = el.getBoundingClientRect();
-        if (r.width < 96 || r.height < 36) continue;
-        if (parseOpaqueNeutralBg(getComputedStyle(el).backgroundColor)) {
-          panel = el;
-          break;
-        }
-      }
-      if (panel) {
-        panel.setAttribute('data-hk-surface', 'menu-panel');
-        // Clear any nested opaque neutral wrappers inside the menu panel so flat gray doesn't cover the glass
-        const innerWraps = panel.querySelectorAll('div, ul');
-        for (let k = 0; k < innerWraps.length; k++) {
-          const w = innerWraps[k];
-          if (w.hasAttribute('data-hk-surface')) continue;
-          const wr = w.getBoundingClientRect();
-          if (wr.width >= panel.getBoundingClientRect().width - 16 && parseOpaqueNeutralBg(getComputedStyle(w).backgroundColor)) {
-            w.setAttribute('data-hk-surface', 'menu-clear');
-          }
-        }
-      }
+      styleMenuPanel(pane, null);
+    }
+
+    // Standalone floating menus rendered outside .cdk-overlay-pane (e.g. native [popover] or fixed [role="menu"])
+    const standalone = document.body.querySelectorAll('[role="menu"], [role="listbox"], .mat-mdc-menu-panel, .mdc-menu-surface, [popover]');
+    for (let i = 0; i < standalone.length; i++) {
+      const el = standalone[i];
+      if (OWN_IDS.has(el.id) || (stageEl && stageEl.contains(el)) || el.closest('.cdk-overlay-pane')) continue;
+      const r = isVisibleRect(el);
+      if (!r || r.width < 96 || r.width > 560 || r.height < 36 || r.height > vh * 0.96) continue;
+      const st = getComputedStyle(el);
+      let isPopOpen = false;
+      try {
+        isPopOpen = el.matches(':popover-open');
+      } catch (_) {}
+      if (st.position !== 'fixed' && st.position !== 'absolute' && !isPopOpen) continue;
+      styleMenuPanel(el, el);
     }
   }
 
@@ -992,7 +1938,61 @@
         ? '当前：⚡ 性能模式（已关闭全部动画、SMIL 与实时毛玻璃，大幅降低 GPU；点击恢复动效）'
         : '当前：✨ 动效模式（点击开启 ⚡ 性能模式以大幅降低 GPU 占用）';
     }
+    syncProseFrostCap();
     syncSvgSmilAnimations();
+  }
+
+  function formatToggleTitle(on) {
+    return on ? '当前：紫色猫猫星轨皮肤（左键切换原版）' : '当前：原版 Gemini（点击开启星轨皮肤）';
+  }
+
+  function formatClarityPillText(val) {
+    return `◇ ${CLARITY_LABELS[val] || '均衡'}`;
+  }
+
+  function setClarity(val, fromStorageSync = false, announce = false) {
+    const next = normalizeClarity(val);
+    currentClarity = next;
+    if (document.documentElement) {
+      document.documentElement.style.setProperty('--hk-bg-clarity', String(next));
+    }
+    try {
+      localStorage.setItem(CLARITY_STORAGE_KEY, String(next));
+    } catch (_) {}
+    if (!fromStorageSync) {
+      try {
+        if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+          chrome.storage.local.set({ hakimiClarity: next });
+        }
+      } catch (_) {}
+    }
+    const label = CLARITY_LABELS[next] || '均衡';
+    const clarityBtn = document.getElementById('hakimi-clarity-toggle');
+    if (clarityBtn) {
+      clarityBtn.textContent = formatClarityPillText(next);
+      clarityBtn.setAttribute('data-hk-clarity-level', String(next));
+      clarityBtn.title = `玻璃通透度：${label} ${next.toFixed(2)}（左键点击或按 Alt+Shift+C 切换）`;
+    }
+    const btn = document.getElementById('hakimi-theme-toggle');
+    const isOn = document.documentElement && document.documentElement.classList.contains('hakimi-theme-on');
+    if (btn) {
+      btn.title = formatToggleTitle(isOn);
+    }
+    if (clarityBtn && announce && isOn) {
+      clarityBtn.textContent = `◇ ${label} ${next.toFixed(2)}`;
+      if (clarityNoticeTimer) clearTimeout(clarityNoticeTimer);
+      clarityNoticeTimer = setTimeout(() => {
+        clarityNoticeTimer = 0;
+        if (clarityBtn) clarityBtn.textContent = formatClarityPillText(currentClarity);
+      }, 1100);
+    }
+    return next;
+  }
+
+  function cycleClarity() {
+    const idx = CLARITY_STEPS.indexOf(currentClarity);
+    const next = CLARITY_STEPS[(idx + 1) % CLARITY_STEPS.length];
+    return setClarity(next, false, true);
   }
 
   function setEnabled(on, fromStorageSync = false) {
@@ -1011,12 +2011,18 @@
     }
     const btn = document.getElementById('hakimi-theme-toggle');
     if (btn) {
+      if (clarityNoticeTimer) {
+        clearTimeout(clarityNoticeTimer);
+        clarityNoticeTimer = 0;
+      }
       btn.textContent = on ? '✦ 星轨皮肤' : '✧ 原版';
-      btn.title = on ? '当前：紫色猫猫星轨皮肤（点击切换原版）' : '当前：原版 Gemini（点击开启星轨皮肤）';
+      btn.title = formatToggleTitle(on);
     }
     if (on) {
       lastStarKey = '';
       scheduleScan();
+    } else {
+      syncProseFrostCap();
     }
     syncSvgSmilAnimations();
   }
@@ -1073,7 +2079,12 @@
     const btn = document.createElement('button');
     btn.id = 'hakimi-theme-toggle';
     btn.type = 'button';
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (ev) => {
+      if (ev && ev.shiftKey && document.documentElement.classList.contains('hakimi-theme-on')) {
+        ev.preventDefault();
+        cycleClarity();
+        return;
+      }
       setEnabled(!document.documentElement.classList.contains('hakimi-theme-on'));
     });
 
@@ -1084,8 +2095,17 @@
       setPerfMode(!document.documentElement.classList.contains('hakimi-perf-mode'));
     });
 
-    document.body.append(pBtn, btn);
+    const cBtn = document.createElement('button');
+    cBtn.id = 'hakimi-clarity-toggle';
+    cBtn.type = 'button';
+    cBtn.addEventListener('click', () => {
+      if (!document.documentElement.classList.contains('hakimi-theme-on')) return;
+      cycleClarity();
+    });
 
+    document.body.append(cBtn, pBtn, btn);
+
+    setClarity(readSavedClarity(), true, false);
     setEnabled(readSavedEnabled(), true);
     setPerfMode(readSavedPerfMode(), true);
     syncFullscreenControlsVisibility();
@@ -1116,6 +2136,12 @@
         requestAnimationFrame(syncFullscreenControlsVisibility);
         setTimeout(syncFullscreenControlsVisibility, 180);
       }
+      if (ev && ev.altKey && ev.shiftKey && !ev.ctrlKey && !ev.metaKey && (ev.key === 'c' || ev.key === 'C')) {
+        if (document.documentElement.classList.contains('hakimi-theme-on') && !document.documentElement.classList.contains('hakimi-perf-mode')) {
+          ev.preventDefault();
+          cycleClarity();
+        }
+      }
       if (ev && ev.key === 'Enter' && !ev.shiftKey && ev.target && ev.target.closest && ev.target.closest('.ql-editor, textarea, [contenteditable="true"], [data-hk-surface="composer"]')) {
         triggerHakimiEarPerk();
       }
@@ -1131,12 +2157,15 @@
     // Sync with extension popup & across tabs
     try {
       if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-        chrome.storage.local.get(['hakimiEnabled', 'hakimiPerfMode'], (res) => {
+        chrome.storage.local.get(['hakimiEnabled', 'hakimiPerfMode', 'hakimiClarity'], (res) => {
           if (typeof res.hakimiEnabled === 'boolean') {
             setEnabled(res.hakimiEnabled, true);
           }
           if (typeof res.hakimiPerfMode === 'boolean') {
             setPerfMode(res.hakimiPerfMode, true);
+          }
+          if (res.hakimiClarity !== undefined) {
+            setClarity(res.hakimiClarity, true, false);
           }
         });
         chrome.storage.onChanged.addListener((changes, area) => {
@@ -1146,9 +2175,30 @@
           if (area === 'local' && changes.hakimiPerfMode) {
             setPerfMode(Boolean(changes.hakimiPerfMode.newValue), true);
           }
+          if (area === 'local' && changes.hakimiClarity) {
+            setClarity(changes.hakimiClarity.newValue, true, false);
+          }
         });
       }
     } catch (_) {}
+
+    window.__hakimiGeminiCrystal = {
+      setClarity(v) { return setClarity(v, false, true); },
+      cycleClarity,
+      syncFrost: syncProseFrostCap,
+      status() {
+        const root = document.documentElement;
+        return {
+          enabled: root.classList.contains('hakimi-theme-on'),
+          perfMode: root.classList.contains('hakimi-perf-mode'),
+          clarity: currentClarity,
+          aiProseTotal: document.body ? document.body.querySelectorAll('[data-hk-surface="ai-prose"]').length : 0,
+          aiProseFrosted: document.body ? document.body.querySelectorAll('[data-hk-surface="ai-prose"][data-hk-frosted="1"]').length : 0,
+          rightOpenP: lastStageLayout.rightOpenP,
+          resizing: root.getAttribute('data-hk-resizing') === '1',
+        };
+      },
+    };
 
     const isOwnNode = (n) => Boolean(n && n.nodeType === 1 && (OWN_IDS.has(n.id) || (stageEl && stageEl.contains(n))));
     let lastImmediateScanTs = 0;
@@ -1179,6 +2229,14 @@
       lastOverlayTagTs = now;
       tagOverlayPopups();
     };
+    const scheduleOverlayRecheck = () => {
+      requestAnimationFrame(tagOverlayPopups);
+      if (overlayRecheckTimer) clearTimeout(overlayRecheckTimer);
+      overlayRecheckTimer = setTimeout(() => {
+        overlayRecheckTimer = 0;
+        tagOverlayPopups();
+      }, 150);
+    };
     const isOverlayMutation = (n) => Boolean(n && n.nodeType === 1 && n.closest && n.closest('.cdk-overlay-container'));
     const isStreamingProseMutation = (n) => Boolean(n && n.nodeType === 1 && n.closest && n.closest('model-response, message-content, user-query, .response-container, code-block'));
     const isTransientUiMutation = (n) => {
@@ -1194,6 +2252,8 @@
       let needImmediatePrePaint = false;
       let needOverlayTag = false;
       let needFullscreenSync = false;
+      let needGeometrySync = false;
+      let hasAddedIframe = false;
       const routeChanged = location.pathname !== lastPathname;
       if (routeChanged) {
         lastPathname = location.pathname;
@@ -1203,7 +2263,23 @@
       }
       for (let i = 0; i < records.length; i++) {
         const rec = records[i];
-        if (rec.type !== 'childList' || isOwnNode(rec.target)) continue;
+        if (isOwnNode(rec.target)) continue;
+        if (rec.type === 'attributes') {
+          if (isOverlayMutation(rec.target)) {
+            needOverlayTag = true;
+            needFullscreenSync = true;
+          } else if (
+            rec.target.nodeType === 1 &&
+            rec.target.matches &&
+            rec.target.matches('iframe, immersive-panel, code-immersive-panel, extended-response-panel, deep-research-immersive-panel, deep-research-panel, canvas-panel, artifact-panel, bard-sidenav, mat-sidenav, [data-test-id*="immersive"], [data-hk-surface="pane"], [data-hk-surface="sidebar"]')
+          ) {
+            needGeometrySync = true;
+            needFullscreenSync = true;
+            needMainScan = true;
+          }
+          continue;
+        }
+        if (rec.type !== 'childList') continue;
         for (let j = 0; j < rec.removedNodes.length; j++) {
           const r = rec.removedNodes[j];
           if (r.nodeType === 1 && !isOwnNode(r)) {
@@ -1228,6 +2304,18 @@
         for (let j = 0; j < rec.addedNodes.length; j++) {
           const a = rec.addedNodes[j];
           if (a.nodeType === 1 && !isOwnNode(a)) {
+            if (a.tagName === 'IFRAME') {
+              hasAddedIframe = true;
+              a.addEventListener('load', syncFullscreenControlsVisibility, { once: true });
+            } else if (a.querySelectorAll) {
+              const nestedFrames = a.querySelectorAll('iframe');
+              if (nestedFrames.length) {
+                hasAddedIframe = true;
+                for (let k = 0; k < nestedFrames.length; k++) {
+                  nestedFrames[k].addEventListener('load', syncFullscreenControlsVisibility, { once: true });
+                }
+              }
+            }
             if (a.classList && (a.classList.contains('cdk-overlay-container') || a.classList.contains('cdk-overlay-pane'))) {
               needOverlayTag = true;
               needFullscreenSync = true;
@@ -1243,15 +2331,28 @@
       if (needFullscreenSync) {
         syncFullscreenControlsVisibility();
         requestAnimationFrame(syncFullscreenControlsVisibility);
+        scheduleFullscreenControlsRecheck(420);
+        if (hasAddedIframe) {
+          setTimeout(syncFullscreenControlsVisibility, 260);
+        }
+      }
+      if (needGeometrySync) {
+        syncStageGeometry(false);
+        startGeometryTrack(380);
       }
       // Execute BEFORE browser paint (MutationObserver microtask) so newly routed pages/cards/menus have ZERO black flash!
-      if (needOverlayTag) runPrePaintOverlayTag();
+      if (needOverlayTag) {
+        runPrePaintOverlayTag();
+        scheduleOverlayRecheck();
+      }
       if (needImmediatePrePaint) runPrePaintScan(routeChanged);
       else if (needMainScan) scheduleScan();
     });
     mo.observe(document.body, {
       childList: true,
       subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'style', 'hidden', 'aria-expanded'],
     });
 
     window.addEventListener('popstate', () => {
@@ -1265,12 +2366,38 @@
       if (ev.target && ev.target.closest && ev.target.closest('button, a, [role="button"], [role="tab"]')) {
         requestAnimationFrame(syncFullscreenControlsVisibility);
         setTimeout(syncFullscreenControlsVisibility, 180);
+        scheduleFullscreenControlsRecheck(420);
+        scheduleOverlayRecheck();
         startGeometryTrack(380);
         scheduleScan();
       }
     }, { passive: true, capture: true });
 
+    window.addEventListener('scroll', () => {
+      if (document.documentElement.classList.contains('hakimi-theme-on')) {
+        scheduleProseFrostSync();
+        if (scrollSurfaceScanTimer) clearTimeout(scrollSurfaceScanTimer);
+        scrollSurfaceScanTimer = setTimeout(() => {
+          scrollSurfaceScanTimer = 0;
+          tagRightSplitPane();
+          tagAiProseCards();
+          syncProseFrostCap();
+        }, 140);
+      }
+    }, { passive: true, capture: true });
+
     window.addEventListener('resize', () => {
+      if (document.documentElement) {
+        document.documentElement.setAttribute('data-hk-resizing', '1');
+        syncProseFrostCap();
+        if (resizeDefrostTimer) clearTimeout(resizeDefrostTimer);
+        resizeDefrostTimer = setTimeout(() => {
+          resizeDefrostTimer = 0;
+          document.documentElement.removeAttribute('data-hk-resizing');
+          tagAiProseCards();
+          syncProseFrostCap();
+        }, 180);
+      }
       syncFullscreenControlsVisibility();
       syncStageGeometry(false);
       startGeometryTrack(260);

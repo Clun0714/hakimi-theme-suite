@@ -57,6 +57,37 @@
       border-color: rgba(244, 220, 168, 0.78);
       color: #fff6df;
     }
+    .clarity-label {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #b7b0dc;
+      margin-bottom: 6px;
+    }
+    .clarity-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .clarity-btn {
+      padding: 6px 4px;
+      border-radius: 8px;
+      border: 1px solid rgba(186, 174, 240, 0.22);
+      background: rgba(255, 255, 255, 0.06);
+      color: #d7d0f5;
+      font-size: 11px;
+      line-height: 1.25;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }
+    .clarity-btn:hover {
+      border-color: rgba(236, 212, 162, 0.56);
+    }
+    .clarity-btn.active {
+      background: linear-gradient(90deg, rgba(108, 96, 212, 0.42), rgba(146, 108, 216, 0.30));
+      border-color: rgba(244, 220, 168, 0.82);
+      color: #fff6df;
+      font-weight: 600;
+    }
     .tip {
       margin-top: 12px;
       padding-top: 10px;
@@ -72,7 +103,13 @@
   <div class="sub">适配 Google Gemini 网页版与 Chrome / Edge PWA 桌面窗口。</div>
   <button id="toggleBtn" class="toggle-btn" type="button">✦ 星轨皮肤：已开启</button>
   <button id="perfBtn" class="toggle-btn perf-btn off" type="button">✨ 动效模式（点击切 ⚡ 性能）</button>
-  <div class="tip">提示：在 Chrome / Edge 打开 gemini.google.com 后点地址栏右侧「安装应用」，即可像客户端一样独立窗口运行。</div>
+  <div class="clarity-label">✦ 晶透毛玻璃通透度</div>
+  <div class="clarity-row">
+    <button class="clarity-btn" type="button" data-clarity="0.75">清透 0.75</button>
+    <button class="clarity-btn active" type="button" data-clarity="1">均衡 1.00</button>
+    <button class="clarity-btn" type="button" data-clarity="1.25">护眼 1.25</button>
+  </div>
+  <div class="tip">提示：左键点击右上角「◇ 均衡 / 清透 / 护眼」按钮或按 Alt+Shift+C 也可实时调节玻璃通透度，不再拦截浏览器右键菜单。</div>
   <script src="popup.js"></script>
 </body>
 </html>

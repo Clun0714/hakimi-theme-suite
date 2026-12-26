@@ -1,7 +1,12 @@
 /* ==========================================================================
-   Gemini Hakimi Star-Orbit Theme (紫色猫猫动态星轨主题 · Chrome/Edge MV3)
+   Gemini Hakimi Star-Orbit Theme (Crystal Frosted Glass Edition · MV3)
    100% scoped under html.hakimi-theme-on — toggling off restores native Gemini
    ========================================================================== */
+
+:root {
+  --hk-bg-clarity: 1;
+  --hk-glass-blur: 1;
+}
 
 html.hakimi-theme-on,
 html.hakimi-theme-on body,
@@ -18,9 +23,51 @@ html.hakimi-theme-on body.dark-theme {
   --hk-gold-border: rgba(236, 212, 162, 0.48);
   --hk-lavender-border: rgba(186, 174, 240, 0.18);
   --hk-lavender-accent: #a69cf6;
-  --hk-ink-primary: #f2eeff;
-  --hk-ink-secondary: #cfc9ee;
-  --hk-ink-muted: #9e96c7;
+  --hk-ink-primary: #f5f2ff;
+  --hk-ink-secondary: #d7d0f5;
+  --hk-ink-muted: #a69ed0;
+  --hk-text-halo: 0 1px 2px rgba(6, 5, 18, 0.52);
+
+  /* Star-Indigo 5-Layer Crystal Frosted Glass Tokens (--hk-bg-clarity tunable 0.75..1.25) */
+  --hk-glass-fill-prose: rgb(24 21 58 / min(0.76, calc(0.46 * var(--hk-bg-clarity, 1))));
+  --hk-glass-fill-composer: rgb(26 23 64 / min(0.84, calc(0.56 * var(--hk-bg-clarity, 1))));
+  --hk-glass-fill-bubble: rgb(48 42 106 / min(0.82, calc(0.58 * var(--hk-bg-clarity, 1))));
+  --hk-glass-fill-sidebar: rgb(16 14 38 / min(0.92, calc(0.72 * var(--hk-bg-clarity, 1))));
+  --hk-glass-fill-pane: rgb(15 14 36 / min(0.94, calc(0.74 * var(--hk-bg-clarity, 1))));
+  --hk-glass-fill-card: rgb(24 21 58 / min(0.84, calc(0.54 * var(--hk-bg-clarity, 1))));
+  --hk-glass-fill-popover: rgb(18 16 46 / min(0.92, calc(0.76 * var(--hk-bg-clarity, 1))));
+  --hk-glass-fill-chrome: rgb(18 16 44 / min(0.82, calc(0.50 * var(--hk-bg-clarity, 1))));
+
+  --hk-glass-frost-l2: blur(calc(14px * var(--hk-glass-blur, 1))) saturate(1.38) brightness(1.04) contrast(1.03);
+  --hk-glass-frost-pane: blur(calc(14px * var(--hk-glass-blur, 1))) saturate(1.26) brightness(0.96) contrast(1.03);
+  --hk-glass-frost-popover: blur(calc(16px * var(--hk-glass-blur, 1))) saturate(1.32) brightness(0.95) contrast(1.03);
+  --hk-glass-frost-chrome: blur(calc(12px * var(--hk-glass-blur, 1))) saturate(1.30) brightness(1.03) contrast(1.02);
+
+  --hk-glass-sheen-l2: linear-gradient(180deg, rgba(242, 236, 255, 0.20), rgba(206, 194, 255, 0.06) 36%, rgba(164, 152, 240, 0.015));
+  --hk-glass-sheen-prose: linear-gradient(180deg, rgba(166, 154, 244, 0.13) 0%, rgba(124, 112, 214, 0.06) 28%, rgba(84, 74, 168, 0.02) 64%, transparent 100%);
+  --hk-glass-sheen-pane: linear-gradient(180deg, rgba(210, 200, 255, 0.10), rgba(168, 156, 236, 0.03) 36%, transparent);
+
+  --hk-glass-bevel-l2:
+    inset 0 1px 0 rgba(248, 242, 255, 0.38),
+    inset 0 -1px 0 rgba(186, 174, 248, 0.12),
+    inset 0 0 0 0.5px rgba(226, 216, 255, 0.24),
+    0 10px 26px -8px rgba(4, 3, 18, 0.52),
+    0 2px 8px rgba(26, 20, 68, 0.24);
+  --hk-glass-bevel-prose:
+    inset 0 1px 0 rgba(210, 200, 255, 0.28),
+    inset 0 -1px 0 rgba(186, 174, 248, 0.12),
+    inset 0 0 0 0.5px rgba(206, 196, 252, 0.22),
+    0 10px 24px -10px rgba(4, 3, 18, 0.46),
+    0 2px 8px rgba(22, 18, 56, 0.20);
+  --hk-glass-bevel-pane:
+    inset 1px 0 0 rgba(216, 206, 255, 0.20),
+    inset 0 1px 0 rgba(226, 216, 255, 0.16),
+    -8px 0 32px rgba(4, 3, 18, 0.42);
+  --hk-glass-bevel-popover:
+    inset 0 1px 0 rgba(244, 238, 255, 0.32),
+    inset 0 -1px 0 rgba(186, 174, 248, 0.12),
+    inset 0 0 0 0.5px rgba(218, 208, 255, 0.22),
+    0 18px 44px -10px rgba(4, 3, 18, 0.68);
 
   /* Map Gemini Web GM3 / Angular Material dark tokens to Star-Orbit velvet palette */
   --gem-sys-color--surface: transparent !important;
@@ -145,9 +192,9 @@ html.hakimi-theme-on #hakimi-theme-stage {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(14, 13, 34, 0.34) 12%,
-    rgba(14, 13, 34, 0.44) 50%,
-    rgba(14, 13, 34, 0.34) 88%,
+    rgba(14, 13, 34, 0.20) 12%,
+    rgba(14, 13, 34, 0.28) 50%,
+    rgba(14, 13, 34, 0.20) 88%,
     transparent 100%
   );
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 5%, #000 94%, transparent 100%);
@@ -162,12 +209,15 @@ html.hakimi-theme-on #hakimi-theme-stage {
   user-select: none;
 }
 
-/* Top-left ribbon */
+/* Top-left ribbon + gentle breeze sway */
 #hakimi-theme-stage .hk-ribbon {
   left: 1.2cqw;
   top: 1.4cqh;
   height: min(19cqh, 13.5cqw);
   width: auto;
+  transform-origin: 18% 12%;
+  animation: hk-ribbon-sway 7.9s ease-in-out -1.4s infinite;
+  will-change: transform;
   filter: drop-shadow(0 0 8px rgba(146, 144, 236, 0.24));
 }
 
@@ -177,7 +227,7 @@ html.hakimi-theme-on #hakimi-theme-stage {
   right: 1.8cqw;
   top: 1.2cqh;
   transform-origin: 50% 0%;
-  animation: hk-pendant-sway 6.8s ease-in-out infinite;
+  animation: hk-pendant-sway 7.3s ease-in-out infinite;
   will-change: transform;
 }
 #hakimi-theme-stage .hk-pendant-cord {
@@ -246,8 +296,7 @@ html.hakimi-theme-on #hakimi-theme-stage {
   height: 82%;
   width: auto;
   transform: translate(-50%, -50%);
-  animation: hk-hg-float 6.2s ease-in-out infinite;
-  filter: drop-shadow(0 0 7px rgba(232, 150, 220, 0.20));
+  animation: hk-hg-float 6.7s ease-in-out infinite;
   will-change: transform;
 }
 
@@ -265,7 +314,7 @@ html.hakimi-theme-on #hakimi-theme-stage {
   height: min(18.2cqh, 12.0cqw);
   width: auto;
   transform-origin: 50% 85%;
-  animation: hk-cat-breathe 5.6s ease-in-out infinite;
+  animation: hk-cat-breathe 5.9s ease-in-out infinite;
   filter: drop-shadow(0 0 8px rgba(156, 140, 224, 0.20));
   will-change: transform;
 }
@@ -289,20 +338,19 @@ html.hakimi-theme-on #hakimi-theme-stage {
   position: relative;
   height: min(14.2cqh, 9.4cqw);
   width: auto;
-  filter: drop-shadow(0 0 7px rgba(244, 216, 156, 0.24));
 }
 
-/* Unified Hero Unit (714x828 coordinate lock) */
+/* Unified Hero Unit (714x828 coordinate lock, lockstep right-pane shrink & safe bottom) */
 #hakimi-theme-stage .hk-hero-unit {
   position: absolute;
-  right: -0.6cqw;
-  bottom: 0;
-  height: min(66cqh, 44cqw);
+  right: calc(-0.6cqw - var(--hk-right-open-p, 0) * 0.6cqw);
+  bottom: -4px;
+  height: calc(min(66cqh, 44cqw) * (1 - var(--hk-right-open-p, 0) * 0.12));
   aspect-ratio: 714 / 828;
   z-index: 3;
   overflow: visible;
   transform-origin: 60% 90%;
-  animation: hk-hero-float 6.8s ease-in-out infinite;
+  animation: hk-hero-float 7.1s ease-in-out infinite;
   will-change: transform;
 }
 #hakimi-theme-stage .hk-hero-unit > svg,
@@ -318,7 +366,7 @@ html.hakimi-theme-on #hakimi-theme-stage {
 #hakimi-theme-stage .hk-hero {
   z-index: 2;
   object-fit: contain;
-  filter: saturate(1.09) contrast(1.04) drop-shadow(0 0 10px rgba(232, 150, 220, 0.24));
+  filter: none;
 }
 #hakimi-theme-stage .hk-hero-rig .hk-hero-layer,
 #hakimi-theme-stage .hk-hero-rig img {
@@ -330,24 +378,24 @@ html.hakimi-theme-on #hakimi-theme-stage {
   display: block;
   pointer-events: none;
 }
-/* Hakimi 8-Layer Studio Live2D Rig (4x AA, despeckled, completed hidden anatomy, zero clothing bleed) */
-#hakimi-theme-stage .hk-hero-back-l { transform-origin: 36.41% 39.25%; animation: hk-hair-back-l 5.6s ease-in-out infinite; }
-#hakimi-theme-stage .hk-hero-back-r { transform-origin: 66.95% 30.19%; animation: hk-hair-back-r 6.0s ease-in-out -1.9s infinite; }
-#hakimi-theme-stage .hk-hero-head-group { transform-origin: 50.14% 36.71%; animation: hk-head-tilt 6.4s ease-in-out -0.9s infinite; }
-#hakimi-theme-stage .hk-hero-ear-l { transform-origin: 38.38% 17.87%; animation: hk-ear-l-twitch 7.2s ease-in-out infinite; }
-#hakimi-theme-stage .hk-hero-ear-r { transform-origin: 59.38% 11.59%; animation: hk-ear-r-twitch 8.6s ease-in-out -1.9s infinite; }
+/* Hakimi 8-Layer Studio Live2D Rig (coprime periods + staggered back-hair inertia) */
+#hakimi-theme-stage .hk-hero-back-l { transform-origin: 36.41% 39.25%; animation: hk-hair-back-l 6.7s ease-in-out -1.6s infinite; }
+#hakimi-theme-stage .hk-hero-back-r { transform-origin: 66.95% 30.19%; animation: hk-hair-back-r 7.3s ease-in-out -2.4s infinite; }
+#hakimi-theme-stage .hk-hero-head-group { transform-origin: 50.14% 36.71%; animation: hk-head-tilt 5.9s ease-in-out -0.9s infinite; }
+#hakimi-theme-stage .hk-hero-ear-l { transform-origin: 38.38% 17.87%; animation: hk-ear-l-twitch 7.9s ease-in-out -0.4s infinite; }
+#hakimi-theme-stage .hk-hero-ear-r { transform-origin: 59.38% 11.59%; animation: hk-ear-r-twitch 8.9s ease-in-out -2.3s infinite; }
 #hakimi-theme-stage .hk-hero-rig.hk-hero-alert .hk-hero-ear-l { animation: hk-ear-l-alert 0.82s cubic-bezier(0.22, 1, 0.36, 1) 1; }
 #hakimi-theme-stage .hk-hero-rig.hk-hero-alert .hk-hero-ear-r { animation: hk-ear-r-alert 0.82s cubic-bezier(0.22, 1, 0.36, 1) 0.04s 1; }
 #hakimi-theme-stage .hk-hero-rig.hk-hero-alert .hk-hero-ahoge { animation: hk-ahoge-alert 0.78s cubic-bezier(0.22, 1, 0.36, 1) 1; }
-#hakimi-theme-stage .hk-hero-ahoge { transform-origin: 46.22% 9.18%; animation: hk-ahoge-bob 3.6s ease-in-out -0.5s infinite; }
-#hakimi-theme-stage .hk-hero-front-lock { transform-origin: 64.15% 28.02%; animation: hk-front-lock-sway 4.8s ease-in-out -1.6s infinite; }
+#hakimi-theme-stage .hk-hero-ahoge { transform-origin: 46.22% 9.18%; animation: hk-ahoge-bob 3.7s ease-in-out -0.5s infinite; }
+#hakimi-theme-stage .hk-hero-front-lock { transform-origin: 64.15% 28.02%; animation: hk-front-lock-sway 5.3s ease-in-out -1.7s infinite; }
 #hakimi-theme-stage .hk-halo-front { z-index: 3; overflow: visible; }
 
-/* Foreground bokeh orbs */
+/* Foreground bokeh orbs (zero-blur feathered radial gradient) */
 #hakimi-theme-stage .hk-bokeh {
   position: absolute;
   border-radius: 50%;
-  filter: blur(6px);
+  filter: none;
   animation: hk-bokeh-drift var(--dur, 12s) ease-in-out var(--delay, 0s) infinite;
   will-change: transform, opacity;
 }
@@ -379,7 +427,8 @@ html.hakimi-theme-on #hakimi-theme-stage {
 
 @keyframes hk-rot-cw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes hk-rot-ccw { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
-@keyframes hk-hero-float { 0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); } 50% { transform: translate3d(0, -6px, 0) rotate(-0.45deg); } }
+@keyframes hk-hero-float { 0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); } 50% { transform: translate3d(0, -4px, 0) rotate(-0.42deg); } }
+@keyframes hk-ribbon-sway { 0%, 100% { transform: rotate(-1.6deg) translate3d(0, 0, 0); } 50% { transform: rotate(2.1deg) translate3d(1.5px, 1px, 0); } }
 @keyframes hk-hair-back-l { 0%, 100% { transform: rotate(-2.1deg); } 50% { transform: rotate(2.4deg); } }
 @keyframes hk-hair-back-r { 0%, 100% { transform: rotate(2.1deg); } 50% { transform: rotate(-2.3deg); } }
 @keyframes hk-head-tilt { 0%, 100% { transform: rotate(-0.85deg); } 50% { transform: rotate(0.95deg); } }
@@ -467,6 +516,7 @@ html.hakimi-theme-on #hakimi-theme-stage {
   #hakimi-theme-stage .hk-hourglass,
   #hakimi-theme-stage .hk-hg-glow,
   #hakimi-theme-stage .hk-cat,
+  #hakimi-theme-stage .hk-ribbon,
   #hakimi-theme-stage .hk-pendant-wrap,
   #hakimi-theme-stage .hk-lantern-glow,
   #hakimi-theme-stage .hk-twinkle,
@@ -499,8 +549,8 @@ html.hakimi-theme-on mat-sidenav-container,
 html.hakimi-theme-on mat-sidenav-content,
 html.hakimi-theme-on mat-drawer-container,
 html.hakimi-theme-on mat-drawer-content,
-html.hakimi-theme-on mat-sidenav-content > :not(top-bar-actions):not([data-hk-surface="card"]):not([data-hk-surface="composer"]):not([data-hk-surface="pane"]),
-html.hakimi-theme-on mat-drawer-content > :not(top-bar-actions):not([data-hk-surface="card"]):not([data-hk-surface="composer"]):not([data-hk-surface="pane"]),
+html.hakimi-theme-on mat-sidenav-content > :not(top-bar-actions):not(immersive-panel):not(code-immersive-panel):not(extended-response-panel):not(deep-research-immersive-panel):not(deep-research-panel):not(canvas-panel):not(artifact-panel):not([data-hk-surface="card"]):not([data-hk-surface="composer"]):not([data-hk-surface="pane"]),
+html.hakimi-theme-on mat-drawer-content > :not(top-bar-actions):not(immersive-panel):not(code-immersive-panel):not(extended-response-panel):not(deep-research-immersive-panel):not(deep-research-panel):not(canvas-panel):not(artifact-panel):not([data-hk-surface="card"]):not([data-hk-surface="composer"]):not([data-hk-surface="pane"]),
 html.hakimi-theme-on router-outlet ~ *,
 html.hakimi-theme-on chat-window,
 html.hakimi-theme-on chat-window-content,
@@ -527,18 +577,21 @@ html.hakimi-theme-on [data-hk-surface="fade"] {
   background-image: none !important;
 }
 
-/* Left sidebar (expanded or collapsed rail) */
+/* Left sidebar (5-layer Crystal Frosted Glass with right crystal bevel) */
 html.hakimi-theme-on bard-sidenav,
 html.hakimi-theme-on mat-sidenav,
 html.hakimi-theme-on side-navigation-content,
 html.hakimi-theme-on [data-hk-surface="sidebar"] {
-  background: linear-gradient(180deg, #13122b 0%, #171534 100%) !important;
-  background-color: #14132e !important;
-  border-right: 1px solid rgba(186, 174, 240, 0.16) !important;
+  background-color: var(--hk-glass-fill-sidebar) !important;
+  background-image: var(--hk-glass-sheen-pane) !important;
+  -webkit-backdrop-filter: var(--hk-glass-frost-pane);
+  backdrop-filter: var(--hk-glass-frost-pane);
+  border-right: 1px solid rgba(196, 184, 248, 0.20) !important;
+  box-shadow: inset -1px 0 0 rgba(216, 206, 255, 0.18), 8px 0 28px rgba(4, 3, 18, 0.34) !important;
 }
 html.hakimi-theme-on [data-hk-surface="sidebar-row"] {
-  background: rgba(26, 24, 58, 0.56) !important;
-  background-color: rgba(26, 24, 58, 0.56) !important;
+  background: rgba(26, 24, 58, 0.44) !important;
+  background-color: rgba(26, 24, 58, 0.44) !important;
 }
 html.hakimi-theme-on bard-sidenav .selected,
 html.hakimi-theme-on bard-sidenav [aria-current="page"],
@@ -560,33 +613,185 @@ html.hakimi-theme-on [data-hk-surface="top-bar-clear"] {
   border: none !important;
 }
 html.hakimi-theme-on [data-hk-surface="chrome"] {
-  background: rgba(18, 17, 42, 0.72) !important;
-  background-color: rgba(18, 17, 42, 0.72) !important;
-  backdrop-filter: blur(12px);
-  border-color: rgba(186, 174, 240, 0.14) !important;
+  background-color: var(--hk-glass-fill-chrome) !important;
+  background-image: var(--hk-glass-sheen-l2) !important;
+  -webkit-backdrop-filter: var(--hk-glass-frost-chrome);
+  backdrop-filter: var(--hk-glass-frost-chrome);
+  border-color: rgba(196, 184, 248, 0.18) !important;
+  box-shadow: inset 0 -1px 0 rgba(210, 200, 255, 0.14) !important;
 }
 
-/* Right Canvas / Immersive / Artifact side panels */
+/* Right Canvas / Immersive / Artifact side panels (Crystal Frosted Glass; denser when fullscreen) */
 html.hakimi-theme-on immersive-panel,
 html.hakimi-theme-on code-immersive-panel,
 html.hakimi-theme-on extended-response-panel,
+html.hakimi-theme-on deep-research-immersive-panel,
+html.hakimi-theme-on deep-research-panel,
+html.hakimi-theme-on canvas-panel,
+html.hakimi-theme-on artifact-panel,
 html.hakimi-theme-on [data-hk-surface="pane"] {
-  background: rgba(17, 16, 40, 0.94) !important;
-  background-color: rgba(17, 16, 40, 0.94) !important;
-  border-left: 1px solid rgba(186, 174, 240, 0.18) !important;
+  background-color: var(--hk-glass-fill-pane) !important;
+  background-image: var(--hk-glass-sheen-pane) !important;
+  -webkit-backdrop-filter: var(--hk-glass-frost-pane);
+  backdrop-filter: var(--hk-glass-frost-pane);
+  border-left: 1px solid rgba(196, 184, 248, 0.24) !important;
+  box-shadow: var(--hk-glass-bevel-pane) !important;
+  --gem-sys-color--surface-container-lowest: rgba(18, 16, 46, 0.36) !important;
+  --gem-sys-color--surface-container-low: rgba(22, 20, 54, 0.44) !important;
+  --gem-sys-color--surface-container: rgba(28, 25, 68, 0.50) !important;
+  --gem-sys-color--surface-container-high: rgba(36, 32, 82, 0.56) !important;
+  --gem-sys-color--surface-container-highest: rgba(44, 39, 96, 0.62) !important;
+  --gm3-sys-color-surface-container-low: rgba(22, 20, 54, 0.44) !important;
+  --gm3-sys-color-surface-container: rgba(28, 25, 68, 0.50) !important;
+  --gm3-sys-color-surface-container-high: rgba(36, 32, 82, 0.56) !important;
+  --gm3-sys-color-surface-container-highest: rgba(44, 39, 96, 0.62) !important;
+  --bard-color-surface-container: rgba(28, 25, 68, 0.50) !important;
+  --bard-color-surface-container-high: rgba(36, 32, 82, 0.56) !important;
+}
+html.hakimi-theme-on.hakimi-fullscreen-pane immersive-panel,
+html.hakimi-theme-on.hakimi-fullscreen-pane code-immersive-panel,
+html.hakimi-theme-on.hakimi-fullscreen-pane extended-response-panel,
+html.hakimi-theme-on.hakimi-fullscreen-pane deep-research-immersive-panel,
+html.hakimi-theme-on.hakimi-fullscreen-pane deep-research-panel,
+html.hakimi-theme-on.hakimi-fullscreen-pane canvas-panel,
+html.hakimi-theme-on.hakimi-fullscreen-pane artifact-panel,
+html.hakimi-theme-on.hakimi-fullscreen-pane [data-hk-surface="pane"] {
+  background-color: rgba(16, 15, 38, 0.94) !important;
+}
+html.hakimi-theme-on [data-hk-surface="pane"][data-hk-pane-rounded="1"] {
+  border: 1px solid rgba(196, 184, 248, 0.24) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(226, 216, 255, 0.22),
+    inset 0 0 0 0.5px rgba(210, 200, 255, 0.16),
+    0 14px 36px rgba(4, 3, 18, 0.46) !important;
+}
+html.hakimi-theme-on [data-hk-surface="pane-clear"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+html.hakimi-theme-on [data-hk-surface="pane-subcard"] {
+  background: rgba(22, 20, 56, 0.46) !important;
+  background-color: rgba(22, 20, 56, 0.46) !important;
+  border-color: rgba(196, 184, 248, 0.18) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.hakimi-theme-on [data-hk-surface="pane-row"] {
+  background: linear-gradient(155deg, rgba(34, 30, 82, 0.56), rgba(22, 20, 56, 0.64)) !important;
+  background-color: rgba(28, 25, 68, 0.60) !important;
+  border: 1px solid rgba(196, 184, 248, 0.20) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(244, 224, 186, 0.12),
+    0 3px 10px rgba(4, 3, 18, 0.22) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+html.hakimi-theme-on [data-hk-surface="pane-row"]:hover,
+html.hakimi-theme-on [data-hk-surface="pane-row"]:focus-visible {
+  background: linear-gradient(155deg, rgba(46, 40, 108, 0.72), rgba(30, 26, 76, 0.78)) !important;
+  background-color: rgba(38, 34, 92, 0.74) !important;
+  border-color: rgba(236, 212, 162, 0.48) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(244, 224, 186, 0.24),
+    0 6px 16px rgba(4, 3, 18, 0.30),
+    0 0 12px rgba(236, 212, 162, 0.16) !important;
+}
+html.hakimi-theme-on [data-hk-surface="pane-row"] [data-hk-surface="pane-row-clear"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
 }
 
-/* Input Composer Box: keep Gemini's smooth rounded pill shape (28px) + Star-Orbit velvet glass & gold border */
+/* L2 Crystal Frosted Glass AI Reply Cards (viewport-capped via ::before[data-hk-frosted="1"]) */
+html.hakimi-theme-on model-response:not([data-hk-surface="ai-prose"]) {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+html.hakimi-theme-on [data-hk-surface="ai-prose"] {
+  position: relative;
+  z-index: 0;
+  box-sizing: border-box !important;
+  border-radius: 18px !important;
+  margin-bottom: 14px;
+  background-color: var(--hk-glass-fill-prose) !important;
+  background-image: var(--hk-glass-sheen-prose) !important;
+  border: 0 !important;
+  box-shadow: var(--hk-glass-bevel-prose) !important;
+  color: var(--hk-ink-primary);
+  text-shadow: var(--hk-text-halo);
+  opacity: 1 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  clip-path: none !important;
+  filter: none !important;
+  transition: none !important;
+}
+html.hakimi-theme-on [data-hk-surface="ai-prose"]:not([data-hk-prose-inset="1"]) {
+  padding: 18px 22px !important;
+}
+html.hakimi-theme-on [data-hk-surface="ai-prose"][data-hk-prose-inset="1"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding-top: 16px !important;
+  padding-bottom: 16px !important;
+}
+html.hakimi-theme-on [data-hk-surface="ai-prose"][data-hk-prose-inset="1"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--hk-prose-inset-l, 0px);
+  right: var(--hk-prose-inset-r, 0px);
+  border-radius: 18px;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--hk-glass-fill-prose) !important;
+  background-image: var(--hk-glass-sheen-prose) !important;
+  box-shadow: var(--hk-glass-bevel-prose) !important;
+}
+html.hakimi-theme-on:not(.hakimi-perf-mode):not([data-hk-resizing="1"]) [data-hk-surface="ai-prose"][data-hk-frosted="1"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--hk-prose-inset-l, 0px);
+  right: var(--hk-prose-inset-r, 0px);
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-backdrop-filter: var(--hk-glass-frost-l2);
+  backdrop-filter: var(--hk-glass-frost-l2);
+}
+html.hakimi-theme-on:not(.hakimi-perf-mode):not([data-hk-resizing="1"]) [data-hk-surface="ai-prose"][data-hk-prose-inset="1"][data-hk-frosted="1"]::before {
+  border-radius: 18px;
+}
+html.hakimi-theme-on [data-hk-surface="ai-prose"] .response-container,
+html.hakimi-theme-on [data-hk-surface="ai-prose"] .presented-response-container,
+html.hakimi-theme-on [data-hk-surface="ai-prose"] .response-container-content {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Input Composer Box: 5-Layer Star-Indigo Crystal Frosted Glass & champagne-gold bevel */
 html.hakimi-theme-on [data-hk-surface="composer"] {
   border-radius: 28px !important;
-  background: linear-gradient(155deg, rgba(30, 28, 72, 0.86), rgba(20, 18, 50, 0.90)) !important;
-  background-color: rgba(26, 24, 62, 0.88) !important;
-  backdrop-filter: blur(16px) saturate(1.2);
-  border: 1.5px solid rgba(236, 212, 162, 0.52) !important;
-  box-shadow:
-    0 0 0 1px rgba(156, 148, 244, 0.24),
-    0 10px 30px rgba(7, 6, 20, 0.54),
-    inset 0 1px 0 rgba(244, 224, 186, 0.18) !important;
+  background-color: var(--hk-glass-fill-composer) !important;
+  background-image: var(--hk-glass-sheen-l2) !important;
+  -webkit-backdrop-filter: var(--hk-glass-frost-l2);
+  backdrop-filter: var(--hk-glass-frost-l2);
+  border: 1.5px solid rgba(236, 212, 162, 0.50) !important;
+  box-shadow: var(--hk-glass-bevel-l2) !important;
   transition: border-color 0.22s ease, box-shadow 0.22s ease;
 }
 html.hakimi-theme-on [data-hk-surface="composer"]:focus-within {
@@ -594,7 +799,7 @@ html.hakimi-theme-on [data-hk-surface="composer"]:focus-within {
   box-shadow:
     0 0 0 1px rgba(244, 220, 168, 0.30),
     0 0 24px rgba(156, 148, 244, 0.28),
-    0 10px 32px rgba(7, 6, 20, 0.60) !important;
+    var(--hk-glass-bevel-l2) !important;
 }
 /* Prevent any nested inner input wrapper from drawing a second boxy border/background */
 html.hakimi-theme-on [data-hk-surface="composer"] .text-input-field,
@@ -606,13 +811,16 @@ html.hakimi-theme-on [data-hk-surface="composer"] fieldset {
   box-shadow: none !important;
 }
 
-/* User query bubble: starry violet-lavender frosted glass */
+/* User query bubble: 5-Layer amethyst crystal frosted glass */
 html.hakimi-theme-on .user-query-bubble-with-background,
 html.hakimi-theme-on [data-hk-surface="bubble"] {
-  background: rgba(46, 42, 98, 0.82) !important;
-  background-color: rgba(46, 42, 98, 0.82) !important;
-  border: 1px solid rgba(208, 196, 252, 0.36) !important;
-  backdrop-filter: blur(10px);
+  background-color: var(--hk-glass-fill-bubble) !important;
+  background-image: var(--hk-glass-sheen-l2) !important;
+  border: 1px solid rgba(208, 196, 252, 0.34) !important;
+  -webkit-backdrop-filter: var(--hk-glass-frost-l2);
+  backdrop-filter: var(--hk-glass-frost-l2);
+  box-shadow: var(--hk-glass-bevel-prose) !important;
+  text-shadow: var(--hk-text-halo);
 }
 /* Seamless expand-chevron fade mask & minimalist borderless chevron inside long user query bubbles */
 html.hakimi-theme-on [data-hk-surface="bubble-fade"],
@@ -672,17 +880,18 @@ html.hakimi-theme-on :is(
   color: #fff4d6 !important;
 }
 
-/* Code blocks: unified single-layer starry indigo glass (no dark charcoal inner <pre> box!) */
+/* Code blocks & Markdown tables: Strict Zero-Nested-Glass Guard (NEVER stack a 2nd backdrop-filter inside ai-prose) */
 html.hakimi-theme-on code-block,
 html.hakimi-theme-on .code-block {
   border-radius: 16px !important;
   overflow: hidden !important;
-  background: linear-gradient(155deg, rgba(22, 20, 52, 0.86), rgba(15, 14, 38, 0.90)) !important;
-  background-color: rgba(18, 17, 44, 0.88) !important;
-  border: 1px solid rgba(196, 184, 248, 0.28) !important;
-  backdrop-filter: blur(14px) saturate(1.18);
+  background: linear-gradient(155deg, rgba(16, 15, 38, 0.84), rgba(11, 10, 28, 0.88)) !important;
+  background-color: rgba(14, 13, 34, 0.86) !important;
+  border: 1px solid rgba(196, 184, 248, 0.24) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
   box-shadow:
-    0 8px 26px rgba(7, 6, 22, 0.44),
+    0 6px 20px rgba(4, 3, 18, 0.36),
     inset 0 1px 0 rgba(244, 224, 186, 0.14) !important;
 }
 html.hakimi-theme-on :is(code-block, .code-block) :is(pre, code, .code-container, .formatted-code-block-internal-container, .code-block-internal-container, div) {
@@ -691,14 +900,166 @@ html.hakimi-theme-on :is(code-block, .code-block) :is(pre, code, .code-container
   box-shadow: none !important;
 }
 html.hakimi-theme-on :is(code-block, .code-block) .code-block-decoration {
-  background: rgba(38, 34, 86, 0.42) !important;
-  background-color: rgba(38, 34, 86, 0.42) !important;
-  border-bottom: 1px solid rgba(186, 174, 240, 0.14) !important;
+  background: rgba(38, 34, 86, 0.48) !important;
+  background-color: rgba(38, 34, 86, 0.48) !important;
+  border-bottom: 1px solid rgba(186, 174, 240, 0.16) !important;
   color: #edd5a2 !important;
 }
+/* Contained Star-Indigo rounded Markdown tables (Zero-Nested-Glass Guard) */
+html.hakimi-theme-on [data-hk-surface="table-clamp"] {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  margin-inline: 0 !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: var(--hk-table-max-w, 100%) !important;
+  box-sizing: border-box !important;
+}
+html.hakimi-theme-on [data-hk-surface="table-wrap"] {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: var(--hk-table-max-w, 100%) !important;
+  margin: 14px auto !important;
+  padding: 0 !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+  box-sizing: border-box !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  background: linear-gradient(160deg, rgba(20, 18, 48, 0.56), rgba(14, 13, 36, 0.68)) !important;
+  background-color: rgba(16, 15, 40, 0.64) !important;
+  border: 1px solid rgba(196, 184, 248, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(244, 224, 186, 0.16), 0 6px 18px rgba(4, 3, 18, 0.28) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.hakimi-theme-on [data-hk-surface="table-wrap"][data-hk-table-self-scroll="1"] {
+  overflow-x: auto !important;
+}
+html.hakimi-theme-on [data-hk-surface="table-scroll"] {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.hakimi-theme-on [data-hk-surface="table-wrap"] :is(.table-content, .horizontal-scroll-wrapper, .table-container) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  max-width: 100% !important;
+  margin-inline: 0 !important;
+}
+html.hakimi-theme-on [data-hk-surface="table-wrap"] table {
+  width: 100% !important;
+  min-width: 100% !important;
+  margin: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.hakimi-theme-on :is([data-hk-surface="ai-prose"], model-response) table:not([data-hk-surface="table-wrap"] table) {
+  width: 100% !important;
+  max-width: var(--hk-table-max-w, 100%) !important;
+  margin: 14px auto !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  background: linear-gradient(160deg, rgba(20, 18, 48, 0.56), rgba(14, 13, 36, 0.68)) !important;
+  background-color: rgba(16, 15, 40, 0.64) !important;
+  border: 1px solid rgba(196, 184, 248, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(244, 224, 186, 0.16), 0 6px 18px rgba(4, 3, 18, 0.28) !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.hakimi-theme-on :is([data-hk-surface="ai-prose"], model-response, [data-hk-surface="table-wrap"]) table th {
+  background: linear-gradient(180deg, rgba(58, 50, 126, 0.50), rgba(42, 36, 98, 0.42)) !important;
+  background-color: rgba(48, 42, 110, 0.48) !important;
+  color: #f6e7c6 !important;
+  font-weight: 600 !important;
+  padding: 11px 14px !important;
+  line-height: 1.45 !important;
+  border-bottom: 1px solid rgba(206, 194, 252, 0.24) !important;
+  border-left: none !important;
+  border-right: none !important;
+  text-align: left;
+}
+html.hakimi-theme-on :is([data-hk-surface="ai-prose"], model-response, [data-hk-surface="table-wrap"]) table td {
+  background: transparent !important;
+  color: var(--hk-ink-primary) !important;
+  padding: 11px 14px !important;
+  line-height: 1.55 !important;
+  vertical-align: top !important;
+  border-top: 1px solid rgba(186, 174, 240, 0.13) !important;
+  border-left: none !important;
+  border-right: none !important;
+}
+html.hakimi-theme-on :is([data-hk-surface="ai-prose"], model-response, [data-hk-surface="table-wrap"]) table tbody tr:nth-child(even) td {
+  background: rgba(156, 148, 244, 0.045) !important;
+}
+html.hakimi-theme-on :is([data-hk-surface="ai-prose"], model-response, [data-hk-surface="table-wrap"]) table tbody tr:hover td {
+  background: rgba(156, 148, 244, 0.10) !important;
+}
+html.hakimi-theme-on :is([data-hk-surface="ai-prose"], model-response, [data-hk-surface="table-wrap"]) table :not(pre) > code:not([class*="language-"]) {
+  white-space: nowrap !important;
+  display: inline-block;
+  font-size: 0.9em !important;
+  line-height: 1.35 !important;
+  padding: 0.08em 0.40em !important;
+  vertical-align: baseline;
+}
+html.hakimi-theme-on [data-hk-surface="table-footer"] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px !important;
+  margin: 0 !important;
+  background: rgba(24, 22, 58, 0.38) !important;
+  background-color: rgba(24, 22, 58, 0.38) !important;
+  border-top: 1px solid rgba(186, 174, 240, 0.12) !important;
+  box-shadow: none !important;
+}
+html.hakimi-theme-on [data-hk-surface="table-footer"] :is(button, [role="button"]) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 999px !important;
+  color: #d7d0f5 !important;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+html.hakimi-theme-on [data-hk-surface="table-footer"] :is(button, [role="button"]):hover {
+  background: rgba(156, 148, 244, 0.20) !important;
+  background-color: rgba(156, 148, 244, 0.20) !important;
+  color: #f6e7c6 !important;
+}
 
-/* Inline code pills (:not(pre) > code) -> Star-Orbit amethyst crystal capsule */
+/* Inline code pills (:not(pre) > code) -> zero-blur amethyst crystal capsule */
 html.hakimi-theme-on :not(pre) > code:not([class*="language-"]) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
   background: rgba(54, 48, 122, 0.56) !important;
   background-color: rgba(54, 48, 122, 0.56) !important;
   border: 1px solid rgba(186, 174, 240, 0.28) !important;
@@ -716,7 +1077,7 @@ html.hakimi-theme-on :is(code-block, .code-block, pre) code {
   box-shadow: none !important;
 }
 
-/* Settings/usage cards, menus & dialogs -> airy starry violet frosted glass */
+/* Settings/usage cards, menus & dialogs -> 5-layer Star-Indigo crystal frosted glass */
 html.hakimi-theme-on .mat-mdc-menu-panel,
 html.hakimi-theme-on .mdc-menu-surface,
 html.hakimi-theme-on .mat-mdc-select-panel,
@@ -728,27 +1089,51 @@ html.hakimi-theme-on .cdk-overlay-pane [role="listbox"],
 html.hakimi-theme-on [data-hk-surface="menu-panel"],
 html.hakimi-theme-on [data-hk-surface="card"] {
   border-radius: 16px;
-  background: linear-gradient(150deg, rgba(28, 25, 64, 0.88), rgba(18, 16, 46, 0.92)) !important;
-  background-color: rgba(24, 22, 56, 0.90) !important;
-  border: 1px solid rgba(196, 184, 248, 0.28) !important;
-  backdrop-filter: blur(16px) saturate(1.2);
-  box-shadow:
-    0 12px 32px rgba(7, 6, 22, 0.56),
-    inset 0 1px 0 rgba(244, 224, 186, 0.14) !important;
+  background-color: var(--hk-glass-fill-popover) !important;
+  background-image: var(--hk-glass-sheen-l2) !important;
+  border: 1px solid rgba(196, 184, 248, 0.26) !important;
+  -webkit-backdrop-filter: var(--hk-glass-frost-popover);
+  backdrop-filter: var(--hk-glass-frost-popover);
+  box-shadow: var(--hk-glass-bevel-popover) !important;
   transform: translateZ(0);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  --mat-menu-container-color: transparent !important;
+  --gem-sys-color--surface-container-low: transparent !important;
+  --gem-sys-color--surface-container: transparent !important;
+  --gem-sys-color--surface-container-high: rgba(34, 30, 82, 0.56) !important;
+  --gm3-sys-color-surface-container-low: transparent !important;
+  --gm3-sys-color-surface-container: transparent !important;
+  --gm3-sys-color-surface-container-high: rgba(34, 30, 82, 0.56) !important;
+  --bard-color-surface-container: transparent !important;
+  --bard-color-surface-container-high: rgba(34, 30, 82, 0.56) !important;
 }
 html.hakimi-theme-on [data-hk-surface="card"] {
-  background: linear-gradient(150deg, rgba(28, 25, 64, 0.72), rgba(18, 16, 46, 0.78)) !important;
-  background-color: rgba(24, 22, 56, 0.76) !important;
+  background-color: var(--hk-glass-fill-card) !important;
+  background-image: var(--hk-glass-sheen-prose) !important;
+  -webkit-backdrop-filter: var(--hk-glass-frost-l2);
+  backdrop-filter: var(--hk-glass-frost-l2);
   border: 1px solid rgba(196, 184, 248, 0.24) !important;
-  box-shadow:
-    0 8px 26px rgba(7, 6, 22, 0.42),
-    inset 0 1px 0 rgba(244, 224, 186, 0.12) !important;
+  box-shadow: var(--hk-glass-bevel-prose) !important;
+}
+html.hakimi-theme-on [data-hk-surface="inline-card"] {
+  border-radius: 16px;
+  background: linear-gradient(150deg, rgba(32, 28, 76, 0.72), rgba(20, 18, 52, 0.80)) !important;
+  background-color: rgba(24, 21, 58, 0.76) !important;
+  border: 1px solid rgba(196, 184, 248, 0.26) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: inset 0 1px 0 rgba(244, 224, 186, 0.14), 0 6px 18px rgba(4, 3, 18, 0.30) !important;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+html.hakimi-theme-on [data-hk-surface="inline-card"]:hover {
+  border-color: rgba(236, 212, 162, 0.50) !important;
+  background: linear-gradient(150deg, rgba(42, 37, 94, 0.80), rgba(26, 23, 66, 0.86)) !important;
 }
 /* Prevent inner menu list wrappers from re-painting flat gray over the starry menu glass */
 html.hakimi-theme-on .mat-mdc-menu-panel .mat-mdc-menu-content,
-html.hakimi-theme-on .cdk-overlay-pane [data-hk-surface="menu-clear"] {
+html.hakimi-theme-on .cdk-overlay-pane [data-hk-surface="menu-clear"],
+html.hakimi-theme-on [data-hk-surface="menu-panel"] [data-hk-surface="menu-clear"],
+html.hakimi-theme-on :is(.mat-mdc-menu-panel, .mdc-menu-surface, [data-hk-surface="menu-panel"]) :is(.mat-mdc-menu-content, mat-list, mat-nav-list, mat-action-list) {
   background: transparent !important;
   background-color: transparent !important;
   border: none !important;
@@ -829,11 +1214,12 @@ html.hakimi-theme-on iframe[src*="ogs.google.com"] {
   box-shadow: 0 14px 38px rgba(7, 6, 22, 0.64), 0 0 0 1px rgba(156, 148, 244, 0.18) !important;
 }
 html.hakimi-theme-on [data-hk-surface="popup-card"] {
-  background: linear-gradient(160deg, rgba(24, 22, 56, 0.94), rgba(16, 15, 40, 0.96)) !important;
-  background-color: rgba(20, 18, 48, 0.95) !important;
+  background-color: var(--hk-glass-fill-popover) !important;
+  background-image: var(--hk-glass-sheen-l2) !important;
   border: 1px solid rgba(236, 212, 162, 0.38) !important;
-  backdrop-filter: blur(18px) saturate(1.2);
-  box-shadow: 0 14px 38px rgba(7, 6, 22, 0.64), inset 0 1px 0 rgba(244, 224, 186, 0.14) !important;
+  -webkit-backdrop-filter: var(--hk-glass-frost-popover);
+  backdrop-filter: var(--hk-glass-frost-popover);
+  box-shadow: var(--hk-glass-bevel-popover) !important;
 }
 html.hakimi-theme-on [data-hk-surface="popup-row"] {
   background: rgba(34, 30, 78, 0.84) !important;
@@ -862,12 +1248,13 @@ html.hakimi-theme-on ::-webkit-scrollbar-thumb:hover {
 
 /* Top-right floating Gemini buttons (e.g. "下载应用") -> airy starry glass pill */
 html.hakimi-theme-on [data-hk-surface="top-pill"] {
-  background: rgba(18, 16, 44, 0.42) !important;
-  background-color: rgba(18, 16, 44, 0.42) !important;
-  border: 1px solid rgba(236, 212, 162, 0.28) !important;
-  color: rgba(244, 228, 198, 0.90) !important;
-  backdrop-filter: blur(10px);
-  box-shadow: 0 2px 10px rgba(8, 6, 24, 0.20) !important;
+  background-color: var(--hk-glass-fill-chrome) !important;
+  background-image: var(--hk-glass-sheen-l2) !important;
+  border: 1px solid rgba(236, 212, 162, 0.32) !important;
+  color: rgba(248, 236, 212, 0.94) !important;
+  -webkit-backdrop-filter: var(--hk-glass-frost-chrome);
+  backdrop-filter: var(--hk-glass-frost-chrome);
+  box-shadow: inset 0 1px 0 rgba(248, 242, 255, 0.28), 0 4px 14px rgba(8, 6, 24, 0.28) !important;
   transition: background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
 }
 html.hakimi-theme-on [data-hk-surface="top-pill"]:hover {
@@ -876,11 +1263,32 @@ html.hakimi-theme-on [data-hk-surface="top-pill"]:hover {
   border-color: rgba(244, 220, 168, 0.68) !important;
 }
 
+/* Panel header pill buttons (e.g. 目录 / 复制 / 文档 / 创建 inside Deep Research / Canvas panels) */
+html.hakimi-theme-on [data-hk-surface="pane-pill"] {
+  background-color: rgba(34, 30, 78, 0.56) !important;
+  background-image: var(--hk-glass-sheen-l2) !important;
+  border: 1px solid rgba(214, 200, 252, 0.34) !important;
+  color: rgba(246, 240, 255, 0.94) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: inset 0 1px 0 rgba(248, 242, 255, 0.24), 0 3px 10px rgba(6, 5, 20, 0.24) !important;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+html.hakimi-theme-on [data-hk-surface="pane-pill"] :is(span, div) {
+  background-color: transparent !important;
+}
+html.hakimi-theme-on [data-hk-surface="pane-pill"]:hover {
+  background-color: rgba(54, 48, 118, 0.78) !important;
+  border-color: rgba(244, 220, 168, 0.64) !important;
+  color: #fff6df !important;
+}
+
 /* ==========================================================================
    Top-Right Toggle Pills (matched height & airy glass beside Gemini's pills)
    ========================================================================== */
 #hakimi-theme-toggle,
-#hakimi-perf-toggle {
+#hakimi-perf-toggle,
+#hakimi-clarity-toggle {
   position: fixed;
   top: 15px;
   right: 192px;
@@ -908,8 +1316,18 @@ html.hakimi-theme-on [data-hk-surface="top-pill"]:hover {
   right: 304px;
   padding: 0 11px;
 }
+#hakimi-clarity-toggle {
+  right: 392px;
+  padding: 0 11px;
+}
+#hakimi-clarity-toggle[data-hk-clarity-level="0.75"],
+#hakimi-clarity-toggle[data-hk-clarity-level="1.25"] {
+  border-color: rgba(244, 220, 168, 0.56);
+  color: #fff4d6;
+}
 #hakimi-theme-toggle:hover,
-#hakimi-perf-toggle:hover {
+#hakimi-perf-toggle:hover,
+#hakimi-clarity-toggle:hover {
   opacity: 1;
   background: rgba(30, 26, 68, 0.96);
   border-color: rgba(244, 220, 168, 0.80);
@@ -920,7 +1338,9 @@ html.hakimi-perf-mode #hakimi-perf-toggle {
   color: #fff4d6;
   opacity: 0.96;
 }
-html:not(.hakimi-theme-on) #hakimi-perf-toggle {
+html:not(.hakimi-theme-on) #hakimi-perf-toggle,
+html:not(.hakimi-theme-on) #hakimi-clarity-toggle,
+html.hakimi-perf-mode #hakimi-clarity-toggle {
   display: none !important;
 }
 html:not(.hakimi-theme-on) #hakimi-theme-toggle {
@@ -931,15 +1351,46 @@ html:not(.hakimi-theme-on) #hakimi-theme-toggle {
 
 /* Temporarily hide top-right theme pills in fullscreen document / Canvas / card views */
 html.hakimi-hide-top-controls #hakimi-theme-toggle,
-html.hakimi-hide-top-controls #hakimi-perf-toggle {
+html.hakimi-hide-top-controls #hakimi-perf-toggle,
+html.hakimi-hide-top-controls #hakimi-clarity-toggle {
   display: none !important;
   pointer-events: none !important;
+}
+
+html.hakimi-theme-on #hakimi-theme-toggle,
+html.hakimi-theme-on #hakimi-perf-toggle,
+html.hakimi-theme-on #hakimi-clarity-toggle {
+  background-color: var(--hk-glass-fill-chrome);
+  background-image: var(--hk-glass-sheen-l2);
+  -webkit-backdrop-filter: var(--hk-glass-frost-chrome);
+  backdrop-filter: var(--hk-glass-frost-chrome);
+  box-shadow: inset 0 1px 0 rgba(248, 242, 255, 0.28), 0 4px 14px rgba(8, 6, 24, 0.28);
 }
 
 /* Window blur / hidden auto-pause (background 0% GPU) */
 html.hakimi-window-idle #hakimi-theme-stage,
 html.hakimi-window-idle #hakimi-theme-stage * {
   animation-play-state: paused !important;
+}
+
+/* Temporary defrost during active window resize (eliminates drag stutter) */
+html[data-hk-resizing="1"] {
+  --hk-glass-blur: 0;
+}
+html[data-hk-resizing="1"] [data-hk-surface],
+html[data-hk-resizing="1"] [data-hk-surface="ai-prose"]::before,
+html[data-hk-resizing="1"] bard-sidenav,
+html[data-hk-resizing="1"] mat-sidenav,
+html[data-hk-resizing="1"] side-navigation-content,
+html[data-hk-resizing="1"] immersive-panel,
+html[data-hk-resizing="1"] code-immersive-panel,
+html[data-hk-resizing="1"] extended-response-panel,
+html[data-hk-resizing="1"] .user-query-bubble-with-background,
+html[data-hk-resizing="1"] #hakimi-theme-toggle,
+html[data-hk-resizing="1"] #hakimi-perf-toggle,
+html[data-hk-resizing="1"] #hakimi-clarity-toggle {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 /* ==========================================================================
@@ -963,6 +1414,13 @@ html.hakimi-perf-mode #hakimi-theme-stage .hk-hero {
   filter: none !important;
 }
 html.hakimi-perf-mode [data-hk-surface],
+html.hakimi-perf-mode [data-hk-surface="ai-prose"]::before,
+html.hakimi-perf-mode bard-sidenav,
+html.hakimi-perf-mode mat-sidenav,
+html.hakimi-perf-mode side-navigation-content,
+html.hakimi-perf-mode immersive-panel,
+html.hakimi-perf-mode code-immersive-panel,
+html.hakimi-perf-mode extended-response-panel,
 html.hakimi-perf-mode .user-query-bubble-with-background,
 html.hakimi-perf-mode code-block,
 html.hakimi-perf-mode .code-block,
@@ -975,7 +1433,65 @@ html.hakimi-perf-mode .mat-bottom-sheet-container,
 html.hakimi-perf-mode .cdk-overlay-pane [role="menu"],
 html.hakimi-perf-mode .cdk-overlay-pane [role="listbox"],
 html.hakimi-perf-mode #hakimi-theme-toggle,
-html.hakimi-perf-mode #hakimi-perf-toggle {
+html.hakimi-perf-mode #hakimi-perf-toggle,
+html.hakimi-perf-mode #hakimi-clarity-toggle {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.hakimi-perf-mode bard-sidenav,
+html.hakimi-perf-mode mat-sidenav,
+html.hakimi-perf-mode side-navigation-content,
+html.hakimi-perf-mode [data-hk-surface="sidebar"] {
+  background: linear-gradient(180deg, #13122b 0%, #171534 100%) !important;
+  background-color: #14132e !important;
+}
+html.hakimi-perf-mode immersive-panel,
+html.hakimi-perf-mode code-immersive-panel,
+html.hakimi-perf-mode extended-response-panel,
+html.hakimi-perf-mode deep-research-immersive-panel,
+html.hakimi-perf-mode deep-research-panel,
+html.hakimi-perf-mode canvas-panel,
+html.hakimi-perf-mode artifact-panel,
+html.hakimi-perf-mode [data-hk-surface="pane"] {
+  background: rgba(17, 16, 40, 0.96) !important;
+  background-color: #111028 !important;
+}
+html.hakimi-perf-mode [data-hk-surface="pane-subcard"] {
+  background: rgba(22, 20, 52, 0.88) !important;
+  background-color: rgba(22, 20, 52, 0.88) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.hakimi-perf-mode [data-hk-surface="pane-row"] {
+  background: rgba(26, 23, 62, 0.90) !important;
+  background-color: rgba(26, 23, 62, 0.90) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.hakimi-perf-mode .mat-mdc-menu-panel,
+html.hakimi-perf-mode .mdc-menu-surface,
+html.hakimi-perf-mode .mat-mdc-select-panel,
+html.hakimi-perf-mode .mat-mdc-autocomplete-panel,
+html.hakimi-perf-mode .cdk-overlay-pane [role="menu"],
+html.hakimi-perf-mode .cdk-overlay-pane [role="listbox"],
+html.hakimi-perf-mode [data-hk-surface="menu-panel"],
+html.hakimi-perf-mode [data-hk-surface="popup-card"] {
+  background: rgba(20, 18, 48, 0.95) !important;
+  background-color: rgba(20, 18, 48, 0.95) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.hakimi-perf-mode [data-hk-surface="ai-prose"] {
+  background: rgba(20, 18, 48, 0.92) !important;
+  background-color: rgba(20, 18, 48, 0.92) !important;
+}
+html.hakimi-perf-mode [data-hk-surface="ai-prose"][data-hk-prose-inset="1"] {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+html.hakimi-perf-mode [data-hk-surface="ai-prose"][data-hk-prose-inset="1"]::before {
+  background: rgba(20, 18, 48, 0.92) !important;
+  background-color: rgba(20, 18, 48, 0.92) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
@@ -993,7 +1509,14 @@ html.hakimi-perf-mode .code-block {
   background: linear-gradient(155deg, rgba(22, 20, 52, 0.96), rgba(15, 14, 38, 0.97)) !important;
   background-color: #141232 !important;
 }
-html.hakimi-perf-mode [data-hk-surface="card"] {
+html.hakimi-perf-mode [data-hk-surface="table-wrap"] {
+  background: rgba(18, 16, 44, 0.94) !important;
+  background-color: #12102c !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.hakimi-perf-mode [data-hk-surface="card"],
+html.hakimi-perf-mode [data-hk-surface="inline-card"] {
   background: linear-gradient(150deg, rgba(26, 23, 60, 0.92), rgba(18, 16, 44, 0.94)) !important;
   background-color: rgba(22, 20, 52, 0.93) !important;
 }
@@ -1010,6 +1533,7 @@ html.hakimi-perf-mode [data-hk-surface="menu-panel"] {
   background-color: #18163a !important;
 }
 html.hakimi-perf-mode [data-hk-surface="top-pill"],
+html.hakimi-perf-mode [data-hk-surface="pane-pill"],
 html.hakimi-perf-mode #hakimi-theme-toggle {
   background: rgba(20, 18, 48, 0.84) !important;
   background-color: rgba(20, 18, 48, 0.84) !important;

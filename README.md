@@ -9,7 +9,7 @@
 | 目录 | 适用端 | 核心特性 |
 | :--- | :--- | :--- |
 | [`antigravity-theme/`](antigravity-theme/) | **Google Antigravity 2.0 Desktop** | 四态独立切换（**`✦ 星轨皮肤` / `☀ 金色黄昏` / `🌊 海盐信笺` / `✧ 原版`**）+ 昼夜原生总开关（`🌙 暖夜` / `🌤 白昼`），海盐信笺含 12 部件立绘骨架、蒲公英与轻羽动效、双金线火漆信笺输入框与手写钢笔签名；支持 P1/P2 零滤镜降 GPU 优化、发送瞬间微交互及右侧分栏平滑让位（`--hk-right-open-p`），零依赖无损 ASAR 补丁 + 100% 逐字节卸载 |
-| [`gemini-web-extension/`](gemini-web-extension/) | **Google Gemini 网页版 & Edge/Chrome PWA** | Manifest V3 浏览器扩展，完整移植紫色猫猫星轨动态主题（2,600 颗 HiDPI 星尘、猫猫星座、星盘立绘、圆润星云紫金输入框、设置页磨砂卡片、代码块星云玻璃、账号切换弹窗适配、PWA 标题栏同色同步） |
+| [`gemini-web-extension/`](gemini-web-extension/) | **Google Gemini 网页版 & Edge/Chrome PWA** | Manifest V3 浏览器扩展，完整移植紫色猫猫星轨动态主题并升级为 **五层星轨晶透毛玻璃版 v1.1.0**（2,600 颗 HiDPI 星尘、8 层互质骨架与零模糊光斑、L2 晶透 AI 回复卡配视口 6 卡片磨砂上限与代码块/表格零嵌套守卫、完整兼容 **Agent** 多气泡流、`--hk-bg-clarity` 独立胶囊/`Alt+Shift+C` 三档通透度调节、全表面毛玻璃、账号切换弹窗与 PWA 标题栏同步） |
 
 ---
 
